@@ -7150,6 +7150,8 @@ function restoreActiveTextField(saved) {
       // Ils restent acceptés uniquement dans la section Caterings remplie manuellement.
       if (f.isETH === true) return '';
       const sharedReg = woLggGetSharedRegistration(f.flight,f.reg);
+      const remarksKey = String(f.flight || '').replace(/\"/g,'&quot;');
+      const remarksOpen = !!(window.woLggRemarksOpenKeys && window.woLggRemarksOpenKeys.has(String(f.flight || '')));
       const isNewAircraft = !!sharedReg && !f.manual && !knownRegs[sharedReg];
       const fleetBadge = isNewAircraft
         ? '<button onclick="promptAddFleet(event,' + i + ')" title="Ajouter à la flotte connue" aria-label="Ajouter à la flotte connue" style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;font-size:14px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff2d73,#ff4d96);border:0;border-radius:9px;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,77,136,.18),0 4px 12px rgba(255,45,115,.16);animation:newAircraftStarPulse 2.4s ease-in-out infinite">&#10024;</button>'
@@ -7180,10 +7182,10 @@ function restoreActiveTextField(saved) {
         (fleetBadge && !pills ? fleetBadge : '') +
         '</div>' +
         (fleetBadge && pills ? '<div onclick="event.stopPropagation()" style="padding:0 14px 4px;display:flex">' + fleetBadge + '</div>' : '') +
-        '<div onclick="event.stopPropagation()" style="display:flex;gap:6px;padding:4px 14px 10px;align-items:center">' +
-          '<input type="text" class="remarks-input" data-flight-key="' + (f.flight || '').replace(/"/g,'&quot;') + '" placeholder="Remarques..." value="' + (f.remarks ? f.remarks.replace(/"/g,'&quot;') : '') + '" oninput="flights[' + i + '].remarks=this.value" style="flex:1;background:var(--bg2);border:1px solid var(--b2);border-radius:6px;color:var(--t1);font-family:var(--mono);font-size:11px;padding:5px 8px;outline:none">' +
-
-        '</div>' +
+        '<details class="wo-flight-remarks" data-flight-key="' + remarksKey + '" ' + (remarksOpen ? 'open' : '') + ' ontoggle="woLggRememberFlightRemarks(this)" onclick="event.stopPropagation()">' +
+          '<summary><span class="wo-flight-remarks-icon">✎</span><span>' + (f.remarks ? 'Voir la remarque' : 'Remarque ?') + '</span><span class="wo-flight-remarks-chevron">⌄</span></summary>' +
+          '<div class="wo-flight-remarks-field"><input type="text" class="remarks-input" data-flight-key="' + remarksKey + '" placeholder="Ajouter une remarque pour cet avion…" value="' + (f.remarks ? f.remarks.replace(/"/g,'&quot;') : '') + '" oninput="flights[' + i + '].remarks=this.value" aria-label="Remarque pour ' + remarksKey + '"></div>' +
+        '</details>' +
       '</div>';
     }).join('');
 
@@ -12706,6 +12708,9 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
   var originalParent=null, originalNext=null, active=false, ticking=false;
 
   function inCombinedMode(){
+    // Simplified is a single scrollable page: its Crew Bus document panel must
+    // remain in normal document flow, never become a fixed floating portal.
+    if(document.body && document.body.getAttribute('data-wo-mode')==='simplified')return true;
     return !!(root && root.closest('.workflow-shell.crewbus-combined,.app-wrap.crewbus-combined,body.crewbus-combined'));
   }
   function parts(){
@@ -12840,7 +12845,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
   window.addEventListener('orientationchange',function(){setTimeout(schedule,120)},{passive:true});
   if(window.MutationObserver && document.body){
     var observer=new MutationObserver(schedule);
-    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+    observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-wo-mode']});
   }
   if(window.ResizeObserver){
     var ro=new ResizeObserver(schedule);
@@ -14336,6 +14341,9 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     moved.push({node:node,marker:marker});
   }
   function mountSimplifiedControls(){
+    // Move the fixed action rail to BODY so transformed/filtered app shells
+    // cannot turn its viewport-fixed positioning into a locally fixed panel.
+    moveToSlot(byId('wo-simplified-action-dock'),document.body);
     var context=document.querySelector('#step-1 .wo-context-grid');
     var shifts=byId('shift-choice-options');
     var sourceButton=byId('btn-load-api');
@@ -14762,6 +14770,185 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
       },490);
     },170);
     return true;
+  };
+})();
+</script>
+
+
+<style id="wo-lgg-simplified-v13-refined-layout">
+/* V1.3 — calmer palette, narrower operational canvas, larger readable controls. */
+body[data-wo-mode="simplified"]{
+  --bg0:#0b1117!important;--bg1:#131d26!important;--bg2:#1a2731!important;--bg3:#243541!important;
+  --b1:rgba(196,218,226,.09)!important;--b2:rgba(196,218,226,.16)!important;--b3:rgba(196,218,226,.27)!important;
+  --a1:#78c9c1!important;--a2:#4f9fa9!important;--t1:#edf4f5!important;--t2:#b1c0c5!important;--t3:#7e929a!important;
+  background:#0b1117!important;color:#edf4f5!important
+}
+body[data-wo-mode="simplified"] #workflow-shell{
+  width:min(calc(100% - 28px),1420px)!important;max-width:1420px!important;margin:0 auto!important;
+  padding:0 160px 0 0!important;box-sizing:border-box!important
+}
+body[data-wo-mode="simplified"] #workflow-shell .app-wrap{
+  width:min(calc(100% - 34px),1160px)!important;max-width:1160px!important;
+  margin:0 auto!important;padding:18px 0 90px!important;
+  display:flex!important;flex-direction:column!important;gap:0!important
+}
+body[data-wo-mode="simplified"] #wo-simplified-shift-panel{
+  order:1!important;margin:0 0 14px!important;padding:22px 24px 17px!important;
+  border:1px solid rgba(120,201,193,.22)!important;border-radius:20px!important;
+  background:radial-gradient(ellipse at 4% 0%,rgba(120,201,193,.12),transparent 42%),
+             linear-gradient(145deg,rgba(30,48,58,.97),rgba(17,27,35,.98))!important;
+  box-shadow:0 18px 45px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.045)!important
+}
+body[data-wo-mode="simplified"] .wo-simple-head{align-items:center!important;margin-bottom:17px!important;gap:14px!important}
+body[data-wo-mode="simplified"] .wo-simple-kicker{color:#8ed8d0!important;letter-spacing:1.55px!important;font-size:8px!important}
+body[data-wo-mode="simplified"] .wo-simple-head h1{font-size:24px!important;letter-spacing:-.65px!important;color:#f2f7f7!important}
+body[data-wo-mode="simplified"] .wo-simple-head p{font-size:12px!important;color:#a8bbc1!important;line-height:1.5!important}
+body[data-wo-mode="simplified"] .wo-simple-live{border-color:rgba(120,201,193,.24)!important;color:#9be0d8!important;background:rgba(120,201,193,.08)!important;padding:7px 10px!important;font-size:8px!important}
+body[data-wo-mode="simplified"] .wo-simple-live i{background:#78c9c1!important;box-shadow:0 0 9px rgba(120,201,193,.65)!important}
+body[data-wo-mode="simplified"] .wo-simple-fields{display:flex!important;flex-direction:column!important;gap:16px!important;align-items:stretch!important}
+body[data-wo-mode="simplified"] .wo-simple-context-slot .wo-context-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+body[data-wo-mode="simplified"] .wo-simple-context-slot .field-label{font-size:8px!important;letter-spacing:1.1px!important;color:#9db1b8!important;margin-bottom:7px!important}
+body[data-wo-mode="simplified"] .wo-simple-context-slot input{height:43px!important;min-height:43px!important;padding:0 13px!important;border-radius:11px!important;font-size:13px!important;background:rgba(6,13,18,.48)!important;border:1px solid rgba(196,218,226,.17)!important;color:#f0f7f7!important}
+body[data-wo-mode="simplified"] .wo-simple-shift-block{padding-top:13px!important;border-top:1px solid rgba(196,218,226,.11)!important}
+body[data-wo-mode="simplified"] .wo-simple-label{font-size:8px!important;letter-spacing:1.5px!important;color:#91aaaF!important;margin:0 0 9px!important}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-btn{
+  min-height:76px!important;padding:12px 14px!important;border-radius:14px!important;text-align:left!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:6px!important;
+  border:1px solid rgba(196,218,226,.15)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.045),rgba(255,255,255,.015))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025)!important;transform:none!important
+}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-btn:hover{border-color:rgba(120,201,193,.45)!important;background:rgba(120,201,193,.07)!important}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-btn.active{
+  border-color:#78c9c1!important;background:linear-gradient(145deg,rgba(120,201,193,.17),rgba(79,159,169,.08))!important;
+  box-shadow:inset 0 0 0 1px rgba(120,201,193,.2),0 8px 22px rgba(0,0,0,.16)!important
+}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-name{font-size:14px!important;font-weight:900!important;letter-spacing:.4px!important;color:#f1f7f7!important;margin:0!important}
+body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-time{font-size:11px!important;font-weight:800!important;color:#8ed8d0!important;letter-spacing:.25px!important}
+body[data-wo-mode="simplified"] .wo-simple-source-details{border-top-color:rgba(196,218,226,.11)!important;margin-top:13px!important;padding-top:10px!important}
+body[data-wo-mode="simplified"] .wo-simple-source-details summary span{color:#8ed8d0!important}
+body[data-wo-mode="simplified"] .wo-simple-load-status{font-size:9px!important;color:#9bafb5!important}
+
+/* Right-hand persistent action rail on desktop. */
+body[data-wo-mode="simplified"] .wo-simplified-action-dock{
+  display:flex!important;position:fixed!important;top:50%!important;right:17px!important;left:auto!important;
+  transform:translateY(-50%)!important;right:max(17px,calc((100vw - 1420px)/2 + 17px))!important;z-index:9000!important;
+  width:136px!important;padding:9px!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;
+  margin:0!important;overflow:visible!important;border:1px solid rgba(120,201,193,.22)!important;border-radius:18px!important;
+  background:rgba(17,28,36,.94)!important;box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.045)!important;
+  backdrop-filter:blur(18px)!important
+}
+body[data-wo-mode="simplified"] .wo-simple-action{
+  width:100%!important;min-height:54px!important;flex:0 0 auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;
+  padding:8px 10px!important;border:1px solid rgba(196,218,226,.10)!important;border-radius:12px!important;
+  background:rgba(255,255,255,.035)!important;color:#e5eff0!important;text-align:left!important;white-space:normal!important;
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease!important
+}
+body[data-wo-mode="simplified"] .wo-simple-action:hover{transform:translateX(-2px)!important;border-color:rgba(120,201,193,.45)!important;background:rgba(120,201,193,.09)!important}
+body[data-wo-mode="simplified"] .wo-simple-action span{width:26px!important;min-width:26px!important;height:26px!important;display:grid!important;place-items:center!important;border-radius:8px!important;background:rgba(120,201,193,.10)!important;font-size:14px!important}
+body[data-wo-mode="simplified"] .wo-simple-action b{font:800 9px/1.3 var(--sans,sans-serif)!important;letter-spacing:0!important;white-space:normal!important}
+body[data-wo-mode="simplified"] .wo-simple-action.action-all{border-color:rgba(120,201,193,.34)!important;color:#a5e5dd!important;background:rgba(120,201,193,.09)!important}
+body[data-wo-mode="simplified"] .wo-simple-action.action-all span{background:rgba(120,201,193,.18)!important}
+
+/* The operational canvas is narrower and cards are easier to scan. */
+body[data-wo-mode="simplified"] .wo-simple-section-label{border-radius:13px!important;border-left:3px solid #78c9c1!important;background:linear-gradient(90deg,rgba(120,201,193,.075),rgba(255,255,255,.012))!important;border-color:rgba(196,218,226,.11)!important}
+body[data-wo-mode="simplified"] .wo-simple-section-label>span{color:#8ed8d0!important}
+body[data-wo-mode="simplified"] #step-3 .wo-flight-section,
+body[data-wo-mode="simplified"] #step-3 .wo-catering-section,
+body[data-wo-mode="simplified"] #step-3 .wo-asl-section,
+body[data-wo-mode="simplified"] #step-3 .wo-blank-worksheets-section,
+body[data-wo-mode="simplified"] #step-3 .wo-notes-surface{border-radius:15px!important;border-color:rgba(196,218,226,.13)!important;background:linear-gradient(145deg,rgba(33,50,61,.96),rgba(20,31,40,.98))!important}
+body[data-wo-mode="simplified"] #step-3 .flight-card{border-radius:11px!important;border-color:rgba(196,218,226,.14)!important;background:rgba(8,16,22,.30)!important;min-height:58px!important;padding:9px 10px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-card.selected{border-color:rgba(120,201,193,.42)!important;background:rgba(120,201,193,.065)!important}
+body[data-wo-mode="simplified"] #step-3 .operations-registration-input{border-color:rgba(120,201,193,.35)!important;background:rgba(120,201,193,.075)!important;color:#a9e5df!important;border-radius:8px!important;height:34px!important;min-height:34px!important;font-size:13px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-time{font-size:14px!important;color:#f3f8f8!important}
+body[data-wo-mode="simplified"] #step-3 .flight-num{font-size:10px!important;color:#aebfc4!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-flight-panel,
+body[data-wo-mode="simplified"] #step-4 .cb26-accordion{border-radius:13px!important;border-color:rgba(196,218,226,.13)!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{border-radius:10px!important}
+
+/* Compact, expandable remark row used by BOTH modes. */
+.wo-flight-remarks{display:block;margin:0 12px 8px 46px;min-width:0}
+.wo-flight-remarks>summary{list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:27px;padding:3px 9px;border:1px solid rgba(140,165,178,.18);border-radius:999px;background:rgba(140,165,178,.045);color:#92a6ae;cursor:pointer;user-select:none;font:700 9px/1 var(--sans,sans-serif);transition:background .16s,border-color .16s,color .16s}
+.wo-flight-remarks>summary::-webkit-details-marker{display:none}
+.wo-flight-remarks>summary:hover,.wo-flight-remarks[open]>summary{border-color:rgba(120,201,193,.36);background:rgba(120,201,193,.08);color:#a7e2db}
+.wo-flight-remarks-icon{font-size:11px;color:#78c9c1}
+.wo-flight-remarks-chevron{font-size:12px;transition:transform .16s ease;color:#78c9c1}
+.wo-flight-remarks[open] .wo-flight-remarks-chevron{transform:rotate(180deg)}
+.wo-flight-remarks-field{padding:7px 0 0;animation:woRemarksRevealV13 .18s ease-out both}
+.wo-flight-remarks-field .remarks-input{display:block;width:100%!important;min-height:34px!important;height:34px!important;padding:7px 10px!important;border:1px solid rgba(120,201,193,.22)!important;border-radius:9px!important;background:rgba(5,13,18,.55)!important;color:#edf4f5!important;font:500 10px var(--sans,sans-serif)!important}
+.wo-flight-remarks-field .remarks-input:focus{border-color:#78c9c1!important;box-shadow:0 0 0 3px rgba(120,201,193,.10)!important}
+@keyframes woRemarksRevealV13{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+#step-3 .wo-flight-remarks{margin-left:46px}
+body[data-wo-mode="simplified"] #step-3 .wo-flight-remarks{grid-column:2/4!important;margin:3px 0 4px!important}
+body[data-wo-mode="simplified"] #step-3 .wo-flight-remarks>summary{min-height:24px;font-size:8px}
+body[data-wo-mode="simplified"] #step-3 .wo-flight-remarks-field .remarks-input{height:32px!important;min-height:32px!important;font-size:10px!important}
+@media(prefers-reduced-motion:reduce){.wo-flight-remarks-field{animation:none!important}.wo-flight-remarks-chevron{transition:none!important}}
+
+/* In Simplified, the Crew Bus document center stays in normal page flow. */
+body[data-wo-mode="simplified"] #step-4 .cb26-document-rail,
+body[data-wo-mode="simplified"] #step-4 .cb26-document-card{position:static!important;top:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-document-card{border-radius:15px!important}
+
+@media(max-width:980px){
+  body[data-wo-mode="simplified"] #workflow-shell{padding-right:0!important}
+  body[data-wo-mode="simplified"] #workflow-shell .app-wrap{width:min(calc(100% - 30px),760px)!important;padding-bottom:94px!important}
+  body[data-wo-mode="simplified"] .wo-simplified-action-dock{
+    top:auto!important;right:50%!important;bottom:12px!important;left:auto!important;transform:translateX(50%)!important;
+    width:min(calc(100vw - 24px),600px)!important;flex-direction:row!important;justify-content:space-between!important;gap:6px!important
+  }
+  body[data-wo-mode="simplified"] .wo-simple-action{min-width:0!important;min-height:48px!important;flex:1 1 0!important;justify-content:center!important;padding:6px 7px!important}
+  body[data-wo-mode="simplified"] .wo-simple-action b{font-size:8px!important;text-align:center!important}
+}
+@media(max-width:760px){
+  body[data-wo-mode="simplified"] #workflow-shell .app-wrap{width:calc(100% - 16px)!important;padding:10px 0 calc(94px + env(safe-area-inset-bottom))!important}
+  body[data-wo-mode="simplified"] #wo-simplified-shift-panel{padding:15px 14px 13px!important;border-radius:16px!important;margin-bottom:10px!important}
+  body[data-wo-mode="simplified"] .wo-simple-head{margin-bottom:13px!important}
+  body[data-wo-mode="simplified"] .wo-simple-head h1{font-size:20px!important}
+  body[data-wo-mode="simplified"] .wo-simple-head p{font-size:10px!important}
+  body[data-wo-mode="simplified"] .wo-simple-context-slot .wo-context-grid{grid-template-columns:1fr 1fr!important;gap:8px!important}
+  body[data-wo-mode="simplified"] .wo-simple-context-slot input{height:40px!important;min-height:40px!important;font-size:12px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-grid{gap:6px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-btn{min-height:65px!important;padding:9px 9px!important;border-radius:11px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-name{font-size:11px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-time{font-size:9px!important}
+  body[data-wo-mode="simplified"] .wo-simplified-action-dock{
+    top:auto!important;right:50%!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:auto!important;
+    transform:translateX(50%)!important;width:min(calc(100vw - 16px),520px)!important;
+    flex-direction:row!important;justify-content:space-between!important;gap:5px!important;padding:7px!important;
+    border-radius:15px!important;background:rgba(15,26,34,.97)!important
+  }
+  body[data-wo-mode="simplified"] .wo-simple-action{min-width:0!important;min-height:49px!important;flex:1 1 0!important;flex-direction:column!important;justify-content:center!important;gap:3px!important;padding:4px 2px!important;border-radius:10px!important;text-align:center!important}
+  body[data-wo-mode="simplified"] .wo-simple-action span{width:22px!important;height:22px!important;min-width:22px!important;font-size:12px!important}
+  body[data-wo-mode="simplified"] .wo-simple-action b{font-size:6.5px!important;line-height:1.1!important;text-align:center!important;white-space:normal!important}
+  body[data-wo-mode="simplified"] #step-3 .flight-card{grid-template-columns:21px minmax(0,1fr) auto!important;padding:7px 7px!important}
+  .wo-flight-remarks{margin-left:36px;margin-right:8px}
+  body[data-wo-mode="simplified"] #step-3 .wo-flight-remarks{grid-column:2/4!important;margin:3px 0 4px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb26-flight-panels{grid-template-columns:1fr!important}
+  body[data-wo-mode="simplified"] #step-4 .cb26-flight-list{max-height:none!important;overflow:visible!important}
+  body[data-wo-mode="simplified"] #step-4 .cb26-service-flight-list{max-height:none!important;overflow:visible!important}
+}
+@media(max-width:430px){
+  body[data-wo-mode="simplified"] .wo-simple-context-slot .wo-context-grid{grid-template-columns:1fr 1fr!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-grid{gap:5px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-btn{padding:8px 7px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-name{font-size:10px!important}
+  body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-time{font-size:8px!important}
+  body[data-wo-mode="simplified"] .wo-simple-action b{font-size:6px!important}
+}
+</style>
+
+<script id="wo-lgg-simplified-v13-remarks-state">
+(function(){
+  'use strict';
+  window.woLggRemarksOpenKeys = window.woLggRemarksOpenKeys || new Set();
+  window.woLggRememberFlightRemarks = function(details){
+    if(!details || !details.dataset)return;
+    var key=String(details.dataset.flightKey||'');
+    if(!key)return;
+    if(details.open)window.woLggRemarksOpenKeys.add(key);
+    else window.woLggRemarksOpenKeys.delete(key);
   };
 })();
 </script>
