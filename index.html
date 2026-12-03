@@ -3466,7 +3466,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </svg>
       </button>
     </div>
-    <div class="wo-mode-switch" id="wo-mode-switch" role="group" aria-label="Mode d’affichage">
+    <div class="wo-mode-switch" id="wo-mode-switch" data-active-mode="complete" role="group" aria-label="Mode d’affichage">
       <button type="button" class="wo-mode-option is-active" data-wo-mode-option="complete" aria-pressed="true" onclick="woLggSetInterfaceMode('complete')">Complet</button>
       <button type="button" class="wo-mode-option" data-wo-mode-option="simplified" aria-pressed="false" onclick="woLggSetInterfaceMode('simplified')">Simplified</button>
     </div>
@@ -14366,6 +14366,8 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     moved=[];
   }
   function updateSwitch(){
+    var switchRoot=byId('wo-mode-switch');
+    if(switchRoot)switchRoot.setAttribute('data-active-mode',mode);
     document.querySelectorAll('[data-wo-mode-option]').forEach(function(btn){
       var active=btn.getAttribute('data-wo-mode-option')===mode;
       btn.classList.toggle('is-active',active);
@@ -14594,6 +14596,173 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   });
 
   updateSwitch();
+})();
+</script>
+
+
+
+<style id="wo-lgg-v12-header-alignment-and-mode-toggle">
+/* V1.2 — Header realignment: keep the brand clear of the lock/login slot. */
+@media (min-width:761px){
+  #app-header .header-inner.app-header-clean{
+    width:calc(100% - 40px)!important;
+    max-width:1040px!important;
+    gap:12px!important;
+  }
+  /* The menu starts the right-hand cluster, then the account slot, then the mode control. */
+  #app-header #app-menu-trigger{order:1!important;margin-left:auto!important}
+  #app-header #header-right-auth{order:2!important;margin-left:0!important}
+  #app-header #wo-mode-switch{order:3!important;margin:0 10px 0 2px!important}
+  #app-header .app-header-menu{right:max(18px,calc((100vw - 1040px)/2 + 18px))!important}
+}
+
+/* A real segmented capsule with a sliding thumb (not two separate buttons). */
+#app-header .wo-mode-switch{
+  position:relative!important;isolation:isolate!important;
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:center!important;gap:0!important;
+  width:224px!important;min-width:224px!important;height:42px!important;
+  padding:4px!important;border:1px solid rgba(255,255,255,.17)!important;
+  border-radius:999px!important;
+  background:linear-gradient(180deg,rgba(24,30,36,.96),rgba(12,17,22,.96))!important;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.42),0 5px 16px rgba(0,0,0,.18)!important;
+  overflow:hidden!important;
+}
+#app-header .wo-mode-switch::before{
+  content:"";position:absolute;z-index:0;left:4px;top:4px;bottom:4px;
+  width:calc(50% - 4px);border-radius:999px;
+  background:linear-gradient(135deg,#f4f7f8,#d6e0e5);
+  box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.75);
+  transform:translateX(0);
+  transition:transform .38s cubic-bezier(.22,.85,.25,1),background .28s ease,box-shadow .28s ease;
+  will-change:transform;
+}
+#app-header .wo-mode-switch[data-active-mode="simplified"]::before{
+  transform:translateX(100%);
+  background:linear-gradient(135deg,#ffd166,#ff9f1c);
+  box-shadow:0 2px 12px rgba(255,159,28,.26),inset 0 1px 0 rgba(255,255,255,.38);
+}
+#app-header .wo-mode-option{
+  position:relative!important;z-index:1!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:32px!important;min-height:32px!important;
+  padding:0 12px!important;border:0!important;border-radius:999px!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#aab4bc!important;
+  font:800 10px/1 var(--mono,monospace)!important;letter-spacing:.55px!important;
+  cursor:pointer!important;white-space:nowrap!important;
+  transition:color .24s ease,opacity .24s ease,transform .24s ease!important;
+}
+#app-header .wo-mode-option:hover{color:#fff!important;background:transparent!important;transform:scale(1.025)}
+#app-header .wo-mode-option.is-active[data-wo-mode-option="complete"]{color:#182027!important}
+#app-header .wo-mode-option.is-active[data-wo-mode-option="simplified"]{color:#211708!important}
+#app-header .wo-mode-option:focus-visible{outline:2px solid #ffc04d!important;outline-offset:-2px!important}
+
+/* The account invitation now has its own non-overlapping slot in the header cluster. */
+#app-header .header-right-auth{flex:0 0 84px!important;width:84px!important;min-width:84px!important}
+#app-header #wo-lgg-login-trigger{margin:0!important;border-radius:999px!important;min-height:38px!important}
+#app-header #wo-lgg-lock-invite{z-index:12!important}
+
+/* Phone header: brand on row one, account and mode controls on row two. */
+@media(max-width:760px){
+  #app-header .header-inner.app-header-clean{
+    display:grid!important;box-sizing:border-box!important;
+    width:100%!important;max-width:none!important;
+    height:94px!important;min-height:94px!important;
+    padding:6px 10px 8px!important;gap:5px 8px!important;
+    grid-template-columns:76px minmax(0,1fr) 40px!important;
+    grid-template-rows:38px 38px!important;
+    grid-template-areas:"left brand menu" "auth switch switch"!important;
+    align-items:center!important;justify-content:stretch!important;
+  }
+  #app-header .header-left-actions{grid-area:left!important;min-width:0!important}
+  #app-header .app-brand-center{
+    grid-area:brand!important;position:relative!important;left:auto!important;top:auto!important;
+    transform:none!important;justify-self:center!important;max-width:100%!important;min-width:0!important;
+    overflow:hidden!important;gap:6px!important;
+  }
+  #app-header .app-brand-copy{min-width:0!important;overflow:hidden!important}
+  #app-header .app-brand-copy .logo-text{font-size:11px!important;white-space:nowrap!important}
+  #app-header .app-brand-copy .logo-sub{font-size:6px!important;letter-spacing:1.2px!important;white-space:nowrap!important}
+  #app-header #app-menu-trigger{grid-area:menu!important;order:initial!important;justify-self:end!important;margin:0!important}
+  #app-header #header-right-auth{
+    grid-area:auth!important;order:initial!important;justify-self:start!important;
+    width:76px!important;min-width:76px!important;flex:0 0 76px!important;
+    height:38px!important;margin:0!important;
+  }
+  #app-header #wo-lgg-login-trigger{width:76px!important;min-width:76px!important;flex-basis:76px!important}
+  #app-header #wo-lgg-lock-invite{width:36px!important;height:36px!important;min-width:36px!important;flex-basis:36px!important}
+  #app-header #wo-mode-switch{
+    grid-area:switch!important;order:initial!important;justify-self:end!important;
+    width:min(204px,100%)!important;min-width:0!important;height:38px!important;margin:0!important;
+  }
+  #app-header .wo-mode-option{height:28px!important;min-height:28px!important;font-size:8px!important;padding:0 8px!important}
+  #app-header .app-menu-backdrop{inset:94px 0 0!important}
+  #app-header .app-header-menu{top:100px!important;right:8px!important;width:min(340px,calc(100vw - 16px))!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app-header .wo-mode-switch::before,#app-header .wo-mode-option{transition:none!important}
+}
+</style>
+
+<style id="wo-lgg-v12-bidirectional-mode-transition">
+@keyframes woModeLeaveV12{
+  from{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+  to{opacity:0;transform:translate3d(0,8px,0) scale(.996);filter:blur(1.5px)}
+}
+@keyframes woModeEnterV12{
+  0%{opacity:0;transform:translate3d(0,12px,0) scale(.994);filter:blur(1.5px)}
+  68%{opacity:1;transform:translate3d(0,-1px,0) scale(1.001);filter:blur(0)}
+  100%{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}
+}
+#workflow-shell.wo-mode-transition-out{pointer-events:none!important;animation:woModeLeaveV12 .17s ease both!important}
+#workflow-shell.wo-mode-transition-in{animation:woModeEnterV12 .46s cubic-bezier(.16,1,.3,1) both!important}
+@media(prefers-reduced-motion:reduce){
+  #workflow-shell.wo-mode-transition-out,#workflow-shell.wo-mode-transition-in{animation:none!important}
+}
+</style>
+
+<script id="wo-lgg-v12-mode-transition-runtime">
+(function(){
+  'use strict';
+  if(window.__woLggModeTransitionV12)return;
+  window.__woLggModeTransitionV12=true;
+  var originalSetMode=window.woLggSetInterfaceMode;
+  if(typeof originalSetMode!=='function')return;
+  var transitioning=false;
+  var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.woLggSetInterfaceMode=function(next,force){
+    var requested=next==='simplified'?'simplified':'complete';
+    var current=document.body.getAttribute('data-wo-mode')==='simplified'?'simplified':'complete';
+    if(requested===current)return originalSetMode.apply(this,arguments);
+    /* Privilege checks and forced cleanup remain immediate; unauthorized users still get the existing notice. */
+    var admin=typeof window.woLggIsAdmin==='function'&&window.woLggIsAdmin();
+    if(force||reducedMotion||(requested==='simplified'&&!admin))return originalSetMode.apply(this,arguments);
+    if(transitioning)return false;
+    var shell=document.getElementById('workflow-shell')||document.querySelector('.app-wrap');
+    if(!shell)return originalSetMode.apply(this,arguments);
+    transitioning=true;
+    shell.classList.remove('wo-mode-transition-in','wo-mode-transition-out');
+    shell.classList.add('wo-mode-transition-out');
+    window.setTimeout(function(){
+      var result;
+      try{result=originalSetMode.call(window,requested,force);}
+      catch(error){
+        shell.classList.remove('wo-mode-transition-out');
+        transitioning=false;
+        throw error;
+      }
+      shell.classList.remove('wo-mode-transition-out');
+      if(result===false){transitioning=false;return;}
+      void shell.offsetWidth;
+      shell.classList.add('wo-mode-transition-in');
+      window.setTimeout(function(){
+        shell.classList.remove('wo-mode-transition-in');
+        transitioning=false;
+      },490);
+    },170);
+    return true;
+  };
 })();
 </script>
 
