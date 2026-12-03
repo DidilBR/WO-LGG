@@ -4207,19 +4207,20 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 
       <div class="cb26-secondary-panels">
         <details class="cb26-accordion" id="crewbus-available-details"><summary><span class="cb26-accordion-icon">▱</span><span class="cb26-accordion-title"><strong>Autres / ASL 737</strong><small>Vols spéciaux et appareils hors sélection standard</small></span><b id="crewbus-available-count">0</b><i>⌄</i></summary><div class="cb26-other-grid"><div id="crewbus-col-other" class="cb26-other-list"><div class="crewbus-empty">Aucun autre vol disponible</div></div></div></details>
-        <section class="cb26-accordion cb26-service-panel" id="crewbus-headset-details" aria-label="Services Headset et Handling">
-          <header class="cb26-service-heading">
+        <details class="cb26-accordion cb26-service-panel" id="crewbus-headset-details" aria-label="Services Headset et Handling">
+          <summary class="cb26-service-heading">
             <span class="cb26-accordion-icon cb26-headset-icon">♧</span>
             <span class="cb26-accordion-title"><strong>Services avion</strong><small>Tous les vols FIDS · sélection indépendante du Crew Bus</small></span>
             <span class="cb26-service-total"><b id="crewbus-headset-count">0</b> Headset · <b id="crewbus-handling-count">0</b> Handling</span>
-          </header>
+            <i class="cb26-service-chevron" aria-hidden="true">⌄</i>
+          </summary>
           <div id="crewbus-headset-list" class="cb26-headset-list">
             <div class="cb26-service-grid">
               <section class="cb26-service-column cb26-service-arr"><header><strong>ARR · ARRIVÉES</strong><span id="crewbus-service-arr-count">0 vols</span></header><div id="crewbus-service-arr-list" class="cb26-service-flight-list"><div class="crewbus-empty">Aucune arrivée</div></div></section>
               <section class="cb26-service-column cb26-service-dep"><header><strong>DEP · DÉPARTS</strong><span id="crewbus-service-dep-count">0 vols</span></header><div id="crewbus-service-dep-list" class="cb26-service-flight-list"><div class="crewbus-empty">Aucun départ</div></div></section>
             </div>
           </div>
-        </section>
+        </details>
       </div>
       <section id="crewbus-selected-other-wrap" class="cb26-hidden-render-target" hidden><b id="crewbus-col-selected-other-count">0</b><div id="crewbus-col-selected-other"></div></section>
       <span id="crewbus-filter-context" hidden>Tous</span><span id="crewbus-friend-selected-count" hidden>0</span>
@@ -7175,15 +7176,15 @@ function restoreActiveTextField(saved) {
           '<span class="flight-stand" style="color:#888">' + f.handler + '</span>' +
         '</div>' +
         '<div class="flight-card-actions" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:5px;margin-left:auto">' +
-          '<details class="wo-flight-remarks" data-flight-key="' + remarksKey + '" ' + (remarksOpen ? 'open' : '') + ' ontoggle="woLggRememberFlightRemarks(this)" onclick="event.stopPropagation()">' +
-            '<summary title="Ajouter ou modifier une remarque" aria-label="Remarque pour ' + remarksKey + '"><span class="wo-flight-remarks-icon">✎</span></summary>' +
-            '<div class="wo-flight-remarks-field"><input type="text" class="remarks-input" data-flight-key="' + remarksKey + '" placeholder="Ajouter une remarque pour cet avion…" value="' + (f.remarks ? f.remarks.replace(/"/g,'&quot;') : '') + '" oninput="flights[' + i + '].remarks=this.value" aria-label="Remarque pour ' + remarksKey + '"></div>' +
-          '</details>' +
+          '<button type="button" class="wo-flight-remarks-toggle" data-flight-key="' + remarksKey + '" aria-expanded="' + (remarksOpen ? 'true' : 'false') + '" onclick="woLggToggleFlightRemarks(event,this)" title="Ajouter ou modifier une remarque" aria-label="Remarque pour ' + remarksKey + '">✎</button>' +
           '<button onclick="printSingleWorksheet(' + i + ')" title="Imprimer cette worksheet" style="background:none;border:1px solid var(--b2);border-radius:6px;color:var(--a1);cursor:pointer;font-size:12px;padding:4px 7px">🖨</button>' +
           '<button onclick="removeFlight(event,' + i + ')" title="Supprimer ce vol de la liste" style="background:none;border:1px solid rgba(224,82,82,.45);border-radius:6px;color:#e05252;cursor:pointer;font-size:15px;line-height:1;padding:3px 7px">×</button>' +
         '</div>' +
         (pills ? '<div class="flight-pills-row" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-right:4px;margin-left:auto;background:rgba(255,255,255,.02);border-radius:8px;padding:3px 6px">' + pills + '</div>' : '') +
         (fleetBadge && !pills ? fleetBadge : '') +
+        '</div>' +
+        '<div class="wo-flight-remarks-row" data-flight-key="' + remarksKey + '" ' + (remarksOpen ? '' : 'hidden') + ' onclick="event.stopPropagation()">' +
+          '<input type="text" class="remarks-input" data-flight-key="' + remarksKey + '" placeholder="Ajouter une remarque pour cet avion…" value="' + (f.remarks ? f.remarks.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') : '') + '" oninput="flights[' + i + '].remarks=this.value" onkeydown="woLggHandleRemarkKeydown(event)" aria-label="Remarque pour ' + remarksKey + '">' +
         '</div>' +
         (fleetBadge && pills ? '<div onclick="event.stopPropagation()" style="padding:0 14px 4px;display:flex">' + fleetBadge + '</div>' : '') +
       '</div>';
@@ -13408,7 +13409,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
   ];
   var DISPATCH_TASKS=[{key:'headset',label:'Headset',description:'Headset avion'},{key:'handling',label:'Handling',description:'Handling avion'}];
   var TASK_BY_KEY={};TASKS.concat(DISPATCH_TASKS).forEach(function(t){TASK_BY_KEY[t.key]=t});
-  var state=readState(),trigger=null,menu=null,editorOpen=false,editingId=null,editingScope='operations',pendingTimers={};
+  var state=readState(),trigger=null,menu=null,editorOpen=false,editingId=null,editingScope='operations',pendingTimers={},manualActionOverrides=Object.create(null);
 
   function norm(v){return String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,' ')}
   function normReg(v){return norm(v).replace(/[\s-]+/g,'')}
@@ -13427,12 +13428,12 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
   }
   function ensureDefaultActions(){
     var opsSeedId='default-lha-cln-lav-hds-v1';
-    if(state.seededDefaults.indexOf(opsSeedId)<0){
-      var opsTasks=['swi-cl','swi-lav','swi-hds'];
-      var existsOps=state.actions.some(function(a){var m=a.match||{};return (a.scope||'operations')==='operations'&&norm(m.flightPrefix||m.flightContains)==='LHA'&&!norm(m.handlerContains)&&!norm(m.registrationContains)&&Array.isArray(a.tasks)&&a.tasks.slice().sort().join('|')===opsTasks.slice().sort().join('|')});
-      if(!existsOps){var nowOps=new Date().toISOString();state.actions.push({id:opsSeedId,scope:'operations',name:'LHA — Nettoyage standard',match:{flightPrefix:'LHA',flightContains:'',handlerContains:'',registrationContains:''},tasks:opsTasks,enabled:true,createdAt:nowOps,updatedAt:nowOps,defaultSeed:true});}
-      state.seededDefaults.push(opsSeedId);
-    }
+    var opsTasks=['swi-cl','swi-lav','swi-hds'];
+    // Always verify that the default rule actually exists. Older builds could
+    // persist the seed marker before the action itself reached cloud storage.
+    var existsOps=state.actions.some(function(a){var m=a.match||{};return (a.scope||'operations')==='operations'&&norm(m.flightPrefix||m.flightContains)==='LHA'&&!norm(m.handlerContains)&&!norm(m.registrationContains)&&Array.isArray(a.tasks)&&a.tasks.slice().sort().join('|')===opsTasks.slice().sort().join('|')});
+    if(!existsOps){var nowOps=new Date().toISOString();state.actions.push({id:opsSeedId,scope:'operations',name:'LHA — Nettoyage standard',match:{flightPrefix:'LHA',flightContains:'',handlerContains:'',registrationContains:''},tasks:opsTasks,enabled:true,createdAt:nowOps,updatedAt:nowOps,defaultSeed:true});}
+    if(state.seededDefaults.indexOf(opsSeedId)<0)state.seededDefaults.push(opsSeedId);
     // Dispatch defaults are seeded independently of the Operations default.
     ['LHA','LSI'].forEach(function(prefix){
       var dispatchId='default-dispatch-'+prefix.toLowerCase()+'-departure-headset-v1';
@@ -13483,17 +13484,24 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     else if(key==='sva-handling'){label.style.background=cb.checked?'linear-gradient(135deg,rgba(255,140,0,.28),rgba(255,140,0,.14))':'linear-gradient(135deg,rgba(255,140,0,.1),rgba(255,140,0,.05))';label.style.borderColor=cb.checked?'rgb(255,140,0)':'rgba(255,140,0,.35)';label.style.boxShadow=cb.checked?'0 0 12px rgba(255,140,0,.35)':'none'}
     else if(key==='asl737-handling'){label.style.background=cb.checked?'linear-gradient(135deg,rgba(255,180,0,.28),rgba(255,140,0,.14))':'linear-gradient(135deg,rgba(255,180,0,.1),rgba(255,140,0,.05))';label.style.borderColor=cb.checked?'rgb(255,180,0)':'rgba(255,140,0,.35)';label.style.boxShadow=cb.checked?'0 0 12px rgba(255,180,0,.35)':'none'}
   }
+  function actionOverrideKey(f,key){return norm(f&&f.flight)+'|'+normReg(flightRegistration(f))+'|'+key}
   function applyTaskToFlight(f,i,key,force){
     if(!f)return false;var cb=document.getElementById(key+'-'+i);if(!cb)return false;
     f._checkboxSelections=f._checkboxSelections||{};
-    if(!force&&Object.prototype.hasOwnProperty.call(f._checkboxSelections,key)){cb.checked=!!f._checkboxSelections[key];setCheckboxVisual(cb,key);return false}
-    if(cb.checked){f._checkboxSelections[key]=true;return false}
-    cb.checked=true;f._checkboxSelections[key]=true;setCheckboxVisual(cb,key);
+    var overrideKey=actionOverrideKey(f,key);
+    if(force)delete manualActionOverrides[overrideKey];
+    // A real user click wins for the current page session. On a fresh reload,
+    // the in-memory override map is empty, so saved rules correctly reapply
+    // even when an older shift snapshot contains a stale unchecked value.
+    if(!force&&manualActionOverrides[overrideKey])return false;
+    var changed=!cb.checked;
+    if(changed){cb.checked=true;setCheckboxVisual(cb,key);}
+    f._checkboxSelections[key]=true;
     if(key==='wfs-handling'||key==='sva-handling')f._handling=true;
     if(key==='asl737-handling')f._asl737Handling=true;
     if(key==='lha-catering')f._lhaCatering=true;
     if(key.indexOf('swi-')===0){f._swissportSelections=f._swissportSelections||{};f._swissportSelections[key.slice(4)]=true}
-    return true;
+    return changed;
   }
   function applyActionsToFlights(forceActionIdValue){
     if(typeof flights==='undefined'||!Array.isArray(flights))return false;var changed=false;
@@ -13519,6 +13527,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     return changed;
   }
   window.woLggApplyDispatchSavedActions=applyDispatchActions;
+  window.woLggReapplySavedOperationActions=applyActionsToFlights;
   function actionAlreadyExistsDispatch(prefix,handler,type,tasks){
     var wanted=(tasks||[]).slice().sort().join('|');
     return state.actions.some(function(a){if(a.scope!=='dispatch'||a.enabled===false||(a.tasks||[]).slice().sort().join('|')!==wanted)return false;var m=a.match||{};return norm(m.flightContains||m.flightPrefix)===norm(prefix)&&norm(m.handlerContains)===norm(handler)&&(!m.type||m.type==='all'||m.type===type)});
@@ -13660,15 +13669,49 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     if(!Array.isArray(o.samples))o.samples=[];if(o.samples.indexOf(sample)<0)o.samples.push(sample);o.samples=o.samples.slice(-24);o.updatedAt=new Date().toISOString();state.observations[patternKey]=o;saveState('pattern-observed');renderSuggestions();
   }
   function scheduleObservation(index){var f=typeof flights!=='undefined'&&flights[index];if(!f)return;var key=norm(f.flight)+'|'+norm(f.reg);if(pendingTimers[key])clearTimeout(pendingTimers[key]);pendingTimers[key]=setTimeout(function(){delete pendingTimers[key];if(typeof flights!=='undefined'&&Array.isArray(flights)){var i=flights.findIndex(function(x){return norm(x.flight)+'|'+norm(x.reg)===key});if(i>=0)observeFlight(i)}},2600)}
+  function installManualActionOverrideListener(){
+    document.addEventListener('change',function(event){
+      var el=event.target;if(!event.isTrusted||!el||el.tagName!=='INPUT'||el.type!=='checkbox')return;
+      var match=String(el.id||'').match(/^(swi-(?:ft|cl|lav|wat|hds)|wfs-handling|sva-handling|asl737-handling|lha-catering)-(\d+)$/);
+      if(!match||typeof flights==='undefined'||!Array.isArray(flights))return;
+      var flight=flights[Number(match[2])];if(!flight)return;
+      manualActionOverrides[actionOverrideKey(flight,match[1])]=true;
+    },true);
+  }
   function installObservationListener(){document.addEventListener('change',function(event){var el=event.target;if(!el||el.tagName!=='INPUT'||el.type!=='checkbox'||!event.isTrusted)return;var m=String(el.id||'').match(/^(?:swi-(?:ft|cl|lav|wat|hds)|wfs-handling|sva-handling|asl737-handling|lha-catering)-(\d+)$/);if(m)scheduleObservation(Number(m[1]))},false)}
   function wrapRenderer(name){var original=window[name];if(typeof original!=='function'||original.__wosaWrapped)return;var wrapped=function(){var result=original.apply(this,arguments);setTimeout(function(){try{applyActionsToFlights();applyDispatchActions();renderSuggestions()}catch(e){console.warn('WO-LGG actions apply:',e)}},0);return result};wrapped.__wosaWrapped=true;wrapped.__wosaOriginal=original;window[name]=wrapped}
+  function wrapSelectionMemoryRestore(name){
+    var original=window[name];
+    if(typeof original!=='function'||original.__wosaActionsAfterMemory)return;
+    var wrapped=function(){
+      var result=original.apply(this,arguments);
+      var schedule=function(){
+        setTimeout(function(){
+          try{
+            // Shift memory may restore stale false values after the FIDS renderer.
+            // Saved rules are applied last so they remain the active defaults.
+            applyActionsToFlights();
+            applyDispatchActions();
+          }catch(e){console.warn('WO-LGG saved actions after shift-memory restore:',e)}
+        },20);
+      };
+      if(result&&typeof result.then==='function'){
+        return result.then(function(value){schedule();return value;},function(error){schedule();throw error;});
+      }
+      schedule();
+      return result;
+    };
+    wrapped.__wosaActionsAfterMemory=true;
+    wrapped.__wosaOriginal=original;
+    window[name]=wrapped;
+  }
   function wrapCloudState(){
     if(typeof window.woLggBuildSessionState==='function'&&!window.woLggBuildSessionState.__wosaCloudWrapped){var originalBuild=window.woLggBuildSessionState;var wrappedBuild=function(){var s=originalBuild.apply(this,arguments);if(s)s.savedActionsLibrary=state;return s};wrappedBuild.__wosaCloudWrapped=true;window.woLggBuildSessionState=wrappedBuild}
     if(typeof window.woLggApplyCloudState==='function'&&!window.woLggApplyCloudState.__wosaCloudWrapped){var originalApply=window.woLggApplyCloudState;var wrappedApply=function(row,options){var result=originalApply.apply(this,arguments);try{var cloud=row&&row.state&&row.state.savedActionsLibrary;if(result&&cloud&&typeof cloud==='object'){state={version:3,actions:Array.isArray(cloud.actions)?cloud.actions.map(function(a){if(a&&!a.scope)a.scope='operations';return a}):[],observations:cloud.observations||{},dismissed:cloud.dismissed||{},dispatchObservations:cloud.dispatchObservations||{},seededDefaults:Array.isArray(cloud.seededDefaults)?cloud.seededDefaults:[]};ensureDefaultActions();localStorage.setItem(STORAGE_KEY,JSON.stringify(state));renderActions();setTimeout(function(){applyActionsToFlights();if(typeof window.woLggPersistShiftSelectionMemory==='function')window.woLggPersistShiftSelectionMemory('cloud-actions-restored')},0)}}catch(e){console.warn('WO-LGG saved actions cloud restore:',e)}return result};wrappedApply.__wosaCloudWrapped=true;window.woLggApplyCloudState=wrappedApply}
   }
   function installStorageSync(){window.addEventListener('storage',function(event){if(event.key!==STORAGE_KEY||!event.newValue)return;try{var x=JSON.parse(event.newValue);state={version:3,actions:Array.isArray(x.actions)?x.actions.map(function(a){if(a&&!a.scope)a.scope='operations';return a}):[],observations:x.observations||{},dismissed:x.dismissed||{},dispatchObservations:x.dispatchObservations||{},seededDefaults:Array.isArray(x.seededDefaults)?x.seededDefaults:[]};ensureDefaultActions();renderActions();setTimeout(function(){applyActionsToFlights()},0)}catch(e){}})}
   function boot(){
-    ensureDefaultActions();ensureMenu();renderActions();wrapRenderer('renderFlights');wrapRenderer('renderASL737');wrapRenderer('renderCrewBusFlights');wrapDispatchToggle('toggleCrewBusHeadset');wrapDispatchToggle('toggleCrewBusHandling');wrapCloudState();installObservationListener();installStorageSync();
+    ensureDefaultActions();ensureMenu();renderActions();wrapRenderer('renderFlights');wrapRenderer('renderASL737');wrapRenderer('renderCrewBusFlights');wrapDispatchToggle('toggleCrewBusHeadset');wrapDispatchToggle('toggleCrewBusHandling');wrapCloudState();wrapSelectionMemoryRestore('woLggApplyShiftSelectionMemory');wrapSelectionMemoryRestore('woLggRestoreStoredShiftSelectionMemory');wrapSelectionMemoryRestore('woLggAfterPrintRestore');installManualActionOverrideListener();installObservationListener();installStorageSync();
     document.addEventListener('pointerdown',outsideClick,true);window.addEventListener('resize',positionOnViewport,{passive:true});window.addEventListener('scroll',positionOnViewport,{passive:true,capture:true});document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu()});
     var tries=0,retry=setInterval(function(){tries++;ensureMenu();wrapCloudState();if(tries>=10)clearInterval(retry)},500);
     setTimeout(function(){applyActionsToFlights();renderActions()},500);
@@ -15119,6 +15162,251 @@ body[data-wo-mode="simplified"] .wo-simple-shift-block .shift-grid .shift-btn{
 body[data-wo-mode="simplified"] #step-3 .flight-info>.flight-stand{order:4!important}
 </style>
 
+
+<style id="wo-lgg-simplified-v15-clean-polish">
+/* V1.5 — soft, centered operational surface and compact ASL controls. */
+body[data-wo-mode="simplified"] #workflow-shell .app-wrap{
+  width:min(calc(100% - 32px),900px)!important;max-width:900px!important;
+  align-items:center!important;margin-inline:auto!important
+}
+body[data-wo-mode="simplified"] #wo-simplified-shift-panel,
+body[data-wo-mode="simplified"] #step-3,
+body[data-wo-mode="simplified"] #step-4{
+  width:100%!important;max-width:900px!important;margin-left:auto!important;margin-right:auto!important
+}
+body[data-wo-mode="simplified"] #step-3 .wo-step3-overview,
+body[data-wo-mode="simplified"] #step-3 .wo-flight-section,
+body[data-wo-mode="simplified"] #step-3 .wo-catering-section,
+body[data-wo-mode="simplified"] #step-3 .wo-asl-section,
+body[data-wo-mode="simplified"] #step-3 .wo-blank-worksheets-section,
+body[data-wo-mode="simplified"] #step-4 .cb26-layout,
+body[data-wo-mode="simplified"] #step-4 .cb26-secondary-panels{
+  width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important
+}
+/* The same restrained card language is shared by Cleaning and Crew Bus. */
+body[data-wo-mode="simplified"] #step-3 .flight-card,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card,
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight{
+  border:1px solid rgba(132,190,190,.19)!important;
+  border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(25,39,46,.96),rgba(17,28,35,.98))!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.025)!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important
+}
+body[data-wo-mode="simplified"] #step-3 .flight-card.selected,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected,
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight:focus-within{
+  border-color:rgba(120,201,193,.48)!important;
+  background:linear-gradient(145deg,rgba(32,58,62,.94),rgba(20,37,43,.98))!important;
+  box-shadow:0 0 0 1px rgba(120,201,193,.08),0 5px 16px rgba(0,0,0,.16)!important
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-column{border-radius:10px!important;border-color:rgba(132,190,190,.16)!important;background:rgba(12,21,27,.56)!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-column>header{background:rgba(120,201,193,.055)!important;border-bottom-color:rgba(132,190,190,.12)!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-action{border-radius:7px!important}
+/* ASL 737 selection control: smaller footprint, still comfortable to tap. */
+body[data-wo-mode="simplified"] #step-3 #asl737-section .asl737-check{
+  width:18px!important;height:18px!important;min-width:18px!important;min-height:18px!important;
+  flex:0 0 18px!important;border-radius:5px!important;font-size:10px!important;border-width:1px!important
+}
+/* Remark pencil stays inside the card; the editor is a normal flow row below it. */
+#step-3 .wo-flight-remarks-toggle{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;
+  padding:0!important;border:1px solid rgba(120,201,193,.24)!important;border-radius:7px!important;
+  background:rgba(120,201,193,.055)!important;color:#91d7ce!important;
+  font:700 12px/1 var(--sans,sans-serif)!important;cursor:pointer!important;
+  transition:background .16s,border-color .16s,transform .16s!important
+}
+#step-3 .wo-flight-remarks-toggle:hover,
+#step-3 .wo-flight-remarks-toggle[aria-expanded="true"]{
+  border-color:rgba(120,201,193,.58)!important;background:rgba(120,201,193,.15)!important;transform:translateY(-1px)
+}
+.wo-flight-remarks-row{
+  display:block!important;width:calc(100% - 43px)!important;max-width:860px!important;
+  margin:4px 8px 10px 35px!important;padding:8px 10px!important;
+  border:1px solid rgba(120,201,193,.16)!important;border-radius:10px!important;
+  background:linear-gradient(145deg,rgba(22,36,43,.92),rgba(15,25,31,.96))!important;
+  animation:woRemarksInlineRevealV15 .18s ease-out both
+}
+.wo-flight-remarks-row[hidden]{display:none!important}
+.wo-flight-remarks-row .remarks-input{
+  display:block!important;width:100%!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:7px 10px!important;border:1px solid rgba(120,201,193,.22)!important;
+  border-radius:8px!important;background:rgba(3,10,14,.55)!important;color:#edf4f5!important;
+  font:500 11px var(--sans,sans-serif)!important;outline:none!important
+}
+.wo-flight-remarks-row .remarks-input:focus{border-color:#78c9c1!important;box-shadow:0 0 0 3px rgba(120,201,193,.09)!important}
+@keyframes woRemarksInlineRevealV15{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+body[data-wo-mode="simplified"] .wo-flight-remarks-row{margin-left:34px!important;width:calc(100% - 42px)!important;max-width:860px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-card-actions{gap:4px!important}
+body[data-wo-mode="simplified"] #step-3 .wo-flight-remarks-toggle{width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important}
+/* Native accordion presentation for Services avion. */
+#step-4.cb26 .cb26-service-panel{padding:0!important;overflow:hidden!important}
+#step-4.cb26 .cb26-service-heading{
+  display:flex!important;align-items:center!important;gap:11px!important;
+  width:100%!important;min-height:52px!important;padding:11px 14px!important;
+  border:0!important;list-style:none!important;cursor:pointer!important;user-select:none!important
+}
+#step-4.cb26 .cb26-service-heading::-webkit-details-marker{display:none!important}
+#step-4.cb26 .cb26-service-heading::marker{content:""}
+#step-4.cb26 .cb26-service-chevron{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:25px!important;height:25px!important;flex:0 0 25px!important;margin-left:4px!important;
+  border:1px solid rgba(120,201,193,.20)!important;border-radius:8px!important;
+  color:#8ed8d0!important;background:rgba(120,201,193,.055)!important;
+  font:700 15px/1 var(--sans,sans-serif)!important;font-style:normal!important;
+  transition:transform .18s ease,background .18s ease!important
+}
+#step-4.cb26 .cb26-service-panel[open] .cb26-service-chevron{transform:rotate(180deg)!important;background:rgba(120,201,193,.13)!important}
+#step-4.cb26 .cb26-service-panel:not([open]) .cb26-service-heading{border-bottom:0!important}
+#step-4.cb26 .cb26-service-panel[open] .cb26-service-heading{border-bottom:1px solid rgba(255,255,255,.08)!important}
+#step-4.cb26 .cb26-service-heading:hover{background:rgba(120,201,193,.035)!important}
+@media(max-width:760px){
+  body[data-wo-mode="simplified"] #workflow-shell .app-wrap{width:calc(100% - 18px)!important}
+  .wo-flight-remarks-row{width:calc(100% - 36px)!important;margin-left:28px!important;padding:7px!important}
+  body[data-wo-mode="simplified"] .wo-flight-remarks-row{width:calc(100% - 34px)!important;margin-left:27px!important}
+  #step-4.cb26 .cb26-service-heading{min-height:48px!important;padding:9px 10px!important;gap:8px!important}
+  #step-4.cb26 .cb26-service-heading .cb26-service-total{font-size:7px!important;white-space:normal!important;text-align:right!important}
+  #step-4.cb26 .cb26-service-heading .cb26-service-total b{font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){.wo-flight-remarks-row,#step-4.cb26 .cb26-service-chevron{animation:none!important;transition:none!important}}
+</style>
+
+<script id="wo-lgg-simplified-v15-remarks-and-actions">
+(function(){
+  'use strict';
+  if(window.__woLggV15PatchInstalled)return;
+  window.__woLggV15PatchInstalled=true;
+
+  function findRowForButton(button){
+    var host=button&&button.closest?button.closest('[data-idx]'):null;
+    if(!host)return null;
+    var key=button.getAttribute('data-flight-key')||'';
+    var rows=host.querySelectorAll('.wo-flight-remarks-row');
+    for(var i=0;i<rows.length;i++){if(String(rows[i].getAttribute('data-flight-key')||'')===key)return rows[i];}
+    return null;
+  }
+  window.woLggToggleFlightRemarks=function(event,button){
+    if(event){event.preventDefault();event.stopPropagation();}
+    if(!button)return;
+    var row=findRowForButton(button);if(!row)return;
+    var open=row.hidden;
+    row.hidden=!open;
+    button.setAttribute('aria-expanded',open?'true':'false');
+    var key=String(button.getAttribute('data-flight-key')||'');
+    window.woLggRemarksOpenKeys=window.woLggRemarksOpenKeys||new Set();
+    if(open){window.woLggRemarksOpenKeys.add(key);var input=row.querySelector('.remarks-input');if(input)setTimeout(function(){input.focus();input.select();},30);}
+    else{window.woLggRemarksOpenKeys.delete(key);}
+  };
+  window.woLggHandleRemarkKeydown=function(event){
+    if(!event||!event.target)return;
+    if(event.key==='Enter'&&!event.shiftKey){
+      event.preventDefault();
+      var input=event.target;
+      var changeEvent;
+      try{changeEvent=new Event('change',{bubbles:true});}catch(e){changeEvent=document.createEvent('Event');changeEvent.initEvent('change',true,false);}
+      input.dispatchEvent(changeEvent);
+      if(typeof window.woLggSyncRemarkField==='function')window.woLggSyncRemarkField(input,true);
+      var row=input.closest('.wo-flight-remarks-row');
+      if(row){
+        row.hidden=true;
+        var key=String(row.getAttribute('data-flight-key')||'');
+        if(window.woLggRemarksOpenKeys)window.woLggRemarksOpenKeys.delete(key);
+        var host=row.closest('[data-idx]');var button=host&&host.querySelector('.wo-flight-remarks-toggle');
+        if(button)button.setAttribute('aria-expanded','false');
+      }
+      input.blur();
+    }else if(event.key==='Escape'){
+      event.preventDefault();
+      var row2=event.target.closest('.wo-flight-remarks-row');
+      if(row2){row2.hidden=true;var k=String(row2.getAttribute('data-flight-key')||'');if(window.woLggRemarksOpenKeys)window.woLggRemarksOpenKeys.delete(k);var h=row2.closest('[data-idx]');var b=h&&h.querySelector('.wo-flight-remarks-toggle');if(b)b.setAttribute('aria-expanded','false');}
+      event.target.blur();
+    }
+  };
+})();
+</script>
+
+<script id="wo-lgg-v16-service-accordion-mode-scope">
+(function(){
+  'use strict';
+  var panel=document.getElementById('crewbus-headset-details');
+  if(!panel||panel.__woV16ModeScope)return;
+  panel.__woV16ModeScope=true;
+  var isSimplified=function(){return document.body&&document.body.getAttribute('data-wo-mode')==='simplified';};
+  var syncMode=function(){
+    // In Complet, preserve the old always-expanded service list.
+    // In Simplified, start folded so it occupies only one compact row.
+    panel.open=!isSimplified();
+  };
+  syncMode();
+  panel.addEventListener('click',function(event){
+    if(!isSimplified()&&event.target&&event.target.closest&&event.target.closest('summary')){
+      event.preventDefault();
+      panel.open=true;
+    }
+  },true);
+  if(window.MutationObserver){
+    var observer=new MutationObserver(syncMode);
+    observer.observe(document.body,{attributes:true,attributeFilter:['data-wo-mode']});
+  }
+})();
+</script>
+<style id="wo-lgg-simplified-v16-final-polish">
+/* V1.6 — true centered column; no horizontal drift between operational sections. */
+body[data-wo-mode="simplified"] #workflow-shell .app-wrap{
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:12px!important;
+  width:min(calc(100% - 32px),900px)!important;max-width:900px!important;
+  margin-inline:auto!important;padding-left:0!important;padding-right:0!important;
+}
+body[data-wo-mode="simplified"] #wo-simplified-shift-panel,
+body[data-wo-mode="simplified"] #step-3,
+body[data-wo-mode="simplified"] #step-4{
+  align-self:center!important;justify-self:center!important;
+  width:100%!important;max-width:900px!important;min-width:0!important;
+  margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important;
+}
+body[data-wo-mode="simplified"] #step-3 .wo-step3-overview,
+body[data-wo-mode="simplified"] #step-3 .wo-flight-section,
+body[data-wo-mode="simplified"] #step-3 .wo-catering-section,
+body[data-wo-mode="simplified"] #step-3 .wo-asl-section,
+body[data-wo-mode="simplified"] #step-3 .wo-blank-worksheets-section,
+body[data-wo-mode="simplified"] #step-4 .cb26-layout,
+body[data-wo-mode="simplified"] #step-4 .cb26-secondary-panels{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;margin-left:auto!important;margin-right:auto!important;
+}
+/* Crew Bus selection states now match the softer Cleaning Operations surface. */
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected,
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight:has(.cb26-service-action.is-active){
+  border-color:rgba(120,201,193,.48)!important;
+  background:linear-gradient(145deg,rgba(32,58,62,.94),rgba(20,37,43,.98))!important;
+  box-shadow:0 0 0 1px rgba(120,201,193,.08),0 5px 16px rgba(0,0,0,.16)!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight .cb26-service-action{
+  min-height:28px!important;padding:5px 8px!important;border-radius:8px!important;
+  font-size:9px!important;transition:background .16s,border-color .16s,color .16s!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight .cb26-service-action.is-active{
+  border-color:rgba(120,201,193,.42)!important;background:rgba(120,201,193,.12)!important;color:#a6e5dc!important;
+}
+/* Make the Services avion header a clear, compact disclosure row. */
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-heading{
+  min-height:48px!important;padding:9px 13px!important;border-radius:11px!important;
+  background:linear-gradient(145deg,rgba(25,39,46,.96),rgba(17,28,35,.98))!important;
+}
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-weight:850!important}
+@media(max-width:760px){
+  body[data-wo-mode="simplified"] #workflow-shell .app-wrap{width:calc(100% - 18px)!important;gap:9px!important}
+  body[data-wo-mode="simplified"] #wo-simplified-shift-panel,
+  body[data-wo-mode="simplified"] #step-3,
+  body[data-wo-mode="simplified"] #step-4{width:100%!important;max-width:100%!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body[data-wo-mode="simplified"] #step-4 .cb26-service-action{transition:none!important}
+}
+</style>
 </body>
 </html>
 
