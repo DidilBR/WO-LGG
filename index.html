@@ -3578,7 +3578,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     </button>
 
     <!-- Elements gardés dans le DOM pour préserver les fonctions existantes -->
-    <div id="wo-lgg-identity" style="display:none"><span id="wo-lgg-user-name">Adil</span><span id="wo-lgg-user-role">ADMIN</span></div>
+    <div id="wo-lgg-identity" style="display:none"><span id="wo-lgg-user-name">Adil</span><span id="wo-lgg-user-role">FONDATEUR</span></div>
     <button id="wo-lgg-logout-btn" type="button" onclick="woLggLogout()" style="display:none">DÉCONNEXION</button>
     <div class="step-pill" id="step-indicator" style="display:none">ETAPE 1 / 3</div>
     <button id="refresh-toggle-btn" type="button" onclick="openRefreshSettings()" style="display:none">&#128260;</button>
@@ -3600,7 +3600,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <div class="app-menu-profile-copy">
         <div class="app-menu-section-label">Profil</div>
         <div class="app-menu-profile-name" id="app-menu-profile-name">Adil</div>
-        <div class="app-menu-profile-role" id="app-menu-profile-role">ADMIN</div>
+        <div class="app-menu-profile-role" id="app-menu-profile-role">FONDATEUR</div>
       </div>
     </div>
 
@@ -3674,7 +3674,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </div>
       <form id="wo-user-invite-form" class="wo-user-invite-form" novalidate>
         <label class="wo-user-invite-wide">Nom affiché<input id="wo-user-invite-name" type="text" maxlength="80" placeholder="Prénom Nom" autocomplete="name" required></label>
-        <label>Envoyer l'invitation par<select id="wo-user-invite-channel" disabled aria-label="Canal d'invitation"><option value="email" selected>✉ E-mail uniquement</option></select></label>
+        <label>Envoyer l'invitation par<select id="wo-user-invite-channel"><option value="email" selected>✉ E-mail</option></select></label>
         <label>Rôle<select id="wo-user-invite-role"><option value="MEMBER">MEMBER · Utilisateur</option><option value="ADMIN">ADMIN · Administrateur</option></select></label>
         <label id="wo-user-invite-email-field" class="wo-user-invite-wide">Adresse e-mail<input id="wo-user-invite-email" type="email" maxlength="254" placeholder="nom@entreprise.com" autocomplete="email"></label>
         <button class="wo-user-invite-submit" type="submit" id="wo-user-invite-submit">✉ Envoyer l'invitation</button>
@@ -3682,7 +3682,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <div id="wo-user-admin-message" class="wo-user-admin-message" role="status" aria-live="polite"></div>
       <div class="wo-user-list-heading"><b>Comptes WO-LGG</b><button type="button" id="wo-user-admin-refresh" onclick="woLggLoadUsers()">↻ Actualiser</button></div>
       <div id="wo-user-admin-list" class="wo-user-admin-list"><div class="wo-user-admin-empty">Ouvre cette fenêtre pour charger les utilisateurs.</div></div>
-      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un lien personnel à usage unique par e-mail. Après activation, son compte reste bloqué jusqu’à ta validation dans le Dashboard Fondateur.</div>
+      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un lien personnel à usage unique par le canal choisi. Après activation, son compte reste bloqué jusqu’à ta validation dans le Dashboard Fondateur.</div>
     </section>
   </div>
 
@@ -4645,7 +4645,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     woLggHideLockInvitation();
     const n=document.getElementById('wo-lgg-user-name'),r=document.getElementById('wo-lgg-user-role'),b=document.getElementById('wo-lgg-logout-btn');
     if(n)n.textContent=woLggProfile?.display_name||'';
-    if(r){const role=String(woLggProfile?.role||'').trim().toUpperCase();r.textContent=role==='FOUNDER'?'FONDATEUR':role||'';}
+    if(r){const role=String(woLggProfile?.role||'').trim().toUpperCase();r.textContent=role==='FOUNDER'?'FONDATEUR':role==='ADMIN'?'ADMINISTRATEUR':role==='MEMBER'?'MEMBRE':role||'';}
     if(b)b.style.display='inline-flex';
     const trigger=document.getElementById('wo-lgg-login-trigger');if(trigger)woLggSetLoginTriggerVisible(false);
   }
@@ -15621,7 +15621,8 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     const status=String(user.account_status||'PENDING').toUpperCase();
     if(status==='ACTIVE')return {label:'ACTIF',className:'active'};
     if(status==='REJECTED')return {label:'REFUSÉ',className:'rejected'};
-    return verified?{label:'À VALIDER',className:'pending'}:{label:'INVITATION NON ACTIVÉE',className:'pending'};
+    if(!user.activation_completed)return {label:verified?'ACTIVATION À TERMINER':'INVITATION NON ACTIVÉE',className:'pending'};
+    return {label:'À VALIDER',className:'pending'};
   }
   function contactFor(user){return user.email||user.phone||'Coordonnée inconnue';}
   function formatDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('fr-BE',{day:'2-digit',month:'short',year:'numeric'});}
@@ -15634,10 +15635,11 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     info.append(name,meta,badge);
     const actions=document.createElement('div');actions.className='wo-user-row-actions';
     const select=document.createElement('select');select.setAttribute('aria-label','Rôle de '+contactFor(user));
-    ['MEMBER','ADMIN'].forEach(role=>{const option=document.createElement('option');option.value=role;option.textContent=role;select.append(option);});
-    let currentRole=String(user.role||'MEMBER').toUpperCase()==='ADMIN'?'ADMIN':'MEMBER';select.value=currentRole;
+    const roleValue=String(user.role||'MEMBER').toUpperCase();
+    ['MEMBER','ADMIN','FOUNDER'].forEach(role=>{const option=document.createElement('option');option.value=role;option.textContent=role==='FOUNDER'?'FOUNDER · Fondateur':role==='ADMIN'?'ADMIN · Administrateur':'MEMBER · Utilisateur';if(role==='FOUNDER')option.disabled=true;select.append(option);});
+    let currentRole=['MEMBER','ADMIN','FOUNDER'].includes(roleValue)?roleValue:'MEMBER';select.value=currentRole;
     const self=typeof woLggUser!=='undefined'&&user.id===woLggUser?.id;
-    const protectedFounder=String(user.role||'').toUpperCase()==='FOUNDER';
+    const protectedFounder=roleValue==='FOUNDER';
     select.disabled=self||protectedFounder;
     if(self)select.title='Tu ne peux pas modifier ton propre rôle.';
     if(protectedFounder)select.title='Le grade Fondateur est protégé.';
@@ -15648,6 +15650,17 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
       finally{select.disabled=self||protectedFounder;}
     });
     actions.append(select);
+    if(!protectedFounder){
+      const remove=document.createElement('button');remove.type='button';remove.className='wo-user-resend';remove.textContent='Supprimer';remove.style.borderColor='rgba(255,105,125,.35)';remove.style.color='#ff9cab';
+      remove.addEventListener('click',async()=>{
+        const label=user.display_name||contactFor(user)||'ce compte';
+        if(!confirm('Supprimer définitivement '+label+' ?\nCette action supprimera son compte et ses données personnelles WO-LGG. Elle est irréversible.'))return;
+        remove.disabled=true;remove.textContent='Suppression…';
+        try{const result=await request({action:'delete',user_id:user.id});window.woLggUserAdminMessage(result.message||'Compte supprimé.');await window.woLggLoadUsers();if(typeof window.woLggLoadFounderDashboard==='function'&&$('wo-lgg-founder-dashboard-overlay')?.getAttribute('aria-hidden')==='false')await window.woLggLoadFounderDashboard();}
+        catch(error){window.woLggUserAdminMessage(error.message||'Impossible de supprimer ce compte.',true);remove.disabled=false;remove.textContent='Supprimer';}
+      });
+      actions.append(remove);
+    }
     row.append(info,actions);return row;
   }
   window.woLggOpenUserAdmin=function(){
@@ -15667,7 +15680,6 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
       host.replaceChildren();
       if(!users.length){setEmpty('wo-user-admin-list','Aucun utilisateur pour le moment.');return;}
       users.forEach(user=>host.append(makeUserRow(user)));
-
     }catch(error){setEmpty('wo-user-admin-list','Impossible de charger les comptes.');window.woLggUserAdminMessage(error.message||'Erreur lors du chargement.',true);}
     finally{if(refresh)refresh.disabled=false;}
   };
@@ -15677,39 +15689,38 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     const emailField=$('wo-user-invite-email-field');
     if(emailField)emailField.classList.remove('wo-user-invite-hidden');
     if(email){email.required=true;email.disabled=false;}
+    const channel=$('wo-user-invite-channel');
+    if(channel){channel.value='email';channel.disabled=true;}
   }
-    window.woLggInviteUser=async function(event){
+  window.woLggInviteUser=async function(event){
     if(event)event.preventDefault();
     if(!isFounder()){window.woLggUserAdminMessage('Seul le Fondateur peut inviter des collaborateurs.',true);return;}
-    const name=$('wo-user-invite-name')?.value.trim()||'';
-    const role=$('wo-user-invite-role')?.value||'MEMBER';
-    const email=$('wo-user-invite-email')?.value.trim().toLowerCase()||'';
-    const input=$('wo-user-invite-email');
+    const name=$('wo-user-invite-name')?.value.trim()||'';const channel=$('wo-user-invite-channel')?.value||'email';const role=$('wo-user-invite-role')?.value||'MEMBER';
     const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit');
     if(!name){window.woLggUserAdminMessage('Entre le nom du collaborateur.',true);$('wo-user-invite-name')?.focus();return;}
-    if(!email||!input?.checkValidity()){
-      window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);input?.focus();return;
+    let payload={action:'invite',display_name:name,role};let recipient='';
+    if(channel==='email'){
+      const email=$('wo-user-invite-email')?.value.trim().toLowerCase()||'';const input=$('wo-user-invite-email');
+      if(!email||!input?.checkValidity()){window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);input?.focus();return;}
+      payload.email=email;recipient=email;
+    }else{
+      window.woLggUserAdminMessage('Les invitations par SMS sont désactivées. Utilise une adresse e-mail.',true);updateInviteChannel();return;
     }
-    const payload={action:'invite',display_name:name,role,email};
     if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Envoi de l’e-mail…';}
-    window.woLggUserAdminMessage('Envoi de l’invitation à '+email+'…');
+    window.woLggUserAdminMessage('Envoi de l’invitation à '+recipient+'…');
     try{
-      const result=await request(payload);
-      if(form)form.reset();
-      updateInviteChannel();
-      window.woLggUserAdminMessage(result.message||'Invitation envoyée par e-mail.');
+      const result=await request(payload);if(form)form.reset();updateInviteChannel();
+      window.woLggUserAdminMessage(result.message||'Invitation envoyée.');
       if(result.warning)window.woLggUserAdminMessage(result.warning,true);
       await window.woLggLoadUsers();
     }catch(error){
       let message=error.message||'Échec de l’invitation.';
-      if(error.code==='email_rate_limited')message='Limite d’envoi e-mail Supabase atteinte. Réessaie plus tard ou utilise un SMTP personnalisé.';
+      if(error.code==='email_rate_limited')message='Limite d’envoi e-mail Supabase atteinte. Configure un SMTP personnalisé ; la limite intégrée est de 2 e-mails par heure.';
       else if(error.code==='pending_approval')message='Ce compte est déjà créé et attend ta validation dans le Dashboard Fondateur.';
-      else if(error.code==='already_registered')message='Cette adresse e-mail est déjà liée à un compte WO-LGG. Aucun doublon n’a été créé.';
-      else if(error.code==='email_invite_already_pending')message='Une invitation est déjà en attente pour cette adresse. Elle pourra être renvoyée après expiration.';
+      else if(error.code==='already_registered'||error.code==='phone_already_registered')message='Cette coordonnée est déjà liée à un compte WO-LGG. Aucun doublon n’a été créé.';
+      else if(error.code==='email_invite_already_pending')message='Une invitation existe déjà pour cette adresse. Le collaborateur doit utiliser le lien initial.';
       window.woLggUserAdminMessage(message,true);
-    }finally{
-      if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='✉ Envoyer l’invitation';}
-    }
+    }finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='✉ Envoyer l’invitation';}}
   };
 
   window.woLggOpenFounderDashboard=function(){
@@ -15724,7 +15735,7 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     if(refresh)refresh.disabled=true;setEmpty('wo-founder-pending-list','Chargement des inscriptions…');
     try{
       const result=await request({action:'list'});const users=Array.isArray(result.users)?result.users:[];
-      const verified=users.filter(user=>String(user.account_status||'PENDING').toUpperCase()==='PENDING'&&(user.email_confirmed_at||user.phone_confirmed_at));
+      const verified=users.filter(user=>String(user.account_status||'PENDING').toUpperCase()==='PENDING'&&user.activation_completed===true&&!!user.email_confirmed_at);
       const active=users.filter(user=>String(user.account_status||'').toUpperCase()==='ACTIVE');
       if($('wo-founder-pending-count'))$('wo-founder-pending-count').textContent=String(verified.length);
       if($('wo-founder-active-count'))$('wo-founder-active-count').textContent=String(active.length);
@@ -15768,7 +15779,7 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     overlay.addEventListener('click',event=>{if(event.target!==overlay)return;if(id==='wo-lgg-user-admin-overlay')window.woLggCloseUserAdmin();else window.woLggCloseFounderDashboard();});
   });
   const inviteForm=$('wo-user-invite-form');
-  if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
+  if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-channel')?.addEventListener('change',updateInviteChannel);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
 })();
 </script>
 
