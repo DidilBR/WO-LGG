@@ -21,7 +21,7 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>LGG - Cleaning Ops</title>
+<title>LGG - Cleaning Ops · Founder Access</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0e18">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3477,6 +3477,46 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 }
 </style>
 
+
+<style id="wo-lgg-founder-phone-approval-css">
+.wo-user-invite-wide{grid-column:1/-1}
+.wo-user-invite-hidden{display:none!important}
+.wo-user-phone-fields{grid-column:1/-1;display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.25fr);gap:10px}
+.wo-user-phone-fields[hidden]{display:none!important}
+.wo-user-phone-hint{grid-column:1/-1;margin:-2px 0 0;color:var(--t3);font-size:9px;line-height:1.45}
+.wo-founder-dashboard-overlay{display:none;position:fixed;inset:0;z-index:10021;align-items:center;justify-content:center;padding:18px;background:rgba(2,7,18,.78);backdrop-filter:blur(13px) saturate(125%);-webkit-backdrop-filter:blur(13px) saturate(125%)}
+.wo-founder-dashboard-overlay[aria-hidden="false"]{display:flex}
+.wo-founder-dashboard-card{width:min(760px,100%);max-height:min(90vh,880px);overflow:auto;overscroll-behavior:contain;padding:24px;border:1px solid var(--b3);border-radius:20px;background:linear-gradient(155deg,var(--bg1),var(--bg0));color:var(--t1);box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 0 1px rgba(255,255,255,.025) inset}
+.wo-founder-dashboard-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:17px 0 16px}
+.wo-founder-dashboard-summary>div{display:flex;align-items:baseline;gap:9px;padding:13px;border:1px solid var(--b2);border-radius:12px;background:rgba(255,255,255,.025)}
+.wo-founder-dashboard-summary strong{font:800 24px var(--mono,monospace);color:var(--a1)}
+.wo-founder-dashboard-summary span{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--t3)}
+.wo-founder-pending-list{display:grid;gap:9px}
+.wo-founder-pending-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border:1px solid rgba(255,180,0,.22);border-radius:13px;background:rgba(255,180,0,.035)}
+.wo-founder-pending-info{min-width:0;flex:1}
+.wo-founder-pending-info strong{display:block;color:var(--t1);font-size:12px;font-weight:850;overflow-wrap:anywhere}
+.wo-founder-pending-info small{display:block;margin-top:4px;color:var(--t2);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.wo-founder-pending-actions{display:flex;flex:0 0 auto;gap:7px}
+.wo-founder-pending-actions button{min-height:38px;padding:8px 11px;border-radius:9px;font:800 9px var(--mono,monospace);cursor:pointer}
+.wo-founder-approve{border:1px solid rgba(0,229,160,.28);background:rgba(0,229,160,.08);color:#00e5a0}
+.wo-founder-reject{border:1px solid rgba(255,77,109,.25);background:rgba(255,77,109,.06);color:#ff8795}
+.wo-founder-pending-actions button:disabled{opacity:.5;cursor:wait}
+.wo-founder-pending-empty{padding:24px 16px;border:1px dashed var(--b2);border-radius:13px;text-align:center;color:var(--t3);font-size:11px;line-height:1.5}
+.wo-user-row-status{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:4px 7px;border-radius:999px;border:1px solid var(--b2);font:800 8px var(--mono,monospace);letter-spacing:.5px;color:var(--t2)}
+.wo-user-row-status.pending{border-color:rgba(255,180,0,.25);color:#ffca66;background:rgba(255,180,0,.045)}
+.wo-user-row-status.active{border-color:rgba(0,229,160,.22);color:#00e5a0;background:rgba(0,229,160,.04)}
+.wo-user-row-status.rejected{border-color:rgba(255,77,109,.22);color:#ff8795;background:rgba(255,77,109,.04)}
+@media(max-width:560px){
+ .wo-user-phone-fields{grid-template-columns:minmax(0,1fr)}
+ .wo-founder-dashboard-overlay{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}
+ .wo-founder-dashboard-card{box-sizing:border-box;width:100%;max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);padding:17px;border-radius:16px}
+ .wo-founder-pending-card{align-items:stretch;flex-direction:column}
+ .wo-founder-pending-actions{display:grid;grid-template-columns:1fr 1fr}
+ .wo-founder-pending-actions button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.wo-founder-dashboard-card,.wo-founder-pending-actions button{transition:none!important}}
+</style>
+
 </head>
 <body>
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -3486,8 +3526,8 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <button type="button" class="wo-login-toast-close" onclick="woLggDismissLoginNotice()" aria-label="Fermer la notification">×</button>
   </div>
   <form id="wo-lgg-auth-form" class="wo-login-toast-form" onsubmit="event.preventDefault();woLggLogin()">
-    <label for="wo-lgg-email">Adresse e-mail</label>
-    <input type="email" id="wo-lgg-email" autocomplete="username" placeholder="nom@entreprise.be" onfocus="woLggKeepLoginNotice()" oninput="woLggKeepLoginNotice()" required>
+    <label for="wo-lgg-email">E-mail ou téléphone</label>
+    <input type="text" id="wo-lgg-email" inputmode="email" autocomplete="username" placeholder="nom@entreprise.be ou +324..." onfocus="woLggKeepLoginNotice()" oninput="woLggKeepLoginNotice()" required>
     <label for="wo-lgg-password">Mot de passe</label>
     <div class="wo-login-toast-password">
       <input type="password" id="wo-lgg-password" autocomplete="current-password" placeholder="Votre mot de passe" onfocus="woLggKeepLoginNotice()" oninput="woLggKeepLoginNotice()" required>
@@ -3574,6 +3614,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <div id="app-menu-crewbus-beta" style="display:none;align-items:center;gap:8px;padding:7px 10px;margin:0 0 8px;border:1px solid rgba(255,190,70,.14);border-radius:10px;background:rgba(255,190,70,.025);font:700 8px/1.3 var(--mono);color:var(--t3)"><span style="color:#ffc75c">●</span><span>Crew Bus <b style="color:#ffc75c">BETA</b> · accès expérimental</span></div>
 
     <div class="app-menu-list">
+      <button type="button" class="app-menu-item" id="app-menu-founder-dashboard" style="display:none" onclick="closeAppHeaderMenu();woLggOpenFounderDashboard()">
+        <span class="app-menu-item-icon">✦</span><span><b>Dashboard Fondateur</b><small>Valider ou refuser les inscriptions</small></span>
+      </button>
       <button type="button" class="app-menu-item" id="app-menu-users" style="display:none" onclick="closeAppHeaderMenu();woLggOpenUserAdmin()">
         <span class="app-menu-item-icon">♙</span><span><b>Gestion des utilisateurs</b><small>Inviter, consulter et gérer les accès</small></span>
       </button>
@@ -3630,15 +3673,55 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         <button type="button" class="wo-user-admin-close" onclick="woLggCloseUserAdmin()" aria-label="Fermer">&times;</button>
       </div>
       <form id="wo-user-invite-form" class="wo-user-invite-form" novalidate>
-        <label>Nom affiché<input id="wo-user-invite-name" type="text" maxlength="80" placeholder="Prénom Nom" autocomplete="name" required></label>
-        <label>Adresse e-mail<input id="wo-user-invite-email" type="email" maxlength="254" placeholder="nom@entreprise.com" autocomplete="email" required></label>
+        <label class="wo-user-invite-wide">Nom affiché<input id="wo-user-invite-name" type="text" maxlength="80" placeholder="Prénom Nom" autocomplete="name" required></label>
+        <label>Envoyer l'invitation par<select id="wo-user-invite-channel"><option value="email">✉ E-mail</option><option value="sms">SMS · Téléphone</option></select></label>
         <label>Rôle<select id="wo-user-invite-role"><option value="MEMBER">MEMBER · Utilisateur</option><option value="ADMIN">ADMIN · Administrateur</option></select></label>
+        <label id="wo-user-invite-email-field" class="wo-user-invite-wide">Adresse e-mail<input id="wo-user-invite-email" type="email" maxlength="254" placeholder="nom@entreprise.com" autocomplete="email"></label>
+        <div id="wo-user-invite-phone-fields" class="wo-user-phone-fields" hidden>
+          <label>Préfixe<select id="wo-user-invite-prefix">
+            <option value="+32" selected>🇧🇪 Belgique · +32</option>
+            <option value="+33">🇫🇷 France · +33</option>
+            <option value="+31">🇳🇱 Pays-Bas · +31</option>
+            <option value="+49">🇩🇪 Allemagne · +49</option>
+            <option value="+352">🇱🇺 Luxembourg · +352</option>
+            <option value="+44">🇬🇧 Royaume-Uni · +44</option>
+            <option value="+90">🇹🇷 Turquie · +90</option>
+            <option value="+30">🇬🇷 Grèce · +30</option>
+            <option value="+34">🇪🇸 Espagne · +34</option>
+            <option value="+39">🇮🇹 Italie · +39</option>
+            <option value="+351">🇵🇹 Portugal · +351</option>
+            <option value="+1">🇺🇸 / 🇨🇦 Amérique du Nord · +1</option>
+          </select></label>
+          <label>Numéro de téléphone<input id="wo-user-invite-phone" type="tel" inputmode="tel" maxlength="22" placeholder="470 12 34 56" autocomplete="tel-national"></label>
+          <p class="wo-user-phone-hint">Le numéro recevra un lien d'activation personnel à usage unique.</p>
+        </div>
         <button class="wo-user-invite-submit" type="submit" id="wo-user-invite-submit">✉ Envoyer l'invitation</button>
       </form>
       <div id="wo-user-admin-message" class="wo-user-admin-message" role="status" aria-live="polite"></div>
       <div class="wo-user-list-heading"><b>Comptes WO-LGG</b><button type="button" id="wo-user-admin-refresh" onclick="woLggLoadUsers()">↻ Actualiser</button></div>
       <div id="wo-user-admin-list" class="wo-user-admin-list"><div class="wo-user-admin-empty">Ouvre cette fenêtre pour charger les utilisateurs.</div></div>
-      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un e-mail sécurisé pour définir lui-même son mot de passe. Aucun mot de passe temporaire n'est créé ou partagé.</div>
+      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un lien personnel à usage unique par le canal choisi. Après activation, son compte reste bloqué jusqu’à ta validation dans le Dashboard Fondateur.</div>
+    </section>
+  </div>
+
+  <div id="wo-lgg-founder-dashboard-overlay" class="wo-founder-dashboard-overlay" aria-hidden="true">
+    <section class="wo-founder-dashboard-card" role="dialog" aria-modal="true" aria-labelledby="wo-founder-dashboard-title">
+      <div class="wo-user-admin-head">
+        <div>
+          <div class="wo-user-admin-kicker">WO-LGG · FOUNDER CONTROL</div>
+          <h2 id="wo-founder-dashboard-title">Dashboard Fondateur</h2>
+          <p>Les nouveaux collaborateurs doivent être validés ici avant d’accéder à WO-LGG.</p>
+        </div>
+        <button type="button" class="wo-user-admin-close" onclick="woLggCloseFounderDashboard()" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="wo-founder-dashboard-summary">
+        <div><strong id="wo-founder-pending-count">—</strong><span>En attente</span></div>
+        <div><strong id="wo-founder-active-count">—</strong><span>Comptes actifs</span></div>
+      </div>
+      <div class="wo-user-list-heading"><b>Inscriptions à valider</b><button type="button" id="wo-founder-dashboard-refresh" onclick="woLggLoadFounderDashboard()">↻ Actualiser</button></div>
+      <div id="wo-founder-pending-list" class="wo-founder-pending-list"><div class="wo-user-admin-empty">Chargement des inscriptions…</div></div>
+      <div id="wo-founder-dashboard-message" class="wo-user-admin-message" role="status" aria-live="polite"></div>
+      <div class="wo-user-admin-foot">Une inscription n’est visible ici qu’après vérification de son adresse e-mail ou du numéro de téléphone ayant reçu le lien. Les liens sont à usage unique.</div>
     </section>
   </div>
 
@@ -4512,8 +4595,16 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     woLggVisitorMode=false;
     woLggUser=user;
     woLggProfile=null;
-    const {data:profile,error}=await woLggSupabase.from('profiles').select('display_name,role').eq('id',user.id).maybeSingle();
+    const {data:profile,error}=await woLggSupabase.from('profiles').select('display_name,role,account_status').eq('id',user.id).maybeSingle();
     if(error||!profile){woLggShowLogin(error?'Profil inaccessible.':'Compte non initialisé dans WO-LGG.');return;}
+    if(String(profile.account_status||'PENDING').toUpperCase()!=='ACTIVE'){
+      const status=String(profile.account_status||'PENDING').toUpperCase();
+      try{await woLggSupabase.auth.signOut({scope:'local'});}catch(e){}
+      woLggUser=null;woLggProfile=null;
+      woLggContinueAsVisitor();
+      woLggShowLogin(status==='REJECTED'?'Ton inscription WO-LGG a été refusée. Contacte le Fondateur.':'Ton compte a bien été créé, mais il attend encore la validation du Fondateur. Tu recevras l’accès après approbation.');
+      return;
+    }
     woLggProfile=profile;
     const deviceAccepted = await woLggRegisterCurrentDevice();
     if(!deviceAccepted){
@@ -4572,15 +4663,20 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     woLggHideLockInvitation();
     const n=document.getElementById('wo-lgg-user-name'),r=document.getElementById('wo-lgg-user-role'),b=document.getElementById('wo-lgg-logout-btn');
     if(n)n.textContent=woLggProfile?.display_name||'';
-    if(r)r.textContent=woLggProfile?.role||'';
+    if(r){const role=String(woLggProfile?.role||'').trim().toUpperCase();r.textContent=role==='FOUNDER'?'FONDATEUR':role||'';}
     if(b)b.style.display='inline-flex';
     const trigger=document.getElementById('wo-lgg-login-trigger');if(trigger)woLggSetLoginTriggerVisible(false);
   }
   async function woLggLogin(){
     woLggKeepLoginNotice();
-    const email=document.getElementById('wo-lgg-email').value.trim(),password=document.getElementById('wo-lgg-password').value,m=document.getElementById('wo-lgg-auth-message');
-    if(!email||!password){if(m)m.textContent='Entre ton e-mail et ton mot de passe.';return;} if(m)m.textContent='Connexion…';
-    const {data,error}=await woLggSupabase.auth.signInWithPassword({email,password});
+    const identifier=document.getElementById('wo-lgg-email').value.trim(),password=document.getElementById('wo-lgg-password').value,m=document.getElementById('wo-lgg-auth-message');
+    if(!identifier||!password){if(m)m.textContent='Entre ton adresse e-mail ou ton numéro de téléphone, puis ton mot de passe.';return;}
+    if(m)m.textContent='Connexion…';
+    const isEmail=identifier.includes('@');
+    const phone=identifier.replace(/[\s().-]/g,'');
+    if(!isEmail&&!/^\+[1-9]\d{7,14}$/.test(phone)){m.textContent='Pour une connexion par téléphone, utilise le format international, par exemple +32470123456.';return;}
+    const credentials=isEmail?{email:identifier.toLowerCase(),password}:{phone,password};
+    const {data,error}=await woLggSupabase.auth.signInWithPassword(credentials);
     if(error){m.textContent='Connexion refusée : '+error.message;return;} await woLggAcceptSession(data.user);
   }
 
@@ -4817,19 +4913,27 @@ async function woLggLogout(){
     if(woLggDeviceRealtime){try{woLggSupabase.removeChannel(woLggDeviceRealtime)}catch(e){};woLggDeviceRealtime=null}
   }
 
-  function woLggIsAdmin(){
-    return !!woLggUser && !woLggVisitorMode && String(woLggProfile?.role||'').trim().toUpperCase()==='ADMIN';
+  function woLggIsFounder(){
+    return !!woLggUser && !woLggVisitorMode && String(woLggProfile?.role||'').trim().toUpperCase()==='FOUNDER' && String(woLggProfile?.account_status||'').toUpperCase()==='ACTIVE';
   }
+  window.woLggIsFounder=woLggIsFounder;
+
+  function woLggIsAdmin(){
+    const role=String(woLggProfile?.role||'').trim().toUpperCase();
+    return !!woLggUser && !woLggVisitorMode && (role==='ADMIN'||role==='FOUNDER') && String(woLggProfile?.account_status||'').toUpperCase()==='ACTIVE';
+  }
+  window.woLggIsAdmin=woLggIsAdmin;
 
   function woLggUpdateAdminOnlyUI(){
-    // Le choix du shift est accessible à tous les utilisateurs.
-    // Seuls les ADMIN peuvent modifier les horaires dans « Paramètres de shift ».
+    // ADMIN et FOUNDER conservent les mêmes droits opérationnels.
     const shiftOptions=document.getElementById('shift-choice-options');
     if(shiftOptions)shiftOptions.style.display='block';
     const shiftSettings=document.getElementById('app-menu-shift-settings');
     if(shiftSettings)shiftSettings.style.display=woLggIsAdmin()?'flex':'none';
+    const founderDashboard=document.getElementById('app-menu-founder-dashboard');
+    if(founderDashboard)founderDashboard.style.display=woLggIsFounder()?'flex':'none';
     const userManagement=document.getElementById('app-menu-users');
-    if(userManagement)userManagement.style.display=woLggIsAdmin()?'flex':'none';
+    if(userManagement)userManagement.style.display=woLggIsFounder()?'flex':'none';
   }
 
   function woLggUpdateCrewBusAccessUI(){
@@ -15502,182 +15606,219 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
 }
 </style>
 
-<script id="wo-lgg-user-admin-v1">
+<script id="wo-lgg-founder-users-v2">
 (function(){
   'use strict';
   const FUNCTION_NAME='wo-lgg-user-admin';
   const $=id=>document.getElementById(id);
+  const isFounder=()=>typeof window.woLggIsFounder==='function'&&window.woLggIsFounder();
 
   window.woLggUserAdminMessage=function(message,isError){
-    const el=$('wo-user-admin-message');
-    if(!el)return;
-    el.textContent=message||'';
-    el.dataset.error=isError?'true':'false';
+    const el=$('wo-user-admin-message');if(!el)return;
+    el.textContent=message||'';el.dataset.error=isError?'true':'false';
   };
-
-  window.woLggOpenUserAdmin=function(){
-    if(typeof woLggIsAdmin!=='function'||!woLggIsAdmin()){
-      alert('Accès réservé aux administrateurs.');
-      return;
-    }
-    const overlay=$('wo-lgg-user-admin-overlay');
-    if(!overlay)return;
-    overlay.setAttribute('aria-hidden','false');
-    document.body.style.overflow='hidden';
-    window.woLggUserAdminMessage('');
-    window.woLggLoadUsers();
+  window.woLggFounderDashboardMessage=function(message,isError){
+    const el=$('wo-founder-dashboard-message');if(!el)return;
+    el.textContent=message||'';el.dataset.error=isError?'true':'false';
   };
-
-  window.woLggCloseUserAdmin=function(){
-    const overlay=$('wo-lgg-user-admin-overlay');
-    if(overlay)overlay.setAttribute('aria-hidden','true');
-    document.body.style.overflow='';
-  };
-
+  function requireFounder(){if(!isFounder())throw new Error('Action réservée au compte Fondateur.');}
   async function request(body){
-    if(typeof woLggIsAdmin!=='function'||!woLggIsAdmin())throw new Error('Accès réservé aux administrateurs.');
+    requireFounder();
     if(typeof woLggSupabase==='undefined'||!woLggSupabase?.functions)throw new Error('Connexion Supabase indisponible.');
     const {data,error}=await woLggSupabase.functions.invoke(FUNCTION_NAME,{body});
     if(error){
-      let payload=null;
-      try{
-        const response=error.context;
-        if(response&&typeof response.clone==='function')payload=await response.clone().json();
-      }catch(_){ }
-      const message=payload?.error||payload?.message||error.message||'La demande a échoué.';
-      const enriched=new Error(message);
-      enriched.code=payload?.code||error.code||'';
-      enriched.status=payload?.status||error.status||0;
-      throw enriched;
+      let payload=null;try{const response=error.context;if(response&&typeof response.clone==='function')payload=await response.clone().json();}catch(_){}
+      const e=new Error(payload?.error||payload?.message||error.message||'La demande a échoué.');e.code=payload?.code||'';e.status=payload?.status||error.status||0;throw e;
     }
-    if(data?.error){
-      const enriched=new Error(data.error);enriched.code=data.code||'';enriched.status=data.status||200;throw enriched;
-    }
+    if(data?.error){const e=new Error(data.error);e.code=data.code||'';e.status=data.status||200;throw e;}
     return data||{};
   }
-
-  function setEmpty(message){
-    const host=$('wo-user-admin-list');
-    if(!host)return;
-    const el=document.createElement('div');
-    el.className='wo-user-admin-empty';
-    el.textContent=message;
-    host.replaceChildren(el);
+  function setEmpty(hostId,message){const host=$(hostId);if(!host)return;const el=document.createElement('div');el.className='wo-user-admin-empty';el.textContent=message;host.replaceChildren(el);}
+  function statusMeta(user){
+    const verified=!!(user.email_confirmed_at||user.phone_confirmed_at);
+    const status=String(user.account_status||'PENDING').toUpperCase();
+    if(status==='ACTIVE')return {label:'ACTIF',className:'active'};
+    if(status==='REJECTED')return {label:'REFUSÉ',className:'rejected'};
+    return verified?{label:'À VALIDER',className:'pending'}:{label:'INVITATION NON ACTIVÉE',className:'pending'};
   }
+  function contactFor(user){return user.email||user.phone||'Coordonnée inconnue';}
+  function formatDate(value){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('fr-BE',{day:'2-digit',month:'short',year:'numeric'});}
+  function makeUserRow(user){
+    const row=document.createElement('div');row.className='wo-user-row';
+    const info=document.createElement('div');
+    const name=document.createElement('strong');name.textContent=user.display_name||contactFor(user)||'Utilisateur';
+    const meta=document.createElement('small');meta.textContent=contactFor(user)+(user.created_at?' · Créé le '+formatDate(user.created_at):'');
+    const status=statusMeta(user);const badge=document.createElement('span');badge.className='wo-user-row-status '+status.className;badge.textContent=status.label;
+    info.append(name,meta,badge);
+    const actions=document.createElement('div');actions.className='wo-user-row-actions';
+    const select=document.createElement('select');select.setAttribute('aria-label','Rôle de '+contactFor(user));
+    ['MEMBER','ADMIN'].forEach(role=>{const option=document.createElement('option');option.value=role;option.textContent=role;select.append(option);});
+    let currentRole=String(user.role||'MEMBER').toUpperCase()==='ADMIN'?'ADMIN':'MEMBER';select.value=currentRole;
+    const self=typeof woLggUser!=='undefined'&&user.id===woLggUser?.id;
+    const protectedFounder=String(user.role||'').toUpperCase()==='FOUNDER';
+    select.disabled=self||protectedFounder;
+    if(self)select.title='Tu ne peux pas modifier ton propre rôle.';
+    if(protectedFounder)select.title='Le grade Fondateur est protégé.';
+    select.addEventListener('change',async()=>{
+      const nextRole=select.value;select.disabled=true;
+      try{await request({action:'set_role',user_id:user.id,role:nextRole});currentRole=nextRole;window.woLggUserAdminMessage('Rôle de '+(user.display_name||contactFor(user))+' mis à jour.');}
+      catch(error){select.value=currentRole;window.woLggUserAdminMessage(error.message||'Impossible de modifier le rôle.',true);}
+      finally{select.disabled=self||protectedFounder;}
+    });
+    actions.append(select);
+    if(user.phone && !user.phone_confirmed_at && String(user.account_status||'PENDING').toUpperCase()==='PENDING'){
+      const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer SMS';
+      resend.addEventListener('click',async()=>{
+        resend.disabled=true;resend.textContent='Envoi…';
+        try{
+          const result=await request({action:'invite_phone',phone_e164:user.phone,display_name:user.display_name||'Collaborateur',role:user.role==='ADMIN'?'ADMIN':'MEMBER'});
+          window.woLggUserAdminMessage(result.message||'Nouveau SMS envoyé.');
+          await window.woLggLoadUsers();
+        }catch(error){window.woLggUserAdminMessage(error.message||'Impossible de renvoyer le SMS.',true);}
+        finally{resend.disabled=false;resend.textContent='Renvoyer SMS';}
+      });
+      actions.append(resend);
+    }
+    row.append(info,actions);return row;
+  }
+  window.woLggOpenUserAdmin=function(){
+    if(!isFounder()){alert('Accès réservé au Fondateur.');return;}
+    const overlay=$('wo-lgg-user-admin-overlay');if(!overlay)return;
+    overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+    window.woLggUserAdminMessage('');window.woLggLoadUsers();
+  };
+  window.woLggCloseUserAdmin=function(){const overlay=$('wo-lgg-user-admin-overlay');if(overlay)overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';};
 
   window.woLggLoadUsers=async function(){
-    const host=$('wo-user-admin-list'),refresh=$('wo-user-admin-refresh');
-    if(!host)return;
-    if(typeof woLggIsAdmin!=='function'||!woLggIsAdmin()){
-      setEmpty('Accès réservé aux administrateurs.');
-      return;
-    }
-    if(refresh)refresh.disabled=true;
-    setEmpty('Chargement des utilisateurs…');
+    const host=$('wo-user-admin-list'),refresh=$('wo-user-admin-refresh');if(!host)return;
+    if(!isFounder()){setEmpty('wo-user-admin-list','Accès réservé au Fondateur.');return;}
+    if(refresh)refresh.disabled=true;setEmpty('wo-user-admin-list','Chargement des comptes…');
     try{
-      const result=await request({action:'list'});
-      const users=Array.isArray(result.users)?result.users:[];
-      if(!users.length){setEmpty('Aucun utilisateur trouvé.');return;}
+      const result=await request({action:'list'});const users=Array.isArray(result.users)?result.users:[];const invites=Array.isArray(result.phone_invites)?result.phone_invites:[];
       host.replaceChildren();
-      users.forEach(user=>{
+      if(!users.length&&!invites.length){setEmpty('wo-user-admin-list','Aucun utilisateur pour le moment.');return;}
+      users.forEach(user=>host.append(makeUserRow(user)));
+      invites.forEach(invite=>{
         const row=document.createElement('div');row.className='wo-user-row';
-        const info=document.createElement('div');
-        const name=document.createElement('strong');name.textContent=user.display_name||user.email||'Utilisateur';
-        const meta=document.createElement('small');
-        const status=user.email_confirmed_at?'E-mail confirmé':(user.invited_at?'Invitation envoyée':'En attente de confirmation');
-        meta.textContent=(user.email||'Adresse e-mail inconnue')+' · '+status;
-        info.append(name,meta);
-        const select=document.createElement('select');
-        select.setAttribute('aria-label','Rôle de '+(user.email||'cet utilisateur'));
-        ['MEMBER','ADMIN'].forEach(role=>{const option=document.createElement('option');option.value=role;option.textContent=role;select.append(option);});
-        let currentRole=String(user.role||'MEMBER').toUpperCase()==='ADMIN'?'ADMIN':'MEMBER';
-        select.value=currentRole;
-        const isSelf=typeof woLggUser!=='undefined'&&user.id===woLggUser?.id;
-        select.disabled=isSelf;
-        if(isSelf)select.title='Tu ne peux pas modifier ton propre rôle depuis cette fenêtre.';
-        select.addEventListener('change',async()=>{
-          const nextRole=select.value;
-          select.disabled=true;
-          try{
-            await request({action:'set_role',user_id:user.id,role:nextRole});
-            user.role=nextRole;
-            currentRole=nextRole;
-            window.woLggUserAdminMessage('Rôle de '+(user.display_name||user.email||'l’utilisateur')+' mis à jour.');
-          }catch(error){
-            select.value=currentRole;
-            window.woLggUserAdminMessage(error?.message||'Impossible de modifier le rôle.',true);
-          }finally{select.disabled=isSelf;}
+        const info=document.createElement('div');const name=document.createElement('strong');name.textContent=invite.display_name||'Invitation SMS';
+        const meta=document.createElement('small');meta.textContent=invite.phone_e164+' · SMS envoyé · Lien non utilisé · Expire le '+formatDate(invite.expires_at);
+        const status=document.createElement('span');status.className='wo-user-row-status pending';status.textContent='EN ATTENTE D’ACTIVATION';info.append(name,meta,status);
+        const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer SMS';
+        resend.addEventListener('click',async()=>{
+          resend.disabled=true;resend.textContent='Envoi…';
+          try{const res=await request({action:'invite_phone',phone_e164:invite.phone_e164,display_name:invite.display_name,role:invite.requested_role});window.woLggUserAdminMessage(res.message||'Nouveau SMS envoyé.');await window.woLggLoadUsers();}
+          catch(error){window.woLggUserAdminMessage(error.message||'Impossible de renvoyer le SMS.',true);}
+          finally{resend.disabled=false;resend.textContent='Renvoyer SMS';}
         });
-        const actions=document.createElement('div');actions.className='wo-user-row-actions';
-        actions.append(select);
-        if(!user.email_confirmed_at&&user.invited_at&&user.email){
-          const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer le lien';
-          resend.addEventListener('click',async()=>{
-            resend.disabled=true;resend.textContent='Envoi…';
-            try{
-              const result=await request({action:'invite',email:user.email,display_name:user.display_name||String(user.email).split('@')[0],role:currentRole});
-              window.woLggUserAdminMessage(result?.message||'Nouvelle invitation envoyée à '+user.email+'.');
-              await window.woLggLoadUsers();
-            }catch(error){window.woLggUserAdminMessage(error?.message||'Impossible de renvoyer l’invitation.',true);}
-            finally{resend.disabled=false;resend.textContent='Renvoyer le lien';}
-          });
-          actions.append(resend);
-        }
-        row.append(info,actions);host.append(row);
+        const actionWrap=document.createElement('div');actionWrap.className='wo-user-row-actions';actionWrap.append(resend);row.append(info,actionWrap);host.append(row);
       });
-    }catch(error){
-      setEmpty('Impossible de charger les comptes. Vérifie la connexion et la fonction d’administration.');
-      window.woLggUserAdminMessage(error?.message||'Erreur lors du chargement des utilisateurs.',true);
-    }finally{if(refresh)refresh.disabled=false;}
+    }catch(error){setEmpty('wo-user-admin-list','Impossible de charger les comptes.');window.woLggUserAdminMessage(error.message||'Erreur lors du chargement.',true);}
+    finally{if(refresh)refresh.disabled=false;}
   };
 
+  function updateInviteChannel(){
+    const channel=$('wo-user-invite-channel')?.value||'email';
+    const emailField=$('wo-user-invite-email-field'),phoneFields=$('wo-user-invite-phone-fields'),email=$('wo-user-invite-email'),phone=$('wo-user-invite-phone');
+    const isSms=channel==='sms';
+    if(emailField)emailField.classList.toggle('wo-user-invite-hidden',isSms);
+    if(phoneFields)phoneFields.hidden=!isSms;
+    if(email){email.required=!isSms;email.disabled=isSms;}
+    if(phone){phone.required=isSms;phone.disabled=!isSms;}
+  }
   window.woLggInviteUser=async function(event){
     if(event)event.preventDefault();
-    if(typeof woLggIsAdmin!=='function'||!woLggIsAdmin()){
-      window.woLggUserAdminMessage('Accès réservé aux administrateurs.',true);return;
+    if(!isFounder()){window.woLggUserAdminMessage('Seul le Fondateur peut inviter des collaborateurs.',true);return;}
+    const name=$('wo-user-invite-name')?.value.trim()||'';const channel=$('wo-user-invite-channel')?.value||'email';const role=$('wo-user-invite-role')?.value||'MEMBER';
+    const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit');
+    if(!name){window.woLggUserAdminMessage('Entre le nom du collaborateur.',true);$('wo-user-invite-name')?.focus();return;}
+    let payload={action:'invite',display_name:name,role};let recipient='';
+    if(channel==='email'){
+      const email=$('wo-user-invite-email')?.value.trim().toLowerCase()||'';const input=$('wo-user-invite-email');
+      if(!email||!input?.checkValidity()){window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);input?.focus();return;}
+      payload.email=email;recipient=email;
+    }else{
+      const prefix=$('wo-user-invite-prefix')?.value||'+32';let national=($('wo-user-invite-phone')?.value||'').replace(/\D/g,'');
+      if(national.startsWith('0'))national=national.replace(/^0+/, '');
+      const phone=prefix+national;
+      if(national.length<6||national.length>12||!/^\+[1-9]\d{7,14}$/.test(phone)){window.woLggUserAdminMessage('Entre un numéro de téléphone valide avec son préfixe.',true);$('wo-user-invite-phone')?.focus();return;}
+      payload={action:'invite_phone',display_name:name,role,phone_e164:phone};recipient=phone;
     }
-    const name=$('wo-user-invite-name')?.value.trim()||'';
-    const email=$('wo-user-invite-email')?.value.trim()||'';
-    const role=$('wo-user-invite-role')?.value||'MEMBER';
-    const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit'),emailInput=$('wo-user-invite-email');
-    if(!name||!email){window.woLggUserAdminMessage('Complète le nom et l’adresse e-mail.',true);return;}
-    if(emailInput && !emailInput.checkValidity()){
-      window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);
-      emailInput.focus();
-      return;
-    }
-    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Envoi en cours…';}
-    window.woLggUserAdminMessage('Envoi de l’invitation à '+email+'…');
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent=channel==='sms'?'Envoi du SMS…':'Envoi de l’e-mail…';}
+    window.woLggUserAdminMessage('Envoi de l’invitation à '+recipient+'…');
     try{
-      const result=await request({action:'invite',email,display_name:name,role});
-      if(form)form.reset();
-      window.woLggUserAdminMessage(result?.message||('Invitation envoyée à '+email+'. Le collaborateur recevra un lien sécurisé pour définir son mot de passe.'),!!result?.warning);
-      if(result?.warning)window.woLggUserAdminMessage(result.warning,true);
+      const result=await request(payload);if(form)form.reset();updateInviteChannel();
+      window.woLggUserAdminMessage(result.message||'Invitation envoyée.');
+      if(result.warning)window.woLggUserAdminMessage(result.warning,true);
       await window.woLggLoadUsers();
     }catch(error){
-      let message=error?.message||'Échec de l’invitation.';
-      if(error?.code==='email_rate_limited')message='Limite d’envoi Supabase atteinte : le service e-mail actuel autorise seulement 2 e-mails par heure pour tout WO-LGG. Configure un SMTP personnalisé pour augmenter cette limite. Aucun nouvel e-mail n’a été envoyé.';
-      else if(error?.code==='already_registered')message='Cette adresse possède déjà un compte WO-LGG confirmé. La personne doit se connecter ; en cas d’oubli, elle peut utiliser « Mot de passe oublié ». Tu peux modifier son rôle dans la liste.';
-      else if(error?.code==='invite_recently_sent')message='Une invitation vient déjà d’être envoyée à cette adresse. Demande à la personne de vérifier sa boîte de réception et ses courriers indésirables.';
+      let message=error.message||'Échec de l’invitation.';
+      if(error.code==='email_rate_limited')message='Limite d’envoi e-mail Supabase atteinte. Configure un SMTP personnalisé ; la limite intégrée est de 2 e-mails par heure.';
+      else if(error.code==='sms_provider_not_configured')message='SMS non envoyé : active le fournisseur SMS dans Supabase → Authentication → Providers → Phone et configure Twilio.';
+      else if(error.code==='sms_rate_limited')message='Limite d’envoi SMS atteinte. Attends avant de renvoyer une invitation.';
+      else if(error.code==='pending_approval')message='Ce compte est déjà créé et attend ta validation dans le Dashboard Fondateur.';
+      else if(error.code==='already_registered'||error.code==='phone_already_registered')message='Cette coordonnée est déjà liée à un compte WO-LGG. Aucun doublon n’a été créé.';
+      else if(error.code==='email_invite_already_pending')message='Une invitation existe déjà pour cette adresse. Le collaborateur doit utiliser le lien initial.';
       window.woLggUserAdminMessage(message,true);
-    }finally{
-      if(button){button.disabled=false;button.textContent='✉ Envoyer l’invitation';}
-    }
+    }finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='✉ Envoyer l’invitation';}}
+  };
+
+  window.woLggOpenFounderDashboard=function(){
+    if(!isFounder()){alert('Accès réservé au Fondateur.');return;}
+    const overlay=$('wo-lgg-founder-dashboard-overlay');if(!overlay)return;
+    overlay.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';window.woLggFounderDashboardMessage('');window.woLggLoadFounderDashboard();
+  };
+  window.woLggCloseFounderDashboard=function(){const overlay=$('wo-lgg-founder-dashboard-overlay');if(overlay)overlay.setAttribute('aria-hidden','true');document.body.style.overflow='';};
+  window.woLggLoadFounderDashboard=async function(){
+    const host=$('wo-founder-pending-list'),refresh=$('wo-founder-dashboard-refresh');if(!host)return;
+    if(!isFounder()){setEmpty('wo-founder-pending-list','Accès réservé au Fondateur.');return;}
+    if(refresh)refresh.disabled=true;setEmpty('wo-founder-pending-list','Chargement des inscriptions…');
+    try{
+      const result=await request({action:'list'});const users=Array.isArray(result.users)?result.users:[];
+      const verified=users.filter(user=>String(user.account_status||'PENDING').toUpperCase()==='PENDING'&&(user.email_confirmed_at||user.phone_confirmed_at));
+      const active=users.filter(user=>String(user.account_status||'').toUpperCase()==='ACTIVE');
+      if($('wo-founder-pending-count'))$('wo-founder-pending-count').textContent=String(verified.length);
+      if($('wo-founder-active-count'))$('wo-founder-active-count').textContent=String(active.length);
+      host.replaceChildren();
+      if(!verified.length){const empty=document.createElement('div');empty.className='wo-founder-pending-empty';empty.textContent='Aucune inscription à valider. Tous les comptes vérifiés sont traités.';host.append(empty);return;}
+      verified.forEach(user=>{
+        const card=document.createElement('div');card.className='wo-founder-pending-card';
+        const info=document.createElement('div');info.className='wo-founder-pending-info';
+        const name=document.createElement('strong');name.textContent=user.display_name||user.email||user.phone||'Nouveau collaborateur';
+        const contact=document.createElement('small');contact.textContent=(user.email||user.phone||'Coordonnée inconnue')+' · '+(user.email_confirmed_at?'E-mail vérifié':'Téléphone vérifié')+' · Demande du '+formatDate(user.created_at)+' · Rôle demandé : '+user.role;
+        info.append(name,contact);
+        const actions=document.createElement('div');actions.className='wo-founder-pending-actions';
+        const approve=document.createElement('button');approve.type='button';approve.className='wo-founder-approve';approve.textContent='✓ Valider';
+        const reject=document.createElement('button');reject.type='button';reject.className='wo-founder-reject';reject.textContent='Refuser';
+        approve.addEventListener('click',async()=>{
+          approve.disabled=true;reject.disabled=true;approve.textContent='Validation…';
+          try{const res=await request({action:'approve',user_id:user.id});window.woLggFounderDashboardMessage(res.message||'Compte validé.');await window.woLggLoadFounderDashboard();if($('wo-lgg-user-admin-overlay')?.getAttribute('aria-hidden')==='false')await window.woLggLoadUsers();}
+          catch(error){window.woLggFounderDashboardMessage(error.message||'Validation impossible.',true);approve.disabled=false;reject.disabled=false;approve.textContent='✓ Valider';}
+        });
+        reject.addEventListener('click',async()=>{
+          if(!confirm('Refuser définitivement cette inscription ? Le compte restera bloqué.'))return;
+          approve.disabled=true;reject.disabled=true;reject.textContent='Refus…';
+          try{const res=await request({action:'reject',user_id:user.id});window.woLggFounderDashboardMessage(res.message||'Inscription refusée.');await window.woLggLoadFounderDashboard();}
+          catch(error){window.woLggFounderDashboardMessage(error.message||'Refus impossible.',true);approve.disabled=false;reject.disabled=false;reject.textContent='Refuser';}
+        });
+        actions.append(approve,reject);card.append(info,actions);host.append(card);
+      });
+    }catch(error){setEmpty('wo-founder-pending-list','Impossible de charger le Dashboard.');window.woLggFounderDashboardMessage(error.message||'Erreur lors du chargement.',true);}
+    finally{if(refresh)refresh.disabled=false;}
   };
 
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&$('wo-lgg-user-admin-overlay')?.getAttribute('aria-hidden')==='false')window.woLggCloseUserAdmin();
+    if(event.key==='Escape'){
+      if($('wo-lgg-user-admin-overlay')?.getAttribute('aria-hidden')==='false')window.woLggCloseUserAdmin();
+      if($('wo-lgg-founder-dashboard-overlay')?.getAttribute('aria-hidden')==='false')window.woLggCloseFounderDashboard();
+    }
   });
-  const overlay=$('wo-lgg-user-admin-overlay');
-  // Keep the modal outside the sticky header/backdrop-filter stacking context.
-  if(overlay && overlay.parentElement!==document.body)document.body.appendChild(overlay);
-  if(overlay)overlay.addEventListener('click',event=>{if(event.target===overlay)window.woLggCloseUserAdmin();});
+  ['wo-lgg-user-admin-overlay','wo-lgg-founder-dashboard-overlay'].forEach(id=>{
+    const overlay=$(id);if(!overlay)return;
+    if(overlay.parentElement!==document.body)document.body.appendChild(overlay);
+    overlay.addEventListener('click',event=>{if(event.target!==overlay)return;if(id==='wo-lgg-user-admin-overlay')window.woLggCloseUserAdmin();else window.woLggCloseFounderDashboard();});
+  });
   const inviteForm=$('wo-user-invite-form');
-  if(inviteForm){
-    inviteForm.addEventListener('submit',window.woLggInviteUser);
-    const emailInput=$('wo-user-invite-email');
-    if(emailInput){emailInput.setAttribute('autocapitalize','none');emailInput.setAttribute('spellcheck','false');}
-  }
+  if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-channel')?.addEventListener('change',updateInviteChannel);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
 })();
 </script>
 

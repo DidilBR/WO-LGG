@@ -1,39 +1,121 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <title>Invitation WO-LGG</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07101d">
+<title>Activer mon accès · WO-LGG</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;--bg:#07101d;--panel:#101d2d;--line:#263c55;--text:#f2f7ff;--muted:#91a5bd;--blue:#43c3f5;--violet:#8b66ff}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 18% 0%,rgba(30,145,220,.2),transparent 42%),radial-gradient(ellipse at 95% 100%,rgba(139,102,255,.16),transparent 38%),var(--bg);color:var(--text)}.card{width:min(480px,100%);padding:30px;border:1px solid rgba(125,170,220,.28);border-radius:24px;background:linear-gradient(155deg,rgba(18,34,53,.97),rgba(8,17,30,.98));box-shadow:0 28px 90px #0009,0 0 42px rgba(67,195,245,.07)}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--violet));font-size:21px;box-shadow:0 8px 22px rgba(67,195,245,.2)}.kicker{font:800 9px/1.3 ui-monospace,monospace;letter-spacing:2px;color:var(--blue)}.product{margin-top:4px;font-size:12px;font-weight:800;letter-spacing:.8px}.eyebrow{margin-top:28px;color:var(--blue);font:800 9px ui-monospace,monospace;letter-spacing:2px}.title{margin:8px 0 0;font-size:27px;font-weight:900;letter-spacing:-.7px}.sub{margin:9px 0 0;color:var(--muted);font-size:13px;line-height:1.6}label{display:block;margin:18px 0 7px;font-size:10px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#b8c8da}input{width:100%;min-height:48px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#081321;color:#fff;font-size:15px;outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(67,195,245,.1)}button{width:100%;min-height:48px;margin-top:21px;padding:14px;border:0;border-radius:12px;background:linear-gradient(110deg,#258fdd,#805cf0);color:#fff;font-size:12px;font-weight:900;letter-spacing:.5px;cursor:pointer;box-shadow:0 10px 24px rgba(63,122,230,.2)}button:disabled{opacity:.5;cursor:wait}.message{min-height:24px;margin-top:15px;font-size:12px;line-height:1.5;color:#78e1b5}.message.error{color:#ff8795}.hint{margin-top:20px;padding-top:15px;border-top:1px solid rgba(255,255,255,.07);color:#8197b0;font-size:10px;line-height:1.6}.phone-field[hidden]{display:none!important}.security{display:flex;align-items:flex-start;gap:9px;margin-top:16px;padding:11px 12px;border:1px solid rgba(67,195,245,.14);border-radius:11px;background:rgba(67,195,245,.035);color:#a7bfd5;font-size:10px;line-height:1.5}.security b{color:#dcf6ff}.success-state{display:none;margin-top:22px;padding:16px;border:1px solid rgba(0,229,160,.2);border-radius:13px;background:rgba(0,229,160,.045);color:#a7f2d2;font-size:13px;line-height:1.6}.success-state.show{display:block}
+</style>
 </head>
-<body style="margin:0;padding:0;background:#080d16;font-family:Arial,Helvetica,sans-serif;color:#eef4ff;">
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#080d16;padding:34px 14px;">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#111a2b;border:1px solid #263957;border-radius:20px;overflow:hidden;">
-        <tr><td style="height:4px;background:linear-gradient(90deg,#00c8ff,#8065ff,#c45cff);font-size:0;line-height:0;">&nbsp;</td></tr>
-        <tr><td style="padding:30px 30px 12px;">
-          <div style="font-size:11px;font-weight:800;letter-spacing:3px;color:#67d8ff;">WO-LGG · LIÈGE AIRPORT</div>
-          <div style="margin-top:16px;font-size:28px;line-height:1.2;font-weight:800;color:#ffffff;">Vous êtes invité à rejoindre WO-LGG</div>
-          <p style="margin:14px 0 0;font-size:15px;line-height:1.7;color:#b8c5d9;">Un administrateur vous a invité à accéder à l’espace opérationnel WO-LGG. Cette plateforme centralise les outils et informations nécessaires aux opérations aéroportuaires.</p>
-        </td></tr>
-        <tr><td align="center" style="padding:26px 30px 22px;">
-          <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:15px 28px;border-radius:12px;background:#7a69f7;background-image:linear-gradient(110deg,#3b9df4,#9860ef);color:#ffffff;text-decoration:none;font-size:14px;font-weight:800;letter-spacing:.3px;">ACCEPTER MON INVITATION&nbsp; →</a>
-        </td></tr>
-        <tr><td style="padding:0 30px 24px;">
-          <div style="padding:15px 16px;border:1px solid #263957;border-radius:12px;background:#0c1422;color:#aab8cf;font-size:12px;line-height:1.65;">
-            <strong style="color:#eaf2ff;">Prochaine étape</strong><br>
-            Ouvrez le lien sécurisé ci-dessus, puis choisissez votre mot de passe personnel pour activer votre compte.
-          </div>
-          <p style="margin:20px 0 0;color:#8292aa;font-size:11px;line-height:1.6;">Ce lien est personnel. Ne le transférez pas à une autre personne. Si vous n’attendiez pas cette invitation, vous pouvez simplement ignorer cet e-mail.</p>
-        </td></tr>
-        <tr><td style="padding:18px 30px;border-top:1px solid #263957;color:#71829d;font-size:10px;line-height:1.6;">
-          <strong style="color:#aab8cf;letter-spacing:1px;">WO-LGG OPERATIONS</strong><br>
-          Liège Airport · Espace sécurisé des collaborateurs<br>
-          Cet e-mail est généré automatiquement. Merci de ne pas y répondre.
-        </td></tr>
-      </table>
-      <div style="max-width:580px;padding:14px 10px 0;color:#5e6f88;font-size:10px;line-height:1.5;text-align:center;">Accès réservé aux collaborateurs autorisés de WO-LGG.</div>
-    </td></tr>
-  </table>
+<body>
+<main class="card">
+  <div class="brand"><div class="mark">✈</div><div><div class="kicker">WO-LGG · LIÈGE AIRPORT</div><div class="product">OPERATIONS ACCESS</div></div></div>
+  <div class="eyebrow">ACTIVATION SÉCURISÉE</div>
+  <h1 class="title" id="page-title">Bienvenue dans WO-LGG</h1>
+  <p class="sub" id="page-subtitle">Ton invitation est personnelle. Choisis un mot de passe que toi seul connais pour terminer la création de ton compte.</p>
+
+  <form id="activate-form" novalidate>
+    <div id="phone-field" class="phone-field" hidden>
+      <label for="phone">Numéro ayant reçu le SMS</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+32470123456">
+    </div>
+    <label for="password">Créer un mot de passe</label>
+    <input id="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="10 caractères minimum" required>
+    <label for="confirm">Confirmer le mot de passe</label>
+    <input id="confirm" type="password" minlength="10" maxlength="128" autocomplete="new-password" placeholder="Répète ton mot de passe" required>
+    <button id="submit" type="submit" disabled>Créer mon compte</button>
+  </form>
+  <div id="message" class="message" role="status" aria-live="polite">Vérification de ton invitation…</div>
+  <div id="success-state" class="success-state">Ton compte a bien été créé. Il est maintenant en attente de validation par le Fondateur WO-LGG. Tu pourras te connecter dès qu’il aura été approuvé.</div>
+  <div class="security"><span>🔐</span><span><b>Invitation à usage unique.</b> Ce lien ne peut servir qu’une seule fois. Ne le transfère à personne. Si le lien a expiré, contacte le Fondateur pour recevoir une nouvelle invitation.</span></div>
+  <div class="hint">WO-LGG · Liège Airport<br>Après validation, connecte-toi avec ton adresse e-mail ou ton numéro de téléphone et le mot de passe que tu viens de créer.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://yxvtocclrtfznjcuzqjz.supabase.co';
+const SUPABASE_KEY='sb_publishable_yLXgeSWU7xPOQhg9fLsntA_M0zi-qTe';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const $=id=>document.getElementById(id);
+const message=$('message');
+let flow='unknown';
+let smsCode='';
+let emailSessionReady=false;
+function showMessage(text,error=false){message.textContent=text;message.classList.toggle('error',!!error);}
+function showSuccess(text){$('activate-form').style.display='none';$('success-state').classList.add('show');if(text)$('success-state').textContent=text;showMessage('Activation terminée.');}
+function normalizePhone(value){return String(value||'').replace(/[\s().-]/g,'');}
+async function initialize(){
+  try{
+    const params=new URLSearchParams(location.hash.replace(/^#/,'').replace(/^\?/ ,''));
+    smsCode=params.get('sms-code')||'';
+    if(smsCode){
+      flow='sms';
+      $('phone-field').hidden=false;
+      $('page-title').textContent='Confirme ton numéro';
+      $('page-subtitle').textContent='Le lien reçu par SMS contient ton code personnel. Saisis le numéro qui a reçu le message, puis définis ton mot de passe.';
+      $('submit').disabled=false;
+      showMessage('Lien SMS détecté. Saisis ton numéro et choisis ton mot de passe.');
+      return;
+    }
+
+    const accessToken=params.get('access_token');
+    const refreshToken=params.get('refresh_token');
+    if(accessToken&&refreshToken){
+      const {data,error}=await client.auth.setSession({access_token:accessToken,refresh_token:refreshToken});
+      if(error)throw error;
+      emailSessionReady=!!data.session;
+    }else{
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      emailSessionReady=!!data.session;
+    }
+    if(!emailSessionReady){
+      $('submit').disabled=true;
+      showMessage('Lien invalide, déjà utilisé ou expiré. Demande une nouvelle invitation au Fondateur.',true);
+      return;
+    }
+    flow='email';
+    $('page-title').textContent='Finalise ton compte';
+    $('page-subtitle').textContent='Ton adresse e-mail a été vérifiée. Choisis maintenant ton mot de passe personnel.';
+    $('submit').disabled=false;
+    showMessage('Invitation e-mail vérifiée. Tu peux définir ton mot de passe.');
+  }catch(error){
+    $('submit').disabled=true;
+    showMessage(error.message||'Impossible de vérifier le lien.',true);
+  }
+}
+$('activate-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const password=$('password').value,confirm=$('confirm').value,button=$('submit');
+  if(password.length<10){showMessage('Le mot de passe doit contenir au moins 10 caractères.',true);return;}
+  if(password.length>128){showMessage('Le mot de passe est trop long.',true);return;}
+  if(password!==confirm){showMessage('Les deux mots de passe ne correspondent pas.',true);return;}
+  button.disabled=true;button.textContent='Vérification…';
+  try{
+    if(flow==='sms'){
+      const phone=normalizePhone($('phone').value);
+      if(!/^\+[1-9]\d{7,14}$/.test(phone)){throw new Error('Entre le numéro au format international, par exemple +32470123456.');}
+      const {data,error}=await client.auth.verifyOtp({phone,token:smsCode,type:'sms'});
+      if(error)throw error;
+      if(!data?.session)throw new Error('Le code SMS n’a pas créé de session. Demande un nouveau lien au Fondateur.');
+    }else if(flow!=='email'||!emailSessionReady){
+      throw new Error('Ton invitation n’est plus valide. Demande un nouveau lien au Fondateur.');
+    }
+
+    const {error:updateError}=await client.auth.updateUser({password});
+    if(updateError)throw updateError;
+    try{await client.auth.signOut({scope:'local'});}catch(_){}
+    $('password').value='';$('confirm').value='';
+    showSuccess('Ton compte WO-LGG a bien été créé. Il est maintenant en attente de validation par le Fondateur. Tu pourras te connecter dès qu’il aura été approuvé.');
+  }catch(error){
+    showMessage(error.message||'Impossible de terminer la création du compte.',true);
+  }finally{
+    button.disabled=flow==='unknown';button.textContent='Créer mon compte';
+  }
+});
+initialize();
+</script>
 </body>
 </html>
