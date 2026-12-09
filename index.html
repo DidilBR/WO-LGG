@@ -3674,33 +3674,15 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </div>
       <form id="wo-user-invite-form" class="wo-user-invite-form" novalidate>
         <label class="wo-user-invite-wide">Nom affiché<input id="wo-user-invite-name" type="text" maxlength="80" placeholder="Prénom Nom" autocomplete="name" required></label>
-        <label>Envoyer l'invitation par<select id="wo-user-invite-channel"><option value="email">✉ E-mail</option><option value="sms">SMS · Téléphone</option></select></label>
+        <label>Envoyer l'invitation par<select id="wo-user-invite-channel" disabled aria-label="Canal d'invitation"><option value="email" selected>✉ E-mail uniquement</option></select></label>
         <label>Rôle<select id="wo-user-invite-role"><option value="MEMBER">MEMBER · Utilisateur</option><option value="ADMIN">ADMIN · Administrateur</option></select></label>
         <label id="wo-user-invite-email-field" class="wo-user-invite-wide">Adresse e-mail<input id="wo-user-invite-email" type="email" maxlength="254" placeholder="nom@entreprise.com" autocomplete="email"></label>
-        <div id="wo-user-invite-phone-fields" class="wo-user-phone-fields" hidden>
-          <label>Préfixe<select id="wo-user-invite-prefix">
-            <option value="+32" selected>🇧🇪 Belgique · +32</option>
-            <option value="+33">🇫🇷 France · +33</option>
-            <option value="+31">🇳🇱 Pays-Bas · +31</option>
-            <option value="+49">🇩🇪 Allemagne · +49</option>
-            <option value="+352">🇱🇺 Luxembourg · +352</option>
-            <option value="+44">🇬🇧 Royaume-Uni · +44</option>
-            <option value="+90">🇹🇷 Turquie · +90</option>
-            <option value="+30">🇬🇷 Grèce · +30</option>
-            <option value="+34">🇪🇸 Espagne · +34</option>
-            <option value="+39">🇮🇹 Italie · +39</option>
-            <option value="+351">🇵🇹 Portugal · +351</option>
-            <option value="+1">🇺🇸 / 🇨🇦 Amérique du Nord · +1</option>
-          </select></label>
-          <label>Numéro de téléphone<input id="wo-user-invite-phone" type="tel" inputmode="tel" maxlength="22" placeholder="470 12 34 56" autocomplete="tel-national"></label>
-          <p class="wo-user-phone-hint">Le numéro recevra un lien d'activation personnel à usage unique.</p>
-        </div>
         <button class="wo-user-invite-submit" type="submit" id="wo-user-invite-submit">✉ Envoyer l'invitation</button>
       </form>
       <div id="wo-user-admin-message" class="wo-user-admin-message" role="status" aria-live="polite"></div>
       <div class="wo-user-list-heading"><b>Comptes WO-LGG</b><button type="button" id="wo-user-admin-refresh" onclick="woLggLoadUsers()">↻ Actualiser</button></div>
       <div id="wo-user-admin-list" class="wo-user-admin-list"><div class="wo-user-admin-empty">Ouvre cette fenêtre pour charger les utilisateurs.</div></div>
-      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un lien personnel à usage unique par le canal choisi. Après activation, son compte reste bloqué jusqu’à ta validation dans le Dashboard Fondateur.</div>
+      <div class="wo-user-admin-foot">Chaque collaborateur reçoit un lien personnel à usage unique par e-mail. Après activation, son compte reste bloqué jusqu’à ta validation dans le Dashboard Fondateur.</div>
     </section>
   </div>
 
@@ -15666,19 +15648,6 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
       finally{select.disabled=self||protectedFounder;}
     });
     actions.append(select);
-    if(user.phone && !user.phone_confirmed_at && String(user.account_status||'PENDING').toUpperCase()==='PENDING'){
-      const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer SMS';
-      resend.addEventListener('click',async()=>{
-        resend.disabled=true;resend.textContent='Envoi…';
-        try{
-          const result=await request({action:'invite_phone',phone_e164:user.phone,display_name:user.display_name||'Collaborateur',role:user.role==='ADMIN'?'ADMIN':'MEMBER'});
-          window.woLggUserAdminMessage(result.message||'Nouveau SMS envoyé.');
-          await window.woLggLoadUsers();
-        }catch(error){window.woLggUserAdminMessage(error.message||'Impossible de renvoyer le SMS.',true);}
-        finally{resend.disabled=false;resend.textContent='Renvoyer SMS';}
-      });
-      actions.append(resend);
-    }
     row.append(info,actions);return row;
   }
   window.woLggOpenUserAdmin=function(){
@@ -15694,72 +15663,53 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     if(!isFounder()){setEmpty('wo-user-admin-list','Accès réservé au Fondateur.');return;}
     if(refresh)refresh.disabled=true;setEmpty('wo-user-admin-list','Chargement des comptes…');
     try{
-      const result=await request({action:'list'});const users=Array.isArray(result.users)?result.users:[];const invites=Array.isArray(result.phone_invites)?result.phone_invites:[];
+      const result=await request({action:'list'});const users=Array.isArray(result.users)?result.users:[];
       host.replaceChildren();
-      if(!users.length&&!invites.length){setEmpty('wo-user-admin-list','Aucun utilisateur pour le moment.');return;}
+      if(!users.length){setEmpty('wo-user-admin-list','Aucun utilisateur pour le moment.');return;}
       users.forEach(user=>host.append(makeUserRow(user)));
-      invites.forEach(invite=>{
-        const row=document.createElement('div');row.className='wo-user-row';
-        const info=document.createElement('div');const name=document.createElement('strong');name.textContent=invite.display_name||'Invitation SMS';
-        const meta=document.createElement('small');meta.textContent=invite.phone_e164+' · SMS envoyé · Lien non utilisé · Expire le '+formatDate(invite.expires_at);
-        const status=document.createElement('span');status.className='wo-user-row-status pending';status.textContent='EN ATTENTE D’ACTIVATION';info.append(name,meta,status);
-        const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer SMS';
-        resend.addEventListener('click',async()=>{
-          resend.disabled=true;resend.textContent='Envoi…';
-          try{const res=await request({action:'invite_phone',phone_e164:invite.phone_e164,display_name:invite.display_name,role:invite.requested_role});window.woLggUserAdminMessage(res.message||'Nouveau SMS envoyé.');await window.woLggLoadUsers();}
-          catch(error){window.woLggUserAdminMessage(error.message||'Impossible de renvoyer le SMS.',true);}
-          finally{resend.disabled=false;resend.textContent='Renvoyer SMS';}
-        });
-        const actionWrap=document.createElement('div');actionWrap.className='wo-user-row-actions';actionWrap.append(resend);row.append(info,actionWrap);host.append(row);
-      });
+
     }catch(error){setEmpty('wo-user-admin-list','Impossible de charger les comptes.');window.woLggUserAdminMessage(error.message||'Erreur lors du chargement.',true);}
     finally{if(refresh)refresh.disabled=false;}
   };
 
   function updateInviteChannel(){
-    const channel=$('wo-user-invite-channel')?.value||'email';
-    const emailField=$('wo-user-invite-email-field'),phoneFields=$('wo-user-invite-phone-fields'),email=$('wo-user-invite-email'),phone=$('wo-user-invite-phone');
-    const isSms=channel==='sms';
-    if(emailField)emailField.classList.toggle('wo-user-invite-hidden',isSms);
-    if(phoneFields)phoneFields.hidden=!isSms;
-    if(email){email.required=!isSms;email.disabled=isSms;}
-    if(phone){phone.required=isSms;phone.disabled=!isSms;}
+    const email=$('wo-user-invite-email');
+    const emailField=$('wo-user-invite-email-field');
+    if(emailField)emailField.classList.remove('wo-user-invite-hidden');
+    if(email){email.required=true;email.disabled=false;}
   }
-  window.woLggInviteUser=async function(event){
+    window.woLggInviteUser=async function(event){
     if(event)event.preventDefault();
     if(!isFounder()){window.woLggUserAdminMessage('Seul le Fondateur peut inviter des collaborateurs.',true);return;}
-    const name=$('wo-user-invite-name')?.value.trim()||'';const channel=$('wo-user-invite-channel')?.value||'email';const role=$('wo-user-invite-role')?.value||'MEMBER';
+    const name=$('wo-user-invite-name')?.value.trim()||'';
+    const role=$('wo-user-invite-role')?.value||'MEMBER';
+    const email=$('wo-user-invite-email')?.value.trim().toLowerCase()||'';
+    const input=$('wo-user-invite-email');
     const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit');
     if(!name){window.woLggUserAdminMessage('Entre le nom du collaborateur.',true);$('wo-user-invite-name')?.focus();return;}
-    let payload={action:'invite',display_name:name,role};let recipient='';
-    if(channel==='email'){
-      const email=$('wo-user-invite-email')?.value.trim().toLowerCase()||'';const input=$('wo-user-invite-email');
-      if(!email||!input?.checkValidity()){window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);input?.focus();return;}
-      payload.email=email;recipient=email;
-    }else{
-      const prefix=$('wo-user-invite-prefix')?.value||'+32';let national=($('wo-user-invite-phone')?.value||'').replace(/\D/g,'');
-      if(national.startsWith('0'))national=national.replace(/^0+/, '');
-      const phone=prefix+national;
-      if(national.length<6||national.length>12||!/^\+[1-9]\d{7,14}$/.test(phone)){window.woLggUserAdminMessage('Entre un numéro de téléphone valide avec son préfixe.',true);$('wo-user-invite-phone')?.focus();return;}
-      payload={action:'invite_phone',display_name:name,role,phone_e164:phone};recipient=phone;
+    if(!email||!input?.checkValidity()){
+      window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);input?.focus();return;
     }
-    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent=channel==='sms'?'Envoi du SMS…':'Envoi de l’e-mail…';}
-    window.woLggUserAdminMessage('Envoi de l’invitation à '+recipient+'…');
+    const payload={action:'invite',display_name:name,role,email};
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Envoi de l’e-mail…';}
+    window.woLggUserAdminMessage('Envoi de l’invitation à '+email+'…');
     try{
-      const result=await request(payload);if(form)form.reset();updateInviteChannel();
-      window.woLggUserAdminMessage(result.message||'Invitation envoyée.');
+      const result=await request(payload);
+      if(form)form.reset();
+      updateInviteChannel();
+      window.woLggUserAdminMessage(result.message||'Invitation envoyée par e-mail.');
       if(result.warning)window.woLggUserAdminMessage(result.warning,true);
       await window.woLggLoadUsers();
     }catch(error){
       let message=error.message||'Échec de l’invitation.';
-      if(error.code==='email_rate_limited')message='Limite d’envoi e-mail Supabase atteinte. Configure un SMTP personnalisé ; la limite intégrée est de 2 e-mails par heure.';
-      else if(error.code==='sms_provider_not_configured')message='SMS non envoyé : active le fournisseur SMS dans Supabase → Authentication → Providers → Phone et configure Twilio.';
-      else if(error.code==='sms_rate_limited')message='Limite d’envoi SMS atteinte. Attends avant de renvoyer une invitation.';
+      if(error.code==='email_rate_limited')message='Limite d’envoi e-mail Supabase atteinte. Réessaie plus tard ou utilise un SMTP personnalisé.';
       else if(error.code==='pending_approval')message='Ce compte est déjà créé et attend ta validation dans le Dashboard Fondateur.';
-      else if(error.code==='already_registered'||error.code==='phone_already_registered')message='Cette coordonnée est déjà liée à un compte WO-LGG. Aucun doublon n’a été créé.';
-      else if(error.code==='email_invite_already_pending')message='Une invitation existe déjà pour cette adresse. Le collaborateur doit utiliser le lien initial.';
+      else if(error.code==='already_registered')message='Cette adresse e-mail est déjà liée à un compte WO-LGG. Aucun doublon n’a été créé.';
+      else if(error.code==='email_invite_already_pending')message='Une invitation est déjà en attente pour cette adresse. Elle pourra être renvoyée après expiration.';
       window.woLggUserAdminMessage(message,true);
-    }finally{if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='✉ Envoyer l’invitation';}}
+    }finally{
+      if(button){button.disabled=false;button.removeAttribute('aria-busy');button.textContent='✉ Envoyer l’invitation';}
+    }
   };
 
   window.woLggOpenFounderDashboard=function(){
@@ -15818,7 +15768,7 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     overlay.addEventListener('click',event=>{if(event.target!==overlay)return;if(id==='wo-lgg-user-admin-overlay')window.woLggCloseUserAdmin();else window.woLggCloseFounderDashboard();});
   });
   const inviteForm=$('wo-user-invite-form');
-  if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-channel')?.addEventListener('change',updateInviteChannel);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
+  if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
 })();
 </script>
 
