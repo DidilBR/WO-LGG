@@ -5234,11 +5234,15 @@ async function woLggLogout(){
     if(!m)return;
     const idx=Number(m[1]);
     if(!Array.isArray(flights)||!flights[idx])return;
-    // Store the actual selection in the flight object. This is the authoritative
-    // session state, so it survives renderFlights()/FIDS and is included in `flights`.
-    if(id.startsWith('lha-catering-')) flights[idx]._lhaCatering=!!cb.checked;
-    else flights[idx]._handling=!!cb.checked;
-    // Also keep the richer map for compatibility with older snapshots.
+    // Chaque bouton possède son propre état : WFS, SVA, ASL737 et LHA
+    // ne doivent jamais partager le booléen historique _handling.
+    const prefix=id.replace(/-\d+$/,'');
+    const flight=flights[idx];
+    flight._checkboxSelections=flight._checkboxSelections||{};
+    flight._checkboxSelections[prefix]=!!cb.checked;
+    if(prefix==='wfs-handling') flight._handling=!!cb.checked; // compatibilité ancienne, WFS uniquement
+    if(prefix==='asl737-handling') flight._asl737Handling=!!cb.checked;
+    if(prefix==='lha-catering') flight._lhaCatering=!!cb.checked;
     woLggMarkWorkChanged('handling:'+id);
   }
 
@@ -7146,17 +7150,29 @@ async function woLggLogout(){
     const cloud = window.woLggCloudHandlingSelections || {};
     if (typeof flights === 'undefined' || !Array.isArray(flights)) return;
     flights.forEach((f, i) => {
-      // Primary source: model property persisted inside `flights`.
-      if (f._handling === true || f._lhaCatering === true) {
-        const prefix = f._lhaCatering === true ? 'lha-catering' : 'wfs-handling';
-        const cb0 = document.getElementById(prefix+'-'+i);
-        if (cb0) cb0.checked = true;
-      }
+      // Restore depuis les clés indépendantes du vol. _handling n'est utilisé
+      // qu'en compatibilité avec les anciens snapshots WFS (jamais pour SVA).
+      const saved=f._checkboxSelections||{};
+      ['wfs-handling','sva-handling','asl737-handling','lha-catering'].forEach(prefix=>{
+        const cb=document.getElementById(prefix+'-'+i);
+        if(!cb)return;
+        if(Object.prototype.hasOwnProperty.call(saved,prefix)) cb.checked=!!saved[prefix];
+        else if(prefix==='wfs-handling' && f._handling===true && !String(f.flight||'').toUpperCase().startsWith('SVA')) cb.checked=true;
+        else if(prefix==='lha-catering' && f._lhaCatering===true) cb.checked=true;
+      });
       const vals = cloud[handlingFlightKey(f)];
       if (!vals) return;
+      f._checkboxSelections=f._checkboxSelections||{};
       ['wfs-handling','sva-handling','asl737-handling','lha-catering'].forEach(prefix => {
         const cb = document.getElementById(prefix+'-'+i);
-        if (!cb || typeof vals[prefix] === 'undefined') return;
+        if (typeof vals[prefix] === 'undefined') return;
+        // Le même état est réinjecté dans le modèle : le restore local qui suit
+        // ne peut donc pas écraser une valeur cloud plus récente.
+        f._checkboxSelections[prefix]=!!vals[prefix];
+        if(prefix==='wfs-handling')f._handling=!!vals[prefix];
+        if(prefix==='asl737-handling')f._asl737Handling=!!vals[prefix];
+        if(prefix==='lha-catering')f._lhaCatering=!!vals[prefix];
+        if (!cb) return;
         cb.checked = !!vals[prefix];
         // Re-applique visuellement l'état sans déclencher une nouvelle sauvegarde.
         const label = cb.closest('label');
@@ -13277,10 +13293,12 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
       if(typeof r.aslInitialized==='boolean'){if(r.aslInitialized)nextAslInit.add(i);else nextAslInit.delete(i)}
       f._checkboxSelections=Object.assign({},f._checkboxSelections||{},r.checkboxes||{});
       f._swissportSelections=Object.assign({},f._swissportSelections||{},r.swissport||{});
-      if(r.handling===true)f._handling=true;
-      else if(Object.prototype.hasOwnProperty.call(r.checkboxes||{},'wfs-handling')||Object.prototype.hasOwnProperty.call(r.checkboxes||{},'sva-handling'))f._handling=!!(r.checkboxes['wfs-handling']||r.checkboxes['sva-handling']);
-      if(r.lhaCatering===true)f._lhaCatering=true;
-      else if(Object.prototype.hasOwnProperty.call(r.checkboxes||{},'lha-catering'))f._lhaCatering=!!r.checkboxes['lha-catering'];
+      // Les cases sont indépendantes : ne jamais fusionner WFS et SVA dans _handling.
+      if(Object.prototype.hasOwnProperty.call(r.checkboxes||{},'wfs-handling'))f._handling=!!r.checkboxes['wfs-handling'];
+      else if(r.handling===true && !String(f.flight||'').toUpperCase().startsWith('SVA'))f._handling=true; // ancien snapshot WFS
+      if(Object.prototype.hasOwnProperty.call(r.checkboxes||{},'asl737-handling'))f._asl737Handling=!!r.checkboxes['asl737-handling'];
+      if(Object.prototype.hasOwnProperty.call(r.checkboxes||{},'lha-catering'))f._lhaCatering=!!r.checkboxes['lha-catering'];
+      else if(r.lhaCatering===true)f._lhaCatering=true;
       if(typeof r.remarks==='string'&&(!f.remarks||f.remarks===''))f.remarks=r.remarks;
     });
     selectedFlights=nextSelected;
@@ -13433,7 +13451,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
       var f=flights[Number(m[2])];
       f._checkboxSelections=f._checkboxSelections||{};
       f._checkboxSelections[m[1]]=!!el.checked;
-      if(m[1]==='wfs-handling'||m[1]==='sva-handling')f._handling=!!el.checked;
+      if(m[1]==='wfs-handling')f._handling=!!el.checked; // compatibilité WFS uniquement
       if(m[1]==='asl737-handling')f._asl737Handling=!!el.checked;
       if(m[1]==='lha-catering')f._lhaCatering=!!el.checked;
     }else if(swi&&typeof flights!=='undefined'&&flights[Number(swi[2])]){
@@ -13705,7 +13723,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     var changed=!cb.checked;
     if(changed){cb.checked=true;setCheckboxVisual(cb,key);}
     f._checkboxSelections[key]=true;
-    if(key==='wfs-handling'||key==='sva-handling')f._handling=true;
+    if(key==='wfs-handling')f._handling=true; // compatibilité WFS uniquement
     if(key==='asl737-handling')f._asl737Handling=true;
     if(key==='lha-catering')f._lhaCatering=true;
     if(key.indexOf('swi-')===0){f._swissportSelections=f._swissportSelections||{};f._swissportSelections[key.slice(4)]=true}
