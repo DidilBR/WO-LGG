@@ -3517,6 +3517,34 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.wo-founder-dashboard-card,.wo-founder-pending-actions button{transition:none!important}}
 </style>
 
+<style id="wo-lgg-user-admin-mobile-overlap-fix-v3">
+/* Keep account controls in normal document flow on phone/tablet widths. */
+@media (max-width:760px){
+  #wo-lgg-user-admin-overlay .wo-user-admin-card{box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+  #wo-lgg-user-admin-overlay .wo-user-row{
+    display:grid!important;grid-template-columns:minmax(0,1fr);align-items:start;gap:10px;
+    width:100%;min-width:0;box-sizing:border-box;
+  }
+  #wo-lgg-user-admin-overlay .wo-user-row>div{
+    display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+  }
+  #wo-lgg-user-admin-overlay .wo-user-row-actions{
+    display:grid!important;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;
+    width:100%;min-width:0;gap:8px;box-sizing:border-box;
+  }
+  #wo-lgg-user-admin-overlay .wo-user-row-actions select{
+    display:block;width:100%;max-width:none;min-width:0;min-height:43px;
+    box-sizing:border-box;white-space:normal;
+  }
+  #wo-lgg-user-admin-overlay .wo-user-row-actions .wo-user-resend{
+    display:block;width:100%;min-width:0;min-height:43px;box-sizing:border-box;
+  }
+  #wo-lgg-user-admin-overlay .wo-user-admin-foot{
+    position:static;display:block;clear:both;width:100%;box-sizing:border-box;
+    overflow-wrap:anywhere;white-space:normal;
+  }
+}
+</style>
 </head>
 <body>
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
