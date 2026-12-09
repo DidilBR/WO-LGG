@@ -3448,7 +3448,18 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 .wo-user-row select:disabled{opacity:.48;cursor:not-allowed}
 .wo-user-admin-empty{padding:18px;text-align:center;border:1px dashed var(--b2);border-radius:11px;color:var(--t3);font-size:11px;line-height:1.5}
 .wo-user-admin-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--b1);color:var(--t3);font-size:9px;line-height:1.55}
-@media(max-width:560px){.wo-user-admin-overlay{align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}.wo-user-admin-card{width:100%;max-height:calc(100dvh - 16px);padding:17px;border-radius:16px}.wo-user-admin-head h2{font-size:20px}.wo-user-invite-form{grid-template-columns:1fr;gap:10px;margin-top:15px}.wo-user-invite-submit{grid-column:auto}.wo-user-row{align-items:flex-start;flex-direction:column}.wo-user-row select{width:100%;max-width:none;min-height:40px}}
+@media(max-width:560px){
+ .wo-user-admin-overlay{align-items:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:max(10px,env(safe-area-inset-top)) 8px max(10px,env(safe-area-inset-bottom))}
+ .wo-user-admin-card{box-sizing:border-box;width:100%;max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);padding:17px;border-radius:16px}
+ .wo-user-admin-head h2{font-size:20px}
+ .wo-user-invite-form{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:15px;width:100%}
+ .wo-user-invite-form label{width:100%;min-width:0}
+ .wo-user-invite-submit{grid-column:auto;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ .wo-user-row{width:100%;box-sizing:border-box;align-items:stretch;flex-direction:column}
+ .wo-user-row>div{display:block;width:100%;max-width:100%;min-width:0;flex:1 1 auto;overflow-wrap:anywhere;word-break:normal}
+ .wo-user-row strong,.wo-user-row small{width:100%;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ .wo-user-row select{display:block;width:100%;max-width:none;min-height:44px;align-self:stretch;touch-action:manipulation}
+}
 @media(prefers-reduced-motion:reduce){.wo-user-admin-card,.wo-user-admin-submit{transition:none!important}}
 </style>
 
@@ -3590,6 +3601,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     </div>
   </aside>
 
+
+</header>
+
   <!-- WO-LGG ADMIN — Gestion des comptes. Le contrôle d'accès est aussi vérifié côté Edge Function. -->
   <div id="wo-lgg-user-admin-overlay" class="wo-user-admin-overlay" aria-hidden="true">
     <section class="wo-user-admin-card" role="dialog" aria-modal="true" aria-labelledby="wo-user-admin-title">
@@ -3601,7 +3615,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         </div>
         <button type="button" class="wo-user-admin-close" onclick="woLggCloseUserAdmin()" aria-label="Fermer">&times;</button>
       </div>
-      <form id="wo-user-invite-form" class="wo-user-invite-form" onsubmit="woLggInviteUser(event)">
+      <form id="wo-user-invite-form" class="wo-user-invite-form" novalidate>
         <label>Nom affiché<input id="wo-user-invite-name" type="text" maxlength="80" placeholder="Prénom Nom" autocomplete="name" required></label>
         <label>Adresse e-mail<input id="wo-user-invite-email" type="email" maxlength="254" placeholder="nom@entreprise.com" autocomplete="email" required></label>
         <label>Rôle<select id="wo-user-invite-role"><option value="MEMBER">MEMBER · Utilisateur</option><option value="ADMIN">ADMIN · Administrateur</option></select></label>
@@ -3613,7 +3627,6 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <div class="wo-user-admin-foot">Chaque collaborateur reçoit un e-mail sécurisé pour définir lui-même son mot de passe. Aucun mot de passe temporaire n'est créé ou partagé.</div>
     </section>
   </div>
-</header>
 
 <div id="wo-lgg-devices-overlay" aria-hidden="true">
   <section class="wo-devices-card" role="dialog" aria-modal="true" aria-labelledby="wo-devices-title">
@@ -15584,9 +15597,14 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     const name=$('wo-user-invite-name')?.value.trim()||'';
     const email=$('wo-user-invite-email')?.value.trim()||'';
     const role=$('wo-user-invite-role')?.value||'MEMBER';
-    const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit');
+    const form=$('wo-user-invite-form'),button=$('wo-user-invite-submit'),emailInput=$('wo-user-invite-email');
     if(!name||!email){window.woLggUserAdminMessage('Complète le nom et l’adresse e-mail.',true);return;}
-    if(button){button.disabled=true;button.textContent='Envoi en cours…';}
+    if(emailInput && !emailInput.checkValidity()){
+      window.woLggUserAdminMessage('Entre une adresse e-mail valide.',true);
+      emailInput.focus();
+      return;
+    }
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Envoi en cours…';}
     window.woLggUserAdminMessage('Envoi de l’invitation à '+email+'…');
     try{
       await request({action:'invite',email,display_name:name,role});
@@ -15604,7 +15622,15 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     if(event.key==='Escape'&&$('wo-lgg-user-admin-overlay')?.getAttribute('aria-hidden')==='false')window.woLggCloseUserAdmin();
   });
   const overlay=$('wo-lgg-user-admin-overlay');
+  // Keep the modal outside the sticky header/backdrop-filter stacking context.
+  if(overlay && overlay.parentElement!==document.body)document.body.appendChild(overlay);
   if(overlay)overlay.addEventListener('click',event=>{if(event.target===overlay)window.woLggCloseUserAdmin();});
+  const inviteForm=$('wo-user-invite-form');
+  if(inviteForm){
+    inviteForm.addEventListener('submit',window.woLggInviteUser);
+    const emailInput=$('wo-user-invite-email');
+    if(emailInput){emailInput.setAttribute('autocapitalize','none');emailInput.setAttribute('spellcheck','false');}
+  }
 })();
 </script>
 
