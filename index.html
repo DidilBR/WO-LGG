@@ -3463,6 +3463,20 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 @media(prefers-reduced-motion:reduce){.wo-user-admin-card,.wo-user-admin-submit{transition:none!important}}
 </style>
 
+
+<style id="wo-lgg-admin-invitation-fix-v2">
+.wo-user-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:0 0 auto;min-width:0}
+.wo-user-row-actions select{min-width:112px;max-width:145px}
+.wo-user-resend{min-height:36px;padding:7px 10px;border:1px solid rgba(0,212,255,.25);border-radius:8px;background:rgba(0,212,255,.06);color:var(--a1);font:800 9px var(--mono,monospace);white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s,opacity .16s}
+.wo-user-resend:hover{background:rgba(0,212,255,.12);border-color:var(--a1)}
+.wo-user-resend:disabled{opacity:.5;cursor:wait}
+@media(max-width:560px){
+ .wo-user-row-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+ .wo-user-row-actions select{width:100%;max-width:none;min-width:0}
+ .wo-user-resend{min-height:44px;padding:8px 10px}
+}
+</style>
+
 </head>
 <body>
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -15524,8 +15538,21 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     if(typeof woLggIsAdmin!=='function'||!woLggIsAdmin())throw new Error('Accès réservé aux administrateurs.');
     if(typeof woLggSupabase==='undefined'||!woLggSupabase?.functions)throw new Error('Connexion Supabase indisponible.');
     const {data,error}=await woLggSupabase.functions.invoke(FUNCTION_NAME,{body});
-    if(error)throw error;
-    if(data?.error)throw new Error(data.error);
+    if(error){
+      let payload=null;
+      try{
+        const response=error.context;
+        if(response&&typeof response.clone==='function')payload=await response.clone().json();
+      }catch(_){ }
+      const message=payload?.error||payload?.message||error.message||'La demande a échoué.';
+      const enriched=new Error(message);
+      enriched.code=payload?.code||error.code||'';
+      enriched.status=payload?.status||error.status||0;
+      throw enriched;
+    }
+    if(data?.error){
+      const enriched=new Error(data.error);enriched.code=data.code||'';enriched.status=data.status||200;throw enriched;
+    }
     return data||{};
   }
 
@@ -15581,7 +15608,22 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
             window.woLggUserAdminMessage(error?.message||'Impossible de modifier le rôle.',true);
           }finally{select.disabled=isSelf;}
         });
-        row.append(info,select);host.append(row);
+        const actions=document.createElement('div');actions.className='wo-user-row-actions';
+        actions.append(select);
+        if(!user.email_confirmed_at&&user.invited_at&&user.email){
+          const resend=document.createElement('button');resend.type='button';resend.className='wo-user-resend';resend.textContent='Renvoyer le lien';
+          resend.addEventListener('click',async()=>{
+            resend.disabled=true;resend.textContent='Envoi…';
+            try{
+              const result=await request({action:'invite',email:user.email,display_name:user.display_name||String(user.email).split('@')[0],role:currentRole});
+              window.woLggUserAdminMessage(result?.message||'Nouvelle invitation envoyée à '+user.email+'.');
+              await window.woLggLoadUsers();
+            }catch(error){window.woLggUserAdminMessage(error?.message||'Impossible de renvoyer l’invitation.',true);}
+            finally{resend.disabled=false;resend.textContent='Renvoyer le lien';}
+          });
+          actions.append(resend);
+        }
+        row.append(info,actions);host.append(row);
       });
     }catch(error){
       setEmpty('Impossible de charger les comptes. Vérifie la connexion et la fonction d’administration.');
@@ -15607,12 +15649,17 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
     if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Envoi en cours…';}
     window.woLggUserAdminMessage('Envoi de l’invitation à '+email+'…');
     try{
-      await request({action:'invite',email,display_name:name,role});
+      const result=await request({action:'invite',email,display_name:name,role});
       if(form)form.reset();
-      window.woLggUserAdminMessage('Invitation envoyée à '+email+'. La personne recevra un lien pour définir son propre mot de passe.');
+      window.woLggUserAdminMessage(result?.message||('Invitation envoyée à '+email+'. Le collaborateur recevra un lien sécurisé pour définir son mot de passe.'),!!result?.warning);
+      if(result?.warning)window.woLggUserAdminMessage(result.warning,true);
       await window.woLggLoadUsers();
     }catch(error){
-      window.woLggUserAdminMessage(error?.message||'Échec de l’invitation.',true);
+      let message=error?.message||'Échec de l’invitation.';
+      if(error?.code==='email_rate_limited')message='Limite d’envoi Supabase atteinte : le service e-mail actuel autorise seulement 2 e-mails par heure pour tout WO-LGG. Configure un SMTP personnalisé pour augmenter cette limite. Aucun nouvel e-mail n’a été envoyé.';
+      else if(error?.code==='already_registered')message='Cette adresse possède déjà un compte WO-LGG confirmé. La personne doit se connecter ; en cas d’oubli, elle peut utiliser « Mot de passe oublié ». Tu peux modifier son rôle dans la liste.';
+      else if(error?.code==='invite_recently_sent')message='Une invitation vient déjà d’être envoyée à cette adresse. Demande à la personne de vérifier sa boîte de réception et ses courriers indésirables.';
+      window.woLggUserAdminMessage(message,true);
     }finally{
       if(button){button.disabled=false;button.textContent='✉ Envoyer l’invitation';}
     }
