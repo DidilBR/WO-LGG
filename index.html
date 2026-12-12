@@ -7332,10 +7332,10 @@ function restoreActiveTextField(saved) {
       const flt = (f.flight||'').toUpperCase();
       const hnd = (f.handler||'').toUpperCase();
       const isQTR  = flt.startsWith('QTR');
-      const isWFS  = hnd.includes('WFS') && !flt.startsWith('SVA');
+      const isWFS  = hnd.includes('WFS');
       const isSWISS  = hnd.includes('SWISSPORT') && !flt.startsWith('TAY') && !flt.startsWith('ICE') && !flt.startsWith('GTI');
       const regR     = (f.reg || '').toUpperCase();
-      const isSVA    = flt.startsWith('SVA') && hnd.includes('WFS');
+      const isSVA    = false; // SVA traité comme WFS dès que le handler est WFS.
       const ASL_B744 = ['OEIFB','OEIFK','OEIFD','OEILC','OEIFM'];
       const isASL737 = (
         f._manualASL737 === true ||
@@ -7354,11 +7354,8 @@ function restoreActiveTextField(saved) {
         pills = '';
       }
 
-      if (!isASL737 && isWFS && !isSVA) {
+      if (!isASL737 && isWFS) {
         pills += makePill('wfs-handling-'+i, '⚙ HANDLING', null, 0, 200, 255);
-      }
-      if (!isASL737 && isSVA) {
-        pills += makePill('sva-handling-'+i, '⚙ HANDLING', null, 255, 140, 0);
       }
       if (!isASL737 && isSWISS) {
         pills += makeTag('swi-ft-'+i,  'FT',      '#a78bfa');
@@ -8725,7 +8722,7 @@ ${(function(){
       var hnd = (f.handler || '').toUpperCase();
       var reg2        = (f.reg || '').toUpperCase();
       var isQTR       = flt.startsWith('QTR');
-      var isWFS       = hnd.includes('WFS') && !flt.startsWith('SVA');
+      var isWFS       = hnd.includes('WFS');
       var isSWISS     = hnd.includes('SWISSPORT') && !flt.startsWith('TAY') && !flt.startsWith('ICE') && !flt.startsWith('GTI');
       var ASL_B744_W = ['OEIFB','OEIFK','OEIFD','OEILC','OEIFM'];
       var isASL737 = (
@@ -8739,28 +8736,7 @@ ${(function(){
         (reg2 === 'OEIMD' && (hnd.includes('FEDEX') || hnd.includes('AERO')))
       );
 
-      // ── SVA/WFS → Handling worksheet si coché ──
-      if (flt.startsWith('SVA') && hnd.includes('WFS')) {
-        // Try both origIdx and loop through all possible checkbox IDs
-        var svaChecked = false;
-        for (var si = 0; si < flights.length; si++) {
-          var cbSvaX = document.getElementById('sva-handling-' + si);
-          if (cbSvaX && cbSvaX.checked) {
-            // Make sure this checkbox belongs to THIS flight
-            if (flights[si] === f) { svaChecked = true; break; }
-          }
-        }
-        // Also try origIdx directly
-        var cbSvaDirect = document.getElementById('sva-handling-' + origIdx);
-        if (cbSvaDirect && cbSvaDirect.checked) svaChecked = true;
-
-        if (svaChecked) {
-          pagesHandling += makeSheet(Object.assign({}, f, { _handling: true, handler: 'WFS' }));
-        }
-        return;
-      }
-
-      // ── WFS Handling checkbox ──
+      // ── WFS Handling (inclut les vols SVA dont le handler est WFS) ──
       if (isWFS) {
         var cbHdl = document.getElementById('wfs-handling-' + origIdx);
         if (cbHdl && cbHdl.checked) {
@@ -9456,11 +9432,11 @@ ${(function(){
   })();
 
   function buildCrewBusSnapshot(){
-    return {flights:crewBusFlights||[],selected:Array.from(crewBusSelected||[]),filter:crewBusFilter,sort:crewBusSort,loaded:!!crewBusLoaded,sheetOrder:crewBusSheetOrder,selectedShift:crewBusSelectedShift||null};
+    return {flights:(crewBusFlights||[]).filter(f=>f&&!f.manual),selected:Array.from(crewBusSelected||[]).filter(key=>(crewBusFlights||[]).some(f=>f&&!f.manual&&f.key===key)),filter:crewBusFilter,sort:crewBusSort,loaded:!!crewBusLoaded,sheetOrder:crewBusSheetOrder,selectedShift:crewBusSelectedShift||null};
   }
   function applyCrewBusSnapshot(s){
     if(!s||typeof s!=='object')return;
-    crewBusFlights=Array.isArray(s.flights)?s.flights:[];
+    crewBusFlights=Array.isArray(s.flights)?s.flights.filter(f=>f&&f.manual!==true):[]; // Les vols manuels sont temporaires et ne reviennent jamais d'un snapshot.
     // Migration V66: old snapshots marked every WFS as Handling by default.
     // Only keep a WFS mode when it was explicitly chosen by the user.
     crewBusFlights.forEach(f=>{
@@ -13177,7 +13153,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     }catch(e){}
     try{
       if(typeof crewBusFlights!=='undefined'&&Array.isArray(crewBusFlights)){
-        result.crewBusFlights=crewBusFlights.map(function(f){
+        result.crewBusFlights=crewBusFlights.filter(function(f){return f&&f.manual!==true}).map(function(f){
           return {
             key:String(f.key||''),
             stableKey:crewKey(f),
@@ -13220,9 +13196,12 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
       if(state.caterings.length){
         state.caterings=mergeRecords(previous.caterings,state.caterings,function(x){return x.key});
       }else state.caterings=Array.isArray(previous.caterings)?previous.caterings:[];
+      // Les vols manuels ne sont jamais persistés, même s'ils existent dans un ancien snapshot.
+      state.crewBusFlights=(state.crewBusFlights||[]).filter(function(x){return x&&x.manual!==true});
+      var previousCrewBus=(Array.isArray(previous.crewBusFlights)?previous.crewBusFlights:[]).filter(function(x){return x&&x.manual!==true});
       if(state.crewBusFlights.length){
-        state.crewBusFlights=mergeRecords(previous.crewBusFlights,state.crewBusFlights,function(x){return x.stableKey||x.exactKey||x.key});
-      }else state.crewBusFlights=Array.isArray(previous.crewBusFlights)?previous.crewBusFlights:[];
+        state.crewBusFlights=mergeRecords(previousCrewBus,state.crewBusFlights,function(x){return x.stableKey||x.exactKey||x.key});
+      }else state.crewBusFlights=previousCrewBus;
       state.savedAt=new Date().toISOString();
       state.reason=String(reason||'selection-change');
       store.version=STORE_VERSION;
@@ -13344,22 +13323,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
       if((!f.stand||!String(f.stand).trim())&&r.stand)f.stand=r.stand;
     });
 
-    // A manually added flight should not disappear merely because FIDS is refreshed.
-    record.crewBusFlights.forEach(function(r){
-      if(!r||r.manual!==true)return;
-      var exists=crewBusFlights.some(function(f){return crewKey(f)===r.stableKey});
-      if(exists)return;
-      var f={
-        key:r.key||('memory|'+r.stableKey),
-        flight:r.flight,type:r.type,reg:r.reg||'',stand:r.stand||'',handler:r.handler||'',
-        time:r.time||'',eta:r.eta||r.time||'',iso:r.iso||null,manual:true,fromFids:false,
-        selected:!!r.selected,userSelectionSet:true,headset:!!r.headset,headsetUserSet:r.headsetUserSet===true,handling:!!r.handling,handlingUserSet:r.handlingUserSet===true,
-        wfsMode:r.wfsMode==='renting'?'renting':null,wfsModeUserSet:r.wfsModeUserSet===true,
-        eligible:r.eligible!==false,asl737:!!r.asl737
-      };
-      crewBusFlights.push(f);
-      changed=true;
-    });
+    // Les vols manuels sont uniquement en mémoire vive : ne jamais les restaurer depuis une ancienne sauvegarde.
 
     if(typeof crewBusSelected!=='undefined')crewBusSelected=new Set(crewBusFlights.filter(function(f){return f.selected}).map(function(f){return f.key}));
     return changed;
@@ -13630,12 +13594,13 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     {key:'swi-wat',label:'WAT',description:'Water'},
     {key:'swi-hds',label:'HDS',description:'Headset'},
     {key:'wfs-handling',label:'WFS Handling',description:'Handling WFS'},
-    {key:'sva-handling',label:'SVA Handling',description:'Handling SVA'},
     {key:'asl737-handling',label:'ASL 737',description:'Handling ASL 737'}
   ];
   var DISPATCH_TASKS=[{key:'headset',label:'Headset',description:'Headset avion'},{key:'handling',label:'Handling',description:'Handling avion'}];
   var TASK_BY_KEY={};TASKS.concat(DISPATCH_TASKS).forEach(function(t){TASK_BY_KEY[t.key]=t});
   var state=readState(),trigger=null,menu=null,editorOpen=false,editingId=null,editingScope='operations',pendingTimers={},manualActionOverrides=Object.create(null);
+  // Compatibilité : les anciennes règles SVA Handling deviennent WFS Handling.
+  try{(state.actions||[]).forEach(function(a){a.tasks=(a.tasks||[]).map(function(k){return k==='sva-handling'?'wfs-handling':k})})}catch(e){}
 
   function norm(v){return String(v==null?'':v).trim().toUpperCase().replace(/\s+/g,' ')}
   function normReg(v){return norm(v).replace(/[\s-]+/g,'')}
@@ -15832,3 +15797,32 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
 </body>
 </html>
 
+
+
+<style id="wo-lgg-v81-crewbus-clarity">
+/* V81 — Étape 4 : hiérarchie visuelle plus nette, sans supprimer de fonction. */
+#step-4 .cb26-layout{align-items:start!important;gap:18px!important}
+#step-4 .cb26-main{min-width:0!important;gap:16px!important}
+#step-4 .cb26-flight-panels{gap:14px!important;align-items:stretch!important}
+#step-4 .cb26-flight-panel{border:1px solid rgba(148,163,184,.18)!important;border-radius:17px!important;background:linear-gradient(160deg,rgba(30,41,59,.76),rgba(15,23,42,.62))!important;box-shadow:0 8px 26px rgba(0,0,0,.13)!important;overflow:hidden!important}
+#step-4 .cb26-panel-head{padding:15px 16px!important;border-bottom:1px solid rgba(148,163,184,.14)!important}
+#step-4 .cb26-panel-head h2{font-size:16px!important;letter-spacing:-.02em!important}
+#step-4 .cb26-panel-head small{opacity:.68!important}
+#step-4 .cb26-flight-list{padding:10px!important;gap:9px!important}
+#step-4 .cb26-flight-card{border-radius:12px!important;border:1px solid rgba(148,163,184,.16)!important;background:rgba(255,255,255,.035)!important;box-shadow:none!important}
+#step-4 .cb26-secondary-panels{display:grid!important;grid-template-columns:1fr!important;gap:12px!important}
+#step-4 .cb26-accordion{border:1px solid rgba(148,163,184,.18)!important;border-radius:15px!important;background:rgba(15,23,42,.46)!important;overflow:hidden!important}
+#step-4 .cb26-accordion>summary{min-height:64px!important;padding:12px 15px!important;gap:12px!important}
+#step-4 .cb26-accordion-title strong{font-size:14px!important}
+#step-4 .cb26-accordion-title small{opacity:.62!important}
+#step-4 .cb26-manual-panel{border:1px dashed rgba(56,189,248,.36)!important;border-radius:16px!important;background:rgba(14,165,233,.045)!important;padding:16px!important}
+#step-4 .cb26-manual-head{margin-bottom:13px!important}
+#step-4 .cb26-manual-fields{gap:10px!important}
+#step-4 .cb26-manual-fields label{min-width:0!important}
+#step-4 .cb26-document-rail{position:sticky!important;top:14px!important;align-self:start!important}
+#step-4 .cb26-document-card{border:1px solid rgba(148,163,184,.2)!important;border-radius:18px!important;box-shadow:0 12px 34px rgba(0,0,0,.18)!important;overflow:hidden!important}
+#step-4 .cb26-doc-summary,#step-4 .cb26-doc-order,#step-4 .cb26-manifest-wrap,#step-4 .cb26-notes{margin:12px!important;border-radius:13px!important}
+#step-4 .cb26-generate{border-radius:13px!important;margin:12px!important;width:calc(100% - 24px)!important}
+#step-4 .cb26-reset,#step-4 .cb26-back-operations{margin-left:12px!important;margin-right:12px!important;width:calc(100% - 24px)!important}
+@media(max-width:900px){#step-4 .cb26-document-rail{position:static!important}#step-4 .cb26-flight-panels{grid-template-columns:1fr!important}}
+</style>
