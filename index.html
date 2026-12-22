@@ -5146,7 +5146,8 @@ async function woLggLogout(){
       if(typeof blankWorksheets!=='undefined')blankWorksheets=Array.isArray(s.blankWorksheets)?s.blankWorksheets:[];
       if(typeof blankWorksheetCounter!=='undefined')blankWorksheetCounter=Number(s.blankWorksheetCounter)||0;
       if(typeof lastDepartures!=='undefined')lastDepartures=Array.isArray(s.lastDepartures)?s.lastDepartures:[];
-      if(typeof applyCrewBusSnapshot==='function')applyCrewBusSnapshot(s.crewBusState);
+      // A delayed Realtime/cloud snapshot must not undo the operator's last Crew Bus click.
+      if(typeof applyCrewBusSnapshot==='function'&&!hasRecentCrewBusLocalEdit())applyCrewBusSnapshot(s.crewBusState);
       if(typeof flightSearchTerm!=='undefined')flightSearchTerm=typeof s.flightSearchTerm==='string'?s.flightSearchTerm:'';
       if(typeof editModeEnabled!=='undefined')editModeEnabled=!!s.editModeEnabled;
 
@@ -9083,8 +9084,11 @@ ${(function(){
     });
     return list;
   }
+  function markCrewBusLocalEdit(){window.__woLggCrewBusLocalEditAt=Date.now();}
+  function hasRecentCrewBusLocalEdit(){return !!window.__woLggCrewBusLocalEditAt && (Date.now()-window.__woLggCrewBusLocalEditAt)<8000;}
   function toggleCrewBusFlight(key,force){
     const f=crewBusFlights.find(x=>x.key===key); if(!f)return;
+    markCrewBusLocalEdit();
     f.userSelectionSet=true;
     f.selected=typeof force==='boolean'?force:!f.selected;
     if(f.selected)crewBusSelected.add(key);else crewBusSelected.delete(key);
@@ -9094,6 +9098,7 @@ ${(function(){
   function toggleCrewBusWfs(key,mode,event){
     if(event)event.stopPropagation();
     const f=crewBusFlights.find(x=>x.key===key);if(!f)return;
+    markCrewBusLocalEdit();
     f.wfsMode=f.wfsMode===mode?null:mode;
     f.wfsModeUserSet=true;
     f.userSelectionSet=true;
@@ -9104,6 +9109,7 @@ ${(function(){
   function toggleCrewBusHeadset(key,event){
     if(event)event.stopPropagation();
     const f=crewBusFlights.find(x=>x.key===key);if(!f)return;
+    markCrewBusLocalEdit();
     f.headset=!f.headset;f.headsetUserSet=true;
     renderCrewBusFlights();
     if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusHeadset');
@@ -9111,6 +9117,7 @@ ${(function(){
   function toggleCrewBusHandling(key,event){
     if(event)event.stopPropagation();
     const f=crewBusFlights.find(x=>x.key===key);if(!f)return;
+    markCrewBusLocalEdit();
     f.handling=!(f.handling===true || f.wfsMode==='handling');f.handlingUserSet=true;
     // Compatibility with older saved states: the dedicated handling flag is authoritative.
     if(f.wfsMode==='handling'){f.wfsMode=null;f.wfsModeUserSet=false;}
@@ -9118,10 +9125,12 @@ ${(function(){
     if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusHandling');
   }
   function selectAllCrewBusVisible(){
+    markCrewBusLocalEdit();
     crewBusVisibleFlights().forEach(f=>{f.userSelectionSet=true;f.selected=true;crewBusSelected.add(f.key);});
     renderCrewBusFlights();
   }
   function clearCrewBusSelection(){
+    markCrewBusLocalEdit();
     crewBusVisibleFlights().forEach(f=>{f.userSelectionSet=true;f.selected=false;crewBusSelected.delete(f.key);});
     renderCrewBusFlights();
   }
@@ -9387,8 +9396,10 @@ ${(function(){
     if(window.__woCrewBusInteractionsReady)return;
     window.__woCrewBusInteractionsReady=true;
     document.addEventListener('click',function(e){
+      if(e.__woCrewBusClickHandled)return;
       const el=e.target && e.target.closest ? e.target.closest('#crewbus-flight-list [data-crewbus-action], #crewbus-flight-list .crewbus-flight-card, #crewbus-service-arr-list [data-crewbus-action], #crewbus-service-dep-list [data-crewbus-action], #crewbus-service-arr-list .crewbus-flight-card, #crewbus-service-dep-list .crewbus-flight-card') : null;
       if(!el)return;
+      e.__woCrewBusClickHandled=true;
       const card=el.closest('.crewbus-flight-card');
       if(!card)return;
       const key=card.getAttribute('data-crewbus-key');
@@ -11483,9 +11494,6 @@ html[data-layout="orbit"] body { background-position:50% 50%,50% 50%,0 0,0 0!imp
   let deicingLastRange=null;
   let deicingCheckRunning=false;
   let deicingHourlyTimer=null;
-  let deicingAlertAutoCloseTimer=null;
-  let deicingAlertTransitionTimer=null;
-  let deicingAlertPaused=false;
 
   function deicingEl(id){return document.getElementById(id);}
   function deicingEscape(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
@@ -11834,28 +11842,12 @@ html[data-layout="orbit"] body { background-position:50% 50%,50% 50%,0 0,0 0!imp
       '</style></head><body><header class="top"><div class="top-main"><div class="brand">❄ DEICING OPERATIONS</div><div class="sub">Liège Airport · Départs potentiels à traiter</div><div class="weather">'+esc(weather)+'</div><div class="risk">Probabilité d’une demande de deicing : '+riskLevel+riskDetails+'</div><div class="risk-note">Estimation météo uniquement indicative : Veillez à bien appliquer la procédure de contrôle Aeroservices.</div></div><div class="meta"><b>'+esc(deicingFormatDate(new Date(range.startMs)))+'</b><br>Plage : '+esc(range.from)+' → '+esc(range.to)+(range.to<=range.from?' · lendemain':'')+'<br>Heure Belgique · Europe/Brussels<br>Imprimé le '+esc(deicingFormatDate(now))+' à '+esc(deicingFormatTime(now))+'</div></header><div class="bar"><h2>Départs potentiels à traiter</h2><span>'+rows.length+' avion(s)</span></div><div class="checknote">Cases à cocher : « Deicing confirmé » à la confirmation · « Fait » après réalisation.</div><table><colgroup><col style="width:19%"><col style="width:9%"><col style="width:7%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:15%"><col style="width:15%"></colgroup><thead><tr><th>Immatriculation</th><th>Heure</th><th>Stand</th><th>Vol</th><th>Handler</th><th>AC Type</th><th style="text-align:center">Deicing<br>confirmé</th><th style="text-align:center">Fait</th></tr></thead><tbody>'+tableRows+'</tbody></table><footer class="foot"><span>LGG · Cleaning Ops</span><span>Deicing Operations · '+rows.length+' départ(s)</span><span>'+esc(attribution)+'</span></footer></body></html>';
   }
   function deicingSaveBaseline(rows,range){
-    // Une nouvelle impression devient la seule référence de comparaison et
-    // réinitialise l'anti-répétition des notifications.
-    const baseline={version:1,printedAt:Date.now(),lastCheckedAt:Date.now(),lastAlertFingerprint:'',range,rows:rows.map(r=>({...r}))};
+    const baseline={version:1,printedAt:Date.now(),lastCheckedAt:Date.now(),range,rows:rows.map(r=>({...r}))};
     try{localStorage.setItem(DEICING_BASELINE_KEY,JSON.stringify(baseline));}catch(e){console.warn('Deicing baseline storage failed',e);}
     deicingScheduleHourlyCheck();
     return baseline;
   }
   function deicingReadBaseline(){try{const s=localStorage.getItem(DEICING_BASELINE_KEY);if(!s)return null;const b=JSON.parse(s);return b&&b.version===1&&Array.isArray(b.rows)&&b.range?b:null;}catch(e){return null;}}
-  // La surveillance n'est active que si une feuille a réellement été
-  // imprimée aujourd'hui à partir de 08:00, heure de Bruxelles.
-  function deicingBaselineEligible(base,now){
-    if(!base||!Number.isFinite(Number(base.printedAt)))return false;
-    const current=deicingBrusselsParts(now instanceof Date?now:new Date());
-    const printed=deicingBrusselsParts(new Date(Number(base.printedAt)));
-    return printed.date===current.date && printed.time>='08:00';
-  }
-  function deicingAlertFingerprint(diff){
-    const added=(diff.added||[]).map(r=>[deicingKey(r),String(r.time||'')]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
-    const changed=(diff.changed||[]).map(x=>[deicingKey(x.row),String(x.old?.time||''),String(x.row?.time||'')]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
-    return JSON.stringify({added,changed});
-  }
-  function deicingWriteBaseline(base){try{localStorage.setItem(DEICING_BASELINE_KEY,JSON.stringify(base));}catch(e){console.warn('Deicing baseline storage failed',e);}}
   function deicingOpenPrint(html,onPrint){
     // Keep the print frame inside the viewport. iOS Safari can render an empty
     // page when the iframe is placed far outside the visible area and printed
@@ -11918,66 +11910,32 @@ html[data-layout="orbit"] body { background-position:50% 50%,50% 50%,0 0,0 0!imp
     const removed=base.rows.filter(r=>!nowMap.has(deicingKey(r)));
     return {added,changed,removed};
   }
-  function deicingClearAlertAutoClose(){
-    if(deicingAlertAutoCloseTimer){clearTimeout(deicingAlertAutoCloseTimer);deicingAlertAutoCloseTimer=null;}
-  }
-  function deicingScheduleAlertAutoClose(){
-    deicingClearAlertAutoClose();
-    if(deicingAlertPaused)return;
-    deicingAlertAutoCloseTimer=setTimeout(()=>window.closeDeicingAlert(),5000);
-  }
-  function deicingPauseAlertAutoClose(){deicingAlertPaused=true;deicingClearAlertAutoClose();}
-  function deicingResumeAlertAutoClose(){deicingAlertPaused=false;const o=deicingEl('deicing-alert-overlay');if(o?.classList.contains('open'))deicingScheduleAlertAutoClose();}
   function deicingShowAlert(diff,base,hasError){
     const o=deicingEl('deicing-alert-overlay');const status=deicingEl('deicing-alert-status');const list=deicingEl('deicing-change-list');const reprint=deicingEl('deicing-alert-reprint');
-    if(!o||!status||!list||hasError||!deicingBaselineEligible(base))return;
+    if(!o||!status||!list)return;
     const total=diff.added.length+diff.changed.length;
-    // Pas de toast « aucun changement » : l'alerte est réservée aux vrais écarts.
-    if(!total)return;
-    status.className='deicing-alert-status';
-    status.textContent=diff.added.length+' nouveau(x) départ(s) · '+diff.changed.length+' changement(s) d’horaire supérieur(s) à 30 minutes.';
-    list.innerHTML=diff.added.map(r=>'<div class="deicing-change-item"><strong>＋ '+deicingEscape(r.flight)+' · '+deicingEscape(r.time)+'</strong><span>NOUVEAU DÉPART</span><span>'+deicingEscape(r.reg||'Immatriculation inconnue')+' · '+deicingEscape(r.handler)+'</span><span>'+deicingEscape(r.stand)+'</span></div>').join('')+diff.changed.map(x=>'<div class="deicing-change-item"><strong>↻ '+deicingEscape(x.row.flight)+'</strong><span>HORAIRE MODIFIÉ</span><span>'+deicingEscape(x.old.time)+' → <b style="color:#ffd36b">'+deicingEscape(x.row.time)+'</b></span><span>'+((x.delta>0)?'Retard ':'Avance ')+Math.round(Math.abs(x.delta)/60000)+' min</span></div>').join('');
-    if(reprint)reprint.style.display='inline-flex';
-    const sub=deicingEl('deicing-alert-subtitle');if(sub)sub.textContent='Feuille imprimée à '+deicingFormatTime(new Date(base.printedAt))+' · heure belge';
-    if(deicingAlertTransitionTimer){clearTimeout(deicingAlertTransitionTimer);deicingAlertTransitionTimer=null;}
+    if(hasError){status.className='deicing-alert-status';status.textContent='Impossible de vérifier les départs FIDS cette heure-ci. La dernière feuille imprimée reste votre référence.';list.innerHTML='';if(reprint)reprint.style.display='none';}
+    else if(!total){status.className='deicing-alert-status ok';status.textContent='Aucun changement détecté depuis la dernière feuille Deicing imprimée. Aucun nouveau départ et aucun changement horaire supérieur à 30 minutes.';list.innerHTML='';if(reprint)reprint.style.display='none';}
+    else{
+      status.className='deicing-alert-status';status.textContent=diff.added.length+' nouveau(x) départ(s) · '+diff.changed.length+' changement(s) d’horaire supérieur(s) à 30 minutes.';
+      list.innerHTML=diff.added.map(r=>'<div class="deicing-change-item"><strong>＋ '+deicingEscape(r.flight)+' · '+deicingEscape(r.time)+'</strong><span>NOUVEAU DÉPART</span><span>'+deicingEscape(r.reg||'Immatriculation inconnue')+' · '+deicingEscape(r.handler)+'</span><span>'+deicingEscape(r.stand)+'</span></div>').join('')+diff.changed.map(x=>'<div class="deicing-change-item"><strong>↻ '+deicingEscape(x.row.flight)+'</strong><span>HORAIRE MODIFIÉ</span><span>'+deicingEscape(x.old.time)+' → <b style="color:#ffd36b">'+deicingEscape(x.row.time)+'</b></span><span>'+((x.delta>0)?'Retard ':'Avance ')+Math.round(Math.abs(x.delta)/60000)+' min</span></div>').join('');
+      if(reprint)reprint.style.display='inline-flex';
+    }
+    const sub=deicingEl('deicing-alert-subtitle');if(sub)sub.textContent='Dernière feuille : '+deicingFormatDate(new Date(base.printedAt))+' à '+deicingFormatTime(new Date(base.printedAt))+' · comparaison FIDS en heure belge';
     o.classList.remove('is-closing');o.classList.add('open');o.setAttribute('aria-hidden','false');
-    deicingScheduleAlertAutoClose();
+    try{if('Notification'in window&&Notification.permission==='granted'){new Notification('Deicing Operations',{body:hasError?'Vérification FIDS impossible':!total?'Aucun changement depuis la dernière impression':status.textContent});}}catch(e){}
   }
-  window.closeDeicingAlert=function(){
-    deicingClearAlertAutoClose();deicingAlertPaused=false;
-    const o=deicingEl('deicing-alert-overlay');if(!o)return;
-    o.classList.add('is-closing');o.setAttribute('aria-hidden','true');
-    if(deicingAlertTransitionTimer)clearTimeout(deicingAlertTransitionTimer);
-    deicingAlertTransitionTimer=setTimeout(()=>{o.classList.remove('open','is-closing');deicingAlertTransitionTimer=null;},360);
-  };
-  const deicingAlertHost=deicingEl('deicing-alert-overlay');
-  if(deicingAlertHost){
-    deicingAlertHost.addEventListener('pointerenter',deicingPauseAlertAutoClose);
-    deicingAlertHost.addEventListener('pointerleave',deicingResumeAlertAutoClose);
-    deicingAlertHost.addEventListener('focusin',deicingPauseAlertAutoClose);
-    deicingAlertHost.addEventListener('focusout',function(e){if(!e.relatedTarget||!deicingAlertHost.contains(e.relatedTarget))deicingResumeAlertAutoClose();});
-  }
+  window.closeDeicingAlert=function(){const o=deicingEl('deicing-alert-overlay');if(o){o.classList.add('is-closing');o.setAttribute('aria-hidden','true');setTimeout(()=>{o.classList.remove('open','is-closing');},260);}};
   async function deicingCheckHourly(){
-    if(deicingCheckRunning)return;const base=deicingReadBaseline();
-    // Aucun suivi/notification sans feuille imprimée aujourd'hui à partir de 08:00.
-    if(!deicingBaselineEligible(base)){window.closeDeicingAlert();return;}
+    if(deicingCheckRunning)return;const base=deicingReadBaseline();if(!base)return;
     deicingCheckRunning=true;
     try{
       const raw=await fetchJsonWithFallback(FIDS_DEPARTURES_URL);const range=base.range;
       const list=Array.isArray(raw)?raw:(Array.isArray(raw?.departures)?raw.departures:[]);
       const current=deicingNormalizeRows(list,range);const diff=deicingDiff(base,current);
-      const total=diff.added.length+diff.changed.length;
-      const fingerprint=total?deicingAlertFingerprint(diff):'';
-      base.lastCheckedAt=Date.now();
-      const isNewChange=!!total && fingerprint!==String(base.lastAlertFingerprint||'');
-      if(isNewChange)base.lastAlertFingerprint=fingerprint;
-      deicingWriteBaseline(base);
-      if(isNewChange)deicingShowAlert(diff,base,false);
-    }catch(e){
-      console.error('Deicing hourly check failed:',e);
-      base.lastCheckedAt=Date.now();deicingWriteBaseline(base);
-      // Une erreur de réseau ne constitue pas un changement opérationnel : aucun toast.
-    }
+      base.lastCheckedAt=Date.now();try{localStorage.setItem(DEICING_BASELINE_KEY,JSON.stringify(base));}catch(e){}
+      deicingShowAlert(diff,base,false);
+    }catch(e){console.error('Deicing hourly check failed:',e);base.lastCheckedAt=Date.now();try{localStorage.setItem(DEICING_BASELINE_KEY,JSON.stringify(base));}catch(x){}deicingShowAlert({added:[],changed:[],removed:[]},base,true);}
     finally{deicingCheckRunning=false;deicingScheduleHourlyCheck();}
   }
   window.reprintDeicingFromAlert=async function(){
@@ -12038,18 +11996,13 @@ html[data-layout="orbit"] body { background-position:50% 50%,50% 50%,0 0,0 0!imp
   ['deicing-overlay','deicing-alert-overlay'].forEach(id=>{const o=deicingEl(id);if(o)o.addEventListener('pointerdown',e=>{if(e.target===o){if(id==='deicing-overlay')closeDeicingOperations();else closeDeicingAlert();}});});
   // Le suivi démarre une heure après la dernière impression / vérification, même si la page a été rechargée.
   function deicingScheduleHourlyCheck(){
-    if(deicingHourlyTimer){clearTimeout(deicingHourlyTimer);deicingHourlyTimer=null;}
-    const baseline=deicingReadBaseline();
-    if(!deicingBaselineEligible(baseline))return;
+    if(deicingHourlyTimer)clearTimeout(deicingHourlyTimer);
+    const baseline=deicingReadBaseline();if(!baseline)return;
     const reference=Number(baseline.lastCheckedAt)||Number(baseline.printedAt)||Date.now();
     const delay=Math.max(1000,reference+DEICING_HOUR_MS-Date.now());
-    deicingHourlyTimer=setTimeout(function(){deicingHourlyTimer=null;deicingCheckHourly();},delay);
+    deicingHourlyTimer=setTimeout(function(){deicingCheckHourly();},delay);
   }
-  document.addEventListener('visibilitychange',function(){
-    if(document.hidden)return;
-    const b=deicingReadBaseline();
-    if(deicingBaselineEligible(b)&&Date.now()-(Number(b.lastCheckedAt)||Number(b.printedAt)||0)>=DEICING_HOUR_MS)deicingCheckHourly();
-  });
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){const b=deicingReadBaseline();if(b&&Date.now()-(Number(b.lastCheckedAt)||Number(b.printedAt)||0)>=DEICING_HOUR_MS)deicingCheckHourly();}});
   deicingScheduleHourlyCheck();
 })();
 </script>
@@ -13547,7 +13500,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     var originalApplyCloud=window.woLggApplyCloudState;
     var wrappedApplyCloud=function(row,options){
       var ok=originalApplyCloud.apply(this,arguments);
-      if(ok){
+      if(ok&&!hasRecentCrewBusLocalEdit()){
         var cloudRecord=row&&row.state&&row.state.selectionMemory;
         if(cloudRecord)applyMemoryToCurrent({record:cloudRecord,render:true});
         else applyMemoryToCurrent({render:true});
@@ -15851,56 +15804,6 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-title strong{font-wei
   if(inviteForm){inviteForm.addEventListener('submit',window.woLggInviteUser);$('wo-user-invite-channel')?.addEventListener('change',updateInviteChannel);$('wo-user-invite-email')?.setAttribute('autocapitalize','none');$('wo-user-invite-email')?.setAttribute('spellcheck','false');updateInviteChannel();}
 })();
 </script>
-
-<style id="lgg-deicing-alert-toast-final-v2">
-/* Toast Deicing : sous la barre d'application, compact et au premier plan. */
-#deicing-alert-overlay{
-  position:fixed!important;inset:auto auto auto 14px!important;
-  top:calc(76px + env(safe-area-inset-top,0px))!important;
-  z-index:20050!important;width:min(390px,calc(100vw - 28px))!important;
-  max-height:min(46vh,390px)!important;padding:0!important;margin:0!important;
-  display:block!important;background:transparent!important;backdrop-filter:none!important;
-  -webkit-backdrop-filter:none!important;pointer-events:none!important;
-  opacity:0!important;visibility:hidden!important;
-  transform:translateX(calc(-100% - 22px))!important;
-  transition:opacity .22s ease,transform .34s cubic-bezier(.16,1,.3,1),visibility 0s linear .36s!important;
-}
-#deicing-alert-overlay.open{
-  opacity:1!important;visibility:visible!important;transform:translateX(0)!important;
-  pointer-events:auto!important;transition-delay:0s,0s,0s!important;
-}
-#deicing-alert-overlay.is-closing{
-  opacity:0!important;visibility:visible!important;
-  transform:translateX(calc(-100% - 22px))!important;pointer-events:none!important;
-  transition-delay:0s,0s,0s!important;
-}
-#deicing-alert-overlay .deicing-alert-dialog{
-  width:100%!important;max-height:min(46vh,390px)!important;overflow:hidden!important;
-  border-radius:12px!important;border:1px solid rgba(100,190,235,.35)!important;
-  background:linear-gradient(145deg,#102334,#0a1723 80%)!important;
-  box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 0 1px rgba(255,255,255,.025) inset!important;
-}
-#deicing-alert-overlay .deicing-head{padding:9px 11px!important;gap:8px!important;min-height:0!important}
-#deicing-alert-overlay .deicing-brand{gap:8px!important}
-#deicing-alert-overlay .deicing-icon{width:28px!important;height:28px!important;min-width:28px!important;border-radius:8px!important;font-size:15px!important}
-#deicing-alert-overlay .deicing-kicker{font-size:7px!important;letter-spacing:1px!important}
-#deicing-alert-overlay .deicing-title{font-size:12px!important;margin-top:1px!important}
-#deicing-alert-overlay .deicing-subtitle{font-size:8px!important;margin-top:2px!important}
-#deicing-alert-overlay .deicing-close{width:27px!important;height:27px!important;min-width:27px!important;font-size:17px!important;border-radius:8px!important}
-#deicing-alert-overlay .deicing-alert-body{padding:8px 11px!important;max-height:calc(46vh - 105px)!important;overflow:auto!important}
-#deicing-alert-overlay .deicing-alert-status{font-size:10px!important;line-height:1.35!important;margin:0!important}
-#deicing-alert-overlay .deicing-change-list{gap:4px!important;margin-top:6px!important}
-#deicing-alert-overlay .deicing-change-item{padding:6px 8px!important;border-radius:7px!important;font-size:9px!important;line-height:1.3!important}
-#deicing-alert-overlay .deicing-change-item strong{font-size:10px!important}
-#deicing-alert-overlay .deicing-alert-actions{padding:7px 9px!important;gap:6px!important}
-#deicing-alert-overlay .deicing-alert-actions .deicing-btn{min-height:29px!important;height:29px!important;padding:5px 8px!important;font-size:9px!important;border-radius:8px!important}
-@media(max-width:600px){
-  #deicing-alert-overlay{left:10px!important;top:calc(70px + env(safe-area-inset-top,0px))!important;width:calc(100vw - 20px)!important;max-height:42vh!important}
-  #deicing-alert-overlay .deicing-alert-dialog{max-height:42vh!important}
-  #deicing-alert-overlay .deicing-alert-body{max-height:calc(42vh - 102px)!important}
-}
-@media(prefers-reduced-motion:reduce){#deicing-alert-overlay{transition:none!important}}
-</style>
 
 </body>
 </html>
