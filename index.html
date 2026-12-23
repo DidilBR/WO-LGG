@@ -4346,9 +4346,14 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </div>
       <button class="btn btn-primary" onclick="addManualFlight()" style="margin-top:4px">Ajouter ce vol</button>
     </div>
-    <div class="panel wo-surface wo-notes-surface" style="margin-top:16px;border-color:rgba(0,212,255,.15)">
+    <div class="panel wo-surface wo-notes-surface wo-complementary-notes" style="margin-top:16px;border-color:rgba(0,212,255,.15)">
       <label class="field-label" style="margin-bottom:8px">&#128221; Informations complémentaires</label>
-      <textarea id="extra-notes" placeholder="Ajoutez vos notes ici... (elles apparaîtront dans la section Notes de la feuille)" style="width:100%;min-height:80px;resize:vertical;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r2);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.6;padding:13px 16px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--a1)'" onblur="this.style.borderColor='var(--b2)'" oninput="localStorage.setItem('lgg_extra_notes', this.value); if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('extraNotes')"></textarea>
+      <div class="wo-notes-target-switch" role="group" aria-label="Destination des informations complémentaires">
+        <button type="button" data-notes-target="ops" onclick="woLggSetComplementaryNotesTarget('ops')" aria-pressed="false">OPS</button>
+        <button type="button" data-notes-target="dispatch" onclick="woLggSetComplementaryNotesTarget('dispatch')" aria-pressed="false">Dispatch</button>
+        <button type="button" data-notes-target="both" onclick="woLggSetComplementaryNotesTarget('both')" aria-pressed="true">Les deux</button>
+      </div>
+      <textarea id="extra-notes" placeholder="Ajoutez vos consignes ou informations complémentaires…" style="width:100%;min-height:80px;resize:vertical;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r2);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.6;padding:13px 16px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--a1)'" onblur="this.style.borderColor='var(--b2)'" oninput="if(typeof woLggSyncComplementaryNotes==='function')woLggSyncComplementaryNotes(this); localStorage.setItem('lgg_extra_notes', this.value); if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('extraNotes')"></textarea>
     </div>
     <div class="actions wo-step3-actions">
       <button class="btn btn-ghost" onclick="goToStep(2)">&larr; Retour</button>
@@ -4459,7 +4464,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
             <button type="button" data-notes-target="dispatch" onclick="woLggSetComplementaryNotesTarget('dispatch')" aria-pressed="false">Dispatch</button>
             <button type="button" data-notes-target="both" onclick="woLggSetComplementaryNotesTarget('both')" aria-pressed="true">Les deux</button>
           </div>
-          <textarea id="crewbus-extra-notes" placeholder="Consignes ou informations complémentaires…" autocomplete="off" oninput="if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusExtraNotes')"></textarea>
+          <textarea id="crewbus-extra-notes" placeholder="Consignes ou informations complémentaires…" autocomplete="off" oninput="if(typeof woLggSyncComplementaryNotes==='function')woLggSyncComplementaryNotes(this); localStorage.setItem('lgg_extra_notes', this.value); if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusExtraNotes')"></textarea>
         </div>
         <button type="button" class="cb26-generate" onclick="generateCrewBusSheet()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span><strong>Générer la feuille Crew Bus</strong><small>Document prêt à imprimer · A4</small></span><b>›</b></button>
         <button type="button" class="cb26-reset" onclick="clearCrewBusSelection()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg> Réinitialiser la sélection</button>
@@ -16640,54 +16645,42 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected{
 }
 
 /* One compact segmented switch controls where the complementary notes print. */
-#step-4 .wo-complementary-notes{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px!important;align-items:center!important}
-#step-4 .wo-complementary-notes>label{grid-column:1!important;margin:0!important;font-size:10px!important;letter-spacing:.08em!important}
-#step-4 .wo-notes-target-switch{
+#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px!important;align-items:center!important}
+#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes>label{grid-column:1!important;margin:0!important;font-size:10px!important;letter-spacing:.08em!important}
+#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch{
   grid-column:2!important;grid-row:1!important;display:inline-flex!important;align-items:center!important;gap:3px!important;
   padding:3px!important;border:1px solid rgba(143,168,255,.16)!important;border-radius:9px!important;
   background:rgba(0,0,0,.16)!important;
 }
-#step-4 .wo-notes-target-switch button{
+#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button{
   min-width:54px!important;height:27px!important;padding:0 9px!important;border:0!important;border-radius:6px!important;
   background:transparent!important;color:var(--t3)!important;font:800 8px/1 var(--mono,monospace)!important;
   letter-spacing:.4px!important;cursor:pointer!important;box-shadow:none!important;transition:none!important;
 }
-#step-4 .wo-notes-target-switch button[aria-pressed="true"]{
+#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button[aria-pressed="true"]{
   background:rgba(120,201,193,.13)!important;color:#a6e2d9!important;
   box-shadow:inset 0 0 0 1px rgba(120,201,193,.22)!important;
 }
-#step-4 .wo-complementary-notes textarea{grid-column:1/-1!important;width:100%!important;min-height:64px!important;margin:0!important}
+#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes textarea{grid-column:1/-1!important;width:100%!important;min-height:64px!important;margin:0!important}
 @media(max-width:560px){
-  #step-4 .wo-complementary-notes{grid-template-columns:1fr!important;gap:8px!important}
-  #step-4 .wo-complementary-notes>label{grid-column:1!important}
-  #step-4 .wo-notes-target-switch{grid-column:1!important;grid-row:auto!important;width:max-content!important;max-width:100%!important}
-  #step-4 .wo-notes-target-switch button{min-width:58px!important;height:30px!important}
+  #step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes{grid-template-columns:1fr!important;gap:8px!important}
+  #step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes>label{grid-column:1!important}
+  #step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch{grid-column:1!important;grid-row:auto!important;width:max-content!important;max-width:100%!important}
+  #step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button{min-width:58px!important;height:30px!important}
 }
 </style>
-<script id="wo-lgg-simplified-v18-notes-target">
+<script id="wo-lgg-simplified-v19-notes-target-shared">
 (function(){
   var KEY='wo_lgg_complementary_notes_target_v1';
   var VALID=['ops','dispatch','both'];
-  function getTarget(){
-    try{var v=localStorage.getItem(KEY);return VALID.indexOf(v)>=0?v:'both';}
-    catch(e){return 'both';}
-  }
-  function paint(){
-    var v=getTarget();
-    document.querySelectorAll('#step-4 .wo-notes-target-switch [data-notes-target]').forEach(function(btn){
-      var active=btn.getAttribute('data-notes-target')===v;
-      btn.setAttribute('aria-pressed',active?'true':'false');
-      btn.classList.toggle('is-active',active);
-    });
-  }
+  function getTarget(){try{var v=localStorage.getItem(KEY);return VALID.indexOf(v)>=0?v:'both';}catch(e){return 'both';}}
+  function paint(){var v=getTarget();document.querySelectorAll('.wo-notes-target-switch [data-notes-target]').forEach(function(btn){var active=btn.getAttribute('data-notes-target')===v;btn.setAttribute('aria-pressed',active?'true':'false');btn.classList.toggle('is-active',active);});}
+  function sync(source){if(!source)return;var value=String(source.value||'');['extra-notes','crewbus-extra-notes'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==source&&el.value!==value)el.value=value;});try{localStorage.setItem('lgg_extra_notes',value);}catch(e){}}
+  window.woLggSyncComplementaryNotes=sync;
   window.woLggGetComplementaryNotesTarget=getTarget;
-  window.woLggSetComplementaryNotesTarget=function(value){
-    value=String(value||'').toLowerCase();if(VALID.indexOf(value)<0)return;
-    try{localStorage.setItem(KEY,value);}catch(e){}
-    paint();
-    if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('complementaryNotesTarget:'+value);
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint,{once:true});else paint();
+  window.woLggSetComplementaryNotesTarget=function(value){value=String(value||'').toLowerCase();if(VALID.indexOf(value)<0)return;try{localStorage.setItem(KEY,value);}catch(e){}paint();if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('complementaryNotesTarget:'+value);};
+  function init(){var saved='';try{saved=localStorage.getItem('lgg_extra_notes')||'';}catch(e){}var a=document.getElementById('extra-notes'),b=document.getElementById('crewbus-extra-notes');if(a&&!a.value)a.value=saved;if(b&&!b.value)b.value=(a&&a.value)||saved;if(a&&b){if(a.value&&!b.value)b.value=a.value;else if(b.value&&!a.value)a.value=b.value;}paint();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 
