@@ -3974,7 +3974,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </div>
     </div>
     <details class="wo-simple-source-details" id="wo-simple-source-details">
-      <summary><span>↻</span> Importer manuellement les données FIDS <small>Option de secours</small></summary>
+      <summary aria-label="Option de secours"><span aria-hidden="true">⋯</span><small>Option de secours</small><span class="wo-simple-source-chevron" aria-hidden="true">›</span></summary>
       <div id="wo-simple-source-slot"></div>
       <button type="button" class="wo-simple-manual-analyze" onclick="woLggSimplifiedAnalyzeManual()">Analyser la saisie manuelle</button>
     </details>
@@ -4452,7 +4452,15 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         <div class="cb26-doc-summary"><div class="cb26-doc-summary-head"><strong>Vols inclus</strong><b><span id="crewbus-manifest-count">0</span> vols</b></div><div class="cb26-breakdown"><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-arr-count">0</b> arrivées</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-dep-count">0</b> départs / pick-up</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-other-count">0</b> autres / ASL 737</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-headset-count">0</b> headset</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-handling-count">0</b> handling</span></div></div></div>
         <div class="cb26-doc-order"><div><span class="cb26-doc-section-label">ORDRE D'IMPRESSION</span><strong id="crewbus-order-toggle-label">Chronologique</strong></div><button type="button" id="crewbus-order-toggle" class="cb26-change-order" data-order="chrono" aria-pressed="false" onclick="toggleCrewBusSheetOrder()">Modifier</button></div>
         <div class="cb26-manifest-wrap"><div class="cb26-manifest-heading"><strong>Sélection Crew Bus</strong><span id="crewbus-selection-summary">0 vol sélectionné</span></div><div id="crewbus-selected-list" class="cb26-manifest-list"><div class="crewbus-selected-empty"><strong>Aucun vol sélectionné</strong><small>Ajoutez des vols pour préparer le document.</small></div></div></div>
-        <div class="cb26-notes"><label for="crewbus-extra-notes">Informations complémentaires <small>· VERSO DE LA FEUILLE</small></label><textarea id="crewbus-extra-notes" placeholder="Notes à placer au verso de la feuille Crew Bus…" autocomplete="off" oninput="if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusExtraNotes')"></textarea></div>
+        <div class="cb26-notes wo-complementary-notes">
+          <label for="crewbus-extra-notes">Informations complémentaires</label>
+          <div class="wo-notes-target-switch" role="group" aria-label="Destination des informations complémentaires">
+            <button type="button" data-notes-target="ops" onclick="woLggSetComplementaryNotesTarget('ops')" aria-pressed="false">OPS</button>
+            <button type="button" data-notes-target="dispatch" onclick="woLggSetComplementaryNotesTarget('dispatch')" aria-pressed="false">Dispatch</button>
+            <button type="button" data-notes-target="both" onclick="woLggSetComplementaryNotesTarget('both')" aria-pressed="true">Les deux</button>
+          </div>
+          <textarea id="crewbus-extra-notes" placeholder="Consignes ou informations complémentaires…" autocomplete="off" oninput="if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusExtraNotes')"></textarea>
+        </div>
         <button type="button" class="cb26-generate" onclick="generateCrewBusSheet()"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg><span><strong>Générer la feuille Crew Bus</strong><small>Document prêt à imprimer · A4</small></span><b>›</b></button>
         <button type="button" class="cb26-reset" onclick="clearCrewBusSelection()"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg> Réinitialiser la sélection</button>
         <button type="button" class="cb26-back-operations" onclick="goToStep(3)" title="Retour à l'étape 3">← Retour aux opérations</button>
@@ -7411,8 +7419,8 @@ function restoreActiveTextField(saved) {
       const remarksOpen = !!(window.woLggRemarksOpenKeys && window.woLggRemarksOpenKeys.has(String(f.flight || '')));
       const isNewAircraft = !!sharedReg && !f.manual && !knownRegs[sharedReg];
       const fleetBadge = isNewAircraft
-        ? '<button onclick="promptAddFleet(event,' + i + ')" title="Ajouter à la flotte connue" aria-label="Ajouter à la flotte connue" style="margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;font-size:14px;line-height:1;color:#fff;background:linear-gradient(135deg,#ff2d73,#ff4d96);border:0;border-radius:9px;cursor:pointer;white-space:nowrap;box-shadow:0 0 0 1px rgba(255,77,136,.18),0 4px 12px rgba(255,45,115,.16);animation:newAircraftStarPulse 2.4s ease-in-out infinite">&#10024;</button>'
-        : (fleetNotes[f.reg] ? '<span title="' + fleetNotes[f.reg].replace(/"/g,'&quot;') + '" style="margin-left:auto;font-size:10px;color:#00e5a0;font-family:var(--mono)">&#9989; connu</span>' : '');
+        ? '<button type="button" class="wo-fleet-inline-star" onclick="promptAddFleet(event,' + i + ')" title="Ajouter à la flotte connue" aria-label="Ajouter à la flotte connue">✦</button>'
+        : ''; // Un avion déjà connu ne reçoit aucun badge.
       return '<div data-idx="' + i + '">' +
         '<div class="flight-card ' + (selectedFlights.has(i) ? 'selected' : '') + '" onclick="toggleFlight(' + i + ')" style="' + missingHighlight + '">' +
         '<div class="check">' + (selectedFlights.has(i) ? '✓' : '') + '</div>' +
@@ -7430,6 +7438,7 @@ function restoreActiveTextField(saved) {
             : '<span class="flight-time">ETA ' + f.time + '</span>') +
           (f.stand ? '<span class="flight-stand">Stand ' + f.stand + '</span>' : '') +
           '<span class="flight-stand" style="color:#888">' + f.handler + '</span>' +
+          fleetBadge +
         '</div>' +
         '<div class="flight-card-actions" onclick="event.stopPropagation()" style="display:flex;align-items:center;gap:5px;margin-left:auto">' +
           '<button type="button" class="wo-flight-remarks-toggle" data-flight-key="' + remarksKey + '" aria-expanded="' + (remarksOpen ? 'true' : 'false') + '" onclick="woLggToggleFlightRemarks(event,this)" title="Ajouter ou modifier une remarque" aria-label="Remarque pour ' + remarksKey + '">✎</button>' +
@@ -7437,12 +7446,10 @@ function restoreActiveTextField(saved) {
           '<button onclick="removeFlight(event,' + i + ')" title="Supprimer ce vol de la liste" style="background:none;border:1px solid rgba(224,82,82,.45);border-radius:6px;color:#e05252;cursor:pointer;font-size:15px;line-height:1;padding:3px 7px">×</button>' +
         '</div>' +
         (pills ? '<div class="flight-pills-row" style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;padding-right:4px;margin-left:auto;background:rgba(255,255,255,.02);border-radius:8px;padding:3px 6px">' + pills + '</div>' : '') +
-        (fleetBadge && !pills ? fleetBadge : '') +
         '</div>' +
         '<div class="wo-flight-remarks-row" data-flight-key="' + remarksKey + '" ' + (remarksOpen ? '' : 'hidden') + ' onclick="event.stopPropagation()">' +
           '<input type="text" class="remarks-input" data-flight-key="' + remarksKey + '" placeholder="Ajouter une remarque pour cet avion…" value="' + (f.remarks ? f.remarks.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') : '') + '" oninput="flights[' + i + '].remarks=this.value" onkeydown="woLggHandleRemarkKeydown(event)" aria-label="Remarque pour ' + remarksKey + '">' +
         '</div>' +
-        (fleetBadge && pills ? '<div onclick="event.stopPropagation()" style="padding:0 14px 4px;display:flex">' + fleetBadge + '</div>' : '') +
       '</div>';
     }).join('');
 
@@ -7921,7 +7928,8 @@ function restoreActiveTextField(saved) {
         </table>
       </div>` : '';
 
-    const extraNotesRaw = document.getElementById('extra-notes') ? document.getElementById('extra-notes').value.trim() : '';
+    const notesTarget = typeof window.woLggGetComplementaryNotesTarget==='function' ? window.woLggGetComplementaryNotesTarget() : 'both';
+    const extraNotesRaw = notesTarget==='dispatch' ? '' : (document.getElementById('extra-notes') ? document.getElementById('extra-notes').value.trim() : '');
     // Split notes into lines and write each ON a note line
     const extraNotesLines = extraNotesRaw ? extraNotesRaw.split('\n').filter(function(l){ return l.trim(); }) : [];
     const extraNotesHtml = '';  // handled inline with note lines below
@@ -9549,7 +9557,8 @@ ${(function(){
 
     const shift=crewBusSelectedShift?.name||'—';
     const esc=crewBusEscape;
-    const crewBusExtraNotes=String((document.getElementById('crewbus-extra-notes')||{}).value || localStorage.getItem('lgg_extra_notes') || '').trim();
+    const notesTarget = typeof window.woLggGetComplementaryNotesTarget==='function' ? window.woLggGetComplementaryNotesTarget() : 'both';
+    const crewBusExtraNotes=notesTarget==='ops' ? '' : String((document.getElementById('crewbus-extra-notes')||{}).value || localStorage.getItem('lgg_extra_notes') || '').trim();
     const crewBusExtraNotesHtml=esc(crewBusExtraNotes).replace(/\r?\n/g,'<br>');
 
     /*
@@ -16551,6 +16560,134 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-row-actions button{min-height
   }
   // Initial data hydration may occur after DOM ready; decorate again when the cloud restore finishes.
   setTimeout(boot,400);setTimeout(boot,1300);
+})();
+</script>
+
+
+<style id="wo-lgg-simplified-v18-final-cleanup">
+/* Reserve enough real document space below the fixed app bar so the entire
+   shift heading and refresh control are visible at the very top of the page. */
+body[data-wo-mode="simplified"] #workflow-shell{padding-top:84px!important}
+@media(max-width:760px){body[data-wo-mode="simplified"] #workflow-shell{padding-top:102px!important}}
+
+/* Fallback import is intentionally only a small discreet action. */
+body[data-wo-mode="simplified"] #wo-simple-source-details{
+  display:flex!important;flex-direction:column!important;align-items:flex-end!important;
+  margin-top:7px!important;padding-top:5px!important;border-top:0!important;
+}
+body[data-wo-mode="simplified"] #wo-simple-source-details>summary{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  width:auto!important;min-height:23px!important;padding:3px 8px!important;margin-left:auto!important;
+  border:1px solid rgba(142,216,208,.16)!important;border-radius:7px!important;
+  background:rgba(142,216,208,.035)!important;color:#8ed8d0!important;
+  font-size:8px!important;letter-spacing:.1px!important;opacity:.78!important;
+}
+body[data-wo-mode="simplified"] #wo-simple-source-details>summary>span:first-child{font-size:12px!important;color:#8ed8d0!important}
+body[data-wo-mode="simplified"] #wo-simple-source-details>summary>small{margin:0!important;color:#a8c9c4!important;font-size:8px!important;font-weight:750!important}
+body[data-wo-mode="simplified"] #wo-simple-source-details .wo-simple-source-chevron{font-size:13px!important;color:#8ed8d0!important;transition:none!important}
+
+/* Fleet shortcut: a tiny star on the same information line as the aircraft. */
+body[data-wo-mode="simplified"] #step-3 .wo-fleet-inline-star{
+  display:inline-grid!important;place-items:center!important;flex:0 0 17px!important;
+  width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;
+  margin:0 0 0 2px!important;padding:0!important;border:1px solid rgba(255,190,90,.20)!important;
+  border-radius:5px!important;background:transparent!important;color:rgba(255,196,100,.72)!important;
+  font:700 10px/1 var(--sans)!important;box-shadow:none!important;opacity:.72!important;
+  cursor:pointer!important;animation:none!important;transition:none!important;
+}
+body[data-wo-mode="simplified"] #step-3 .wo-fleet-inline-star:hover{opacity:1!important;background:rgba(255,190,90,.07)!important}
+
+/* Editable values remain visually quiet. No dashed underlines, hover flashes,
+   focus glow or transitions when a row is selected/deselected and re-rendered. */
+body[data-wo-mode="simplified"] #step-3 .flight-card,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card,
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight{
+  transition:none!important;animation:none!important;box-shadow:none!important;
+}
+body[data-wo-mode="simplified"] #step-3 .flight-card.selected{box-shadow:none!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected{box-shadow:none!important}
+body[data-wo-mode="simplified"] [data-wo-quick-field]{
+  cursor:pointer!important;border:0!important;border-bottom:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;text-decoration:none!important;
+  outline:none!important;transition:none!important;animation:none!important;
+}
+body[data-wo-mode="simplified"] [data-wo-quick-field]:hover,
+body[data-wo-mode="simplified"] [data-wo-quick-field]:focus,
+body[data-wo-mode="simplified"] [data-wo-quick-field].wo-quick-editing{
+  border:0!important;border-bottom:0!important;background:transparent!important;
+  box-shadow:none!important;outline:none!important;transition:none!important;animation:none!important;
+}
+body[data-wo-mode="simplified"] #step-3 .operations-registration-input,
+body[data-wo-mode="simplified"] #step-4 .crewbus-registration-input{
+  border-bottom:1px solid rgba(120,201,193,.12)!important;box-shadow:none!important;
+  transition:none!important;animation:none!important;
+}
+body[data-wo-mode="simplified"] #step-3 .operations-registration-input:focus,
+body[data-wo-mode="simplified"] #step-4 .crewbus-registration-input:focus{
+  border-color:rgba(120,201,193,.38)!important;box-shadow:none!important;outline:none!important;
+}
+body[data-wo-mode="simplified"] #step-3 .flights-list,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-list,
+body[data-wo-mode="simplified"] #step-4 .cb26-flight-list{gap:5px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-card,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{
+  border:1px solid rgba(190,210,210,.10)!important;border-radius:9px!important;
+  background:rgba(255,255,255,.022)!important;margin:0!important;
+}
+body[data-wo-mode="simplified"] #step-3 .flight-card.selected,
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected{
+  border-color:rgba(120,201,193,.24)!important;background:rgba(120,201,193,.045)!important;
+}
+
+/* One compact segmented switch controls where the complementary notes print. */
+#step-4 .wo-complementary-notes{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px!important;align-items:center!important}
+#step-4 .wo-complementary-notes>label{grid-column:1!important;margin:0!important;font-size:10px!important;letter-spacing:.08em!important}
+#step-4 .wo-notes-target-switch{
+  grid-column:2!important;grid-row:1!important;display:inline-flex!important;align-items:center!important;gap:3px!important;
+  padding:3px!important;border:1px solid rgba(143,168,255,.16)!important;border-radius:9px!important;
+  background:rgba(0,0,0,.16)!important;
+}
+#step-4 .wo-notes-target-switch button{
+  min-width:54px!important;height:27px!important;padding:0 9px!important;border:0!important;border-radius:6px!important;
+  background:transparent!important;color:var(--t3)!important;font:800 8px/1 var(--mono,monospace)!important;
+  letter-spacing:.4px!important;cursor:pointer!important;box-shadow:none!important;transition:none!important;
+}
+#step-4 .wo-notes-target-switch button[aria-pressed="true"]{
+  background:rgba(120,201,193,.13)!important;color:#a6e2d9!important;
+  box-shadow:inset 0 0 0 1px rgba(120,201,193,.22)!important;
+}
+#step-4 .wo-complementary-notes textarea{grid-column:1/-1!important;width:100%!important;min-height:64px!important;margin:0!important}
+@media(max-width:560px){
+  #step-4 .wo-complementary-notes{grid-template-columns:1fr!important;gap:8px!important}
+  #step-4 .wo-complementary-notes>label{grid-column:1!important}
+  #step-4 .wo-notes-target-switch{grid-column:1!important;grid-row:auto!important;width:max-content!important;max-width:100%!important}
+  #step-4 .wo-notes-target-switch button{min-width:58px!important;height:30px!important}
+}
+</style>
+<script id="wo-lgg-simplified-v18-notes-target">
+(function(){
+  var KEY='wo_lgg_complementary_notes_target_v1';
+  var VALID=['ops','dispatch','both'];
+  function getTarget(){
+    try{var v=localStorage.getItem(KEY);return VALID.indexOf(v)>=0?v:'both';}
+    catch(e){return 'both';}
+  }
+  function paint(){
+    var v=getTarget();
+    document.querySelectorAll('#step-4 .wo-notes-target-switch [data-notes-target]').forEach(function(btn){
+      var active=btn.getAttribute('data-notes-target')===v;
+      btn.setAttribute('aria-pressed',active?'true':'false');
+      btn.classList.toggle('is-active',active);
+    });
+  }
+  window.woLggGetComplementaryNotesTarget=getTarget;
+  window.woLggSetComplementaryNotesTarget=function(value){
+    value=String(value||'').toLowerCase();if(VALID.indexOf(value)<0)return;
+    try{localStorage.setItem(KEY,value);}catch(e){}
+    paint();
+    if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('complementaryNotesTarget:'+value);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint,{once:true});else paint();
 })();
 </script>
 
