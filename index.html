@@ -3746,8 +3746,8 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   </section>
 </div>
 
-<div id="settings-modal-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px">
-  <div style="background:var(--bg1);border:1px solid var(--b2);border-radius:14px;padding:24px;width:100%;max-width:380px;box-shadow:0 10px 40px rgba(0,0,0,.5)">
+<div id="settings-modal-overlay" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto">
+  <div style="background:var(--bg1);border:1px solid var(--b2);border-radius:14px;padding:22px;width:100%;max-width:430px;max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)">
     <div style="font-size:16px;font-weight:800;color:var(--a1);margin-bottom:4px">&#9881; Horaires des shifts</div>
     <div style="font-size:12px;color:var(--t2);margin-bottom:18px">Modifie le debut/fin de chaque shift. La fenetre d'affichage (-1h30/+1h) s'ajuste automatiquement.</div>
 
@@ -3760,6 +3760,13 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <div style="margin-bottom:12px"><label class="field-label">Early</label><div class="field-row"><input type="time" id="cb-cfg-early-start"><input type="time" id="cb-cfg-early-end"></div></div>
     <div style="margin-bottom:12px"><label class="field-label">Late</label><div class="field-row"><input type="time" id="cb-cfg-late-start"><input type="time" id="cb-cfg-late-end"></div></div>
     <div style="margin-bottom:20px"><label class="field-label">Night</label><div class="field-row"><input type="time" id="cb-cfg-night-start"><input type="time" id="cb-cfg-night-end"></div></div>
+
+    <div style="height:1px;background:var(--b2);margin:4px 0 16px"></div>
+    <div style="font-size:12px;font-weight:800;color:var(--t1);margin-bottom:5px">Détection des caterings</div>
+    <div style="font-size:10px;color:var(--t2);line-height:1.45;margin-bottom:12px">Départs FIDS pris en compte pour détecter les ETH / QTR / LHA / ABB. Ces plages sont indépendantes des horaires du shift.</div>
+    <div style="margin-bottom:11px"><label class="field-label">Early · départs entre</label><div class="field-row"><input type="time" id="catering-cfg-early-start" aria-label="Détection Catering Early, début"><input type="time" id="catering-cfg-early-end" aria-label="Détection Catering Early, fin"></div></div>
+    <div style="margin-bottom:11px"><label class="field-label">Late · départs entre</label><div class="field-row"><input type="time" id="catering-cfg-late-start" aria-label="Détection Catering Late, début"><input type="time" id="catering-cfg-late-end" aria-label="Détection Catering Late, fin"></div></div>
+    <div style="margin-bottom:20px"><label class="field-label">Night · départs entre</label><div class="field-row"><input type="time" id="catering-cfg-night-start" aria-label="Détection Catering Night, début"><input type="time" id="catering-cfg-night-end" aria-label="Détection Catering Night, fin"></div></div>
 
     <div style="display:flex;gap:10px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeShiftSettings()">Annuler</button>
@@ -3952,9 +3959,12 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <div>
         <div class="wo-simple-kicker">LGG OPERATIONS · QUICK WORKFLOW</div>
         <h1>Préparation du shift</h1>
-        <p>Date, équipe et shift — puis chargement automatique des opérations.</p>
+        <p>Date et équipe · Sélectionner un shift pour charger les opérations.</p>
       </div>
-      <span class="wo-simple-live"><i></i> SIMPLIFIED</span>
+      <div class="wo-simple-head-actions">
+        <button type="button" class="wo-simple-reload" onclick="woLggSimplifiedReloadFids()" title="Recharger les avions, caterings et Crew Bus" aria-label="Recharger le shift"><span>↻</span></button>
+        <span class="wo-simple-live"><i></i> SIMPLIFIED</span>
+      </div>
     </div>
     <div class="wo-simple-fields">
       <div id="wo-simple-context-slot" class="wo-simple-context-slot"></div>
@@ -3964,7 +3974,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </div>
     </div>
     <details class="wo-simple-source-details" id="wo-simple-source-details">
-      <summary><span>↻</span> Source FIDS manuelle / relancer l’import <small>En cas de problème avec l’API</small></summary>
+      <summary><span>↻</span> Importer manuellement les données FIDS <small>Option de secours</small></summary>
       <div id="wo-simple-source-slot"></div>
       <button type="button" class="wo-simple-manual-analyze" onclick="woLggSimplifiedAnalyzeManual()">Analyser la saisie manuelle</button>
     </details>
@@ -4212,8 +4222,20 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         </div>
       </div>
       <div id="catering-list">
-        <div class="empty-state"><div class="icon">🍽</div><p>Aucun catering — collez-les à l'étape 2</p></div>
+        <div class="empty-state"><div class="icon">🍽</div><p>Aucun catering détecté</p></div>
       </div>
+      <details class="wo-simple-manual-catering" id="wo-simple-manual-catering">
+        <summary><span class="wo-simple-manual-catering-plus">＋</span><span><b>Ajouter un catering</b><small>Ajouter une prestation absente du FIDS</small></span><i>⌄</i></summary>
+        <div class="wo-simple-manual-catering-grid">
+          <label><span>N° de vol *</span><input id="wo-manual-catering-flight" type="text" placeholder="Ex. ETH123" autocomplete="off" autocapitalize="characters"></label>
+          <label><span>Compagnie</span><input id="wo-manual-catering-company" type="text" placeholder="Auto-détectée" autocomplete="off"></label>
+          <label><span>Immatriculation</span><input id="wo-manual-catering-reg" type="text" placeholder="Ex. OO-ABC" autocomplete="off" autocapitalize="characters"></label>
+          <label><span>Livraison *</span><input id="wo-manual-catering-delivery" type="time" step="60"></label>
+          <label><span>Départ STD / ETD</span><input id="wo-manual-catering-departure" type="time" step="60"></label>
+          <label><span>Équipage</span><input id="wo-manual-catering-crew" type="text" placeholder="Ex. 12" autocomplete="off"></label>
+        </div>
+        <div class="wo-simple-manual-catering-actions"><button type="button" class="wo-simple-manual-catering-cancel" onclick="woLggResetManualCateringForm()">Effacer</button><button type="button" class="wo-simple-manual-catering-add" onclick="woLggAddManualCatering()">＋ Ajouter à la liste</button></div>
+      </details>
     </div>
 
     <div id="asl737-section" class="hidden wo-surface wo-asl-section" style="margin-bottom:14px">
@@ -14700,8 +14722,28 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     var date=(byId('shift-date')&&byId('shift-date').value)||(typeof todayBrusselsDateStr==='function'?todayBrusselsDateStr():'');
     var base=shiftDateWindow(date,selectedShift.name,typeof shiftConfig!=='undefined'?shiftConfig:null);
     if(!base)return null;
-    // La fenêtre Catering est décalée de +1h45 au début et +1h15 à la fin.
-    // Exemple EARLY 05:30–14:00 => 07:15–15:15.
+    var configured=(window.woLggCateringDetectionConfig||{})[String(selectedShift.name||'').toUpperCase()];
+    if(configured&&/^\d{2}:\d{2}$/.test(configured.start||'')&&/^\d{2}:\d{2}$/.test(configured.end||'')){
+      var sp=configured.start.split(':'),ep=configured.end.split(':');
+      function candidate(dayOffset){
+        var start=new Date(base.start.getTime()),end=new Date(base.start.getTime());
+        start.setDate(start.getDate()+dayOffset);end.setDate(end.getDate()+dayOffset);
+        start.setHours(Number(sp[0]),Number(sp[1]),0,0);
+        end.setHours(Number(ep[0]),Number(ep[1]),0,0);
+        if(end<=start)end.setDate(end.getDate()+1);
+        return {start:start,end:end};
+      }
+      // Une plage sans date explicite peut se situer le jour du début du shift
+      // ou le lendemain (notamment Night). On choisit l'intervalle qui recouvre
+      // le mieux le shift, puis celui qui en est le plus proche.
+      var c0=candidate(0),c1=candidate(1);
+      function overlap(w){return Math.max(0,Math.min(w.end.getTime(),base.end.getTime())-Math.max(w.start.getTime(),base.start.getTime()));}
+      function distance(w){if(w.end<base.start)return base.start.getTime()-w.end.getTime();if(w.start>base.end)return w.start.getTime()-base.end.getTime();return 0;}
+      var o0=overlap(c0),o1=overlap(c1);
+      if(o1>o0 || (o1===o0 && distance(c1)<distance(c0)))return c1;
+      return c0;
+    }
+    // Valeurs par défaut : +1h45 au début et +1h15 à la fin du shift.
     return {start:new Date(base.start.getTime()+105*60000),end:new Date(base.end.getTime()+75*60000)};
   }
   function simpleFindArrivalForAircraft(reg,departureDate,arrivals){
@@ -16154,6 +16196,363 @@ body[data-wo-mode="simplified"] #step-3 .wo-simple-qtr-approved{display:inline-f
 #step-4 .cb26-reset,#step-4 .cb26-back-operations{margin-left:12px!important;margin-right:12px!important;width:calc(100% - 24px)!important}
 @media(max-width:900px){#step-4 .cb26-document-rail{position:static!important}#step-4 .cb26-flight-panels{grid-template-columns:1fr!important}}
 </style>
+
+
+
+<style id="wo-lgg-simplified-v17-compact-and-fixed">
+/* Fixed header: remains accessible from every point of the page. */
+#app-header{position:fixed!important;top:0!important;left:0!important;right:0!important;width:100%!important;z-index:9990!important;isolation:isolate!important;box-shadow:0 8px 26px rgba(0,0,0,.24)!important}
+#workflow-shell{padding-top:64px!important}
+@media(max-width:760px){#workflow-shell{padding-top:94px!important}#app-header{z-index:9990!important}}
+
+/* Simplified shift panel: remove verbose copy and use one clean reload control. */
+body[data-wo-mode="simplified"] .wo-simple-head p{display:none!important}
+body[data-wo-mode="simplified"] .wo-simple-head{align-items:center!important;gap:12px!important;margin-bottom:12px!important}
+body[data-wo-mode="simplified"] .wo-simple-head-actions{display:flex!important;align-items:center!important;gap:9px!important;flex:0 0 auto!important}
+body[data-wo-mode="simplified"] .wo-simple-reload{display:grid!important;place-items:center!important;width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;border:1px solid rgba(120,201,193,.32)!important;border-radius:11px!important;background:rgba(120,201,193,.085)!important;color:#9be0d8!important;cursor:pointer!important;box-shadow:0 4px 14px rgba(0,0,0,.15)!important;transition:transform .18s ease,border-color .18s ease,background .18s ease!important}
+body[data-wo-mode="simplified"] .wo-simple-reload:hover{transform:rotate(22deg)!important;border-color:rgba(120,201,193,.62)!important;background:rgba(120,201,193,.14)!important}
+body[data-wo-mode="simplified"] .wo-simple-reload span{font-size:22px!important;line-height:1!important}
+body[data-wo-mode="simplified"] .wo-simple-reload.is-loading span{animation:woSimpleReloadSpin .8s linear infinite}
+@keyframes woSimpleReloadSpin{to{transform:rotate(360deg)}}
+body[data-wo-mode="simplified"] .wo-simple-reload:disabled{opacity:.5!important;cursor:wait!important;transform:none!important}
+body[data-wo-mode="simplified"] #wo-simple-source-details{margin-top:7px!important;padding-top:7px!important}
+body[data-wo-mode="simplified"] #wo-simple-source-details summary{font-size:8px!important;opacity:.76!important}
+body[data-wo-mode="simplified"] #wo-simple-load-status{font-size:8px!important;min-height:0!important;margin-top:4px!important;opacity:.78!important}
+body[data-wo-mode="simplified"] #wo-simple-load-status[data-state="success"]{display:none!important}
+body[data-wo-mode="simplified"] #wo-simple-load-status:not([data-state="error"]):not([data-state="loading"]){display:none!important}
+body[data-wo-mode="simplified"] #wo-simplified-shift-panel{padding-bottom:12px!important}
+
+/* Manual Catering: small, clear, and integrated into the Catering panel. */
+.wo-simple-manual-catering{margin-top:9px;border:1px solid rgba(120,201,193,.19);border-radius:12px;background:rgba(120,201,193,.025);overflow:hidden}
+.wo-simple-manual-catering>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;user-select:none}
+.wo-simple-manual-catering>summary::-webkit-details-marker{display:none}
+.wo-simple-manual-catering>summary .wo-simple-manual-catering-plus{display:grid;place-items:center;width:27px;height:27px;border:1px solid rgba(120,201,193,.25);border-radius:8px;background:rgba(120,201,193,.08);color:#9be0d8;font-size:17px}
+.wo-simple-manual-catering>summary b{display:block;color:var(--t1);font-size:10px;font-weight:850}
+.wo-simple-manual-catering>summary small{display:block;margin-top:2px;color:var(--t3);font-size:8px}
+.wo-simple-manual-catering>summary i{margin-left:auto;color:var(--t3);font-style:normal;transition:transform .18s}
+.wo-simple-manual-catering[open]>summary i{transform:rotate(180deg)}
+.wo-simple-manual-catering-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:11px 12px 10px;border-top:1px solid rgba(120,201,193,.10)}
+.wo-simple-manual-catering-grid label{display:block;min-width:0}
+.wo-simple-manual-catering-grid label>span{display:block;margin:0 0 5px;color:var(--t3);font:800 7px/1.2 var(--mono,monospace);letter-spacing:.7px;text-transform:uppercase}
+.wo-simple-manual-catering-grid input{width:100%!important;min-width:0!important;height:36px!important;min-height:36px!important;padding:0 9px!important;border-radius:8px!important;font-size:11px!important;background:rgba(4,12,17,.54)!important;border:1px solid rgba(120,201,193,.15)!important;color:var(--t1)!important}
+.wo-simple-manual-catering-actions{display:flex;justify-content:flex-end;gap:7px;padding:0 12px 11px}
+.wo-simple-manual-catering-actions button{height:34px;padding:0 12px;border-radius:8px;font-size:9px;font-weight:850;cursor:pointer}
+.wo-simple-manual-catering-cancel{border:1px solid var(--b2);background:transparent;color:var(--t2)}
+.wo-simple-manual-catering-add{border:1px solid rgba(120,201,193,.3);background:rgba(120,201,193,.12);color:#a7e8df}
+.wo-simple-manual-catering-add:hover{background:rgba(120,201,193,.2)}
+@media(max-width:760px){.wo-simple-manual-catering-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Click-to-edit fields, shared visual affordance in Operations and Crew Bus. */
+[data-wo-quick-field]{cursor:text!important;border-bottom:1px dashed rgba(120,201,193,.28)!important;border-radius:3px!important;transition:background .15s,border-color .15s!important}
+[data-wo-quick-field]:hover{background:rgba(120,201,193,.08)!important;border-bottom-color:rgba(120,201,193,.68)!important}
+[data-wo-quick-field].wo-quick-editing{border:0!important;background:transparent!important;cursor:text!important}
+.wo-quick-edit-input{display:inline-block!important;box-sizing:border-box!important;width:100%!important;max-width:150px!important;min-width:64px!important;height:30px!important;min-height:30px!important;margin:0!important;padding:3px 7px!important;border:1px solid rgba(120,201,193,.58)!important;border-radius:7px!important;background:#08151b!important;color:#effafa!important;font:800 11px var(--mono,monospace)!important;outline:none!important;box-shadow:0 0 0 3px rgba(120,201,193,.09)!important}
+.wo-quick-edit-input[type="time"]{width:104px!important;max-width:104px!important;color-scheme:dark!important}
+#step-3 .operations-registration-input,#step-4 .crewbus-registration-input{cursor:text!important;border-bottom:1px dashed rgba(120,201,193,.35)!important}
+@media(max-width:760px){.wo-quick-edit-input{height:34px!important;min-height:34px!important}.wo-quick-edit-input[type="time"]{width:96px!important;max-width:96px!important}}
+@media(prefers-reduced-motion:reduce){body[data-wo-mode="simplified"] .wo-simple-reload,[data-wo-quick-field]{transition:none!important}}
+</style>
+
+<style id="wo-lgg-simplified-v17-density-polish">
+/* Simplified: cartes Operations et Crew Bus plus denses, sans réduire les zones tactiles. */
+body[data-wo-mode="simplified"] #step-3 .flight-card{min-height:46px!important;padding:6px 8px!important;gap:6px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-info{gap:3px 7px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-num{font-size:10px!important}
+body[data-wo-mode="simplified"] #step-3 .flight-time{font-size:11px!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{min-height:64px!important;grid-template-rows:26px 13px 20px!important;gap:2px 7px!important;padding:6px 8px!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-time strong{font-size:15px!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-reg{height:26px!important;min-height:26px!important;font-size:11px!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight .cb90-flight-line>strong{font-size:8.5px!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-row-actions button{min-height:28px!important;padding:4px 7px!important;font-size:8px!important}
+@media(max-width:760px){
+  body[data-wo-mode="simplified"] #step-3 .flight-card{min-height:44px!important;padding:5px 6px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{min-height:78px!important;grid-template-rows:25px 15px 12px 19px!important;padding:6px!important;gap:2px 6px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-time strong{font-size:14px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-reg{height:25px!important;min-height:25px!important;font-size:10px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-row-actions button{min-height:26px!important;padding:3px 6px!important}
+}
+</style>
+
+<script id="wo-lgg-simplified-v17-runtime">
+(function(){
+  'use strict';
+  if(window.__woLggSimplifiedV17Installed)return;
+  window.__woLggSimplifiedV17Installed=true;
+  var STORAGE='wo_lgg_quick_flight_edits_v1';
+  var quickEdits={};
+  try{quickEdits=JSON.parse(localStorage.getItem(STORAGE)||'{}')||{};}catch(e){quickEdits={};}
+  var editingElement=null;
+  var originalRenderFlights=window.renderFlights;
+  var originalRenderCrewBus=window.renderCrewBusFlights;
+  var originalLoadCrewBus=window.loadCrewBusFromFids;
+
+  function safeText(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function originKey(f){return String((f&&f.__woQuickOriginalFlight)|| (f&&f.flight)||'').trim().toUpperCase();}
+  function saveQuickEdits(){try{localStorage.setItem(STORAGE,JSON.stringify(quickEdits));}catch(e){console.warn('WO-LGG quick edit storage:',e);}}
+  function applyQuickToArray(list,isCrewBus){
+    if(!Array.isArray(list))return;
+    list.forEach(function(f){
+      if(!f)return;
+      var key=originKey(f),ov=quickEdits[key];
+      if(!ov)return;
+      f.__woQuickOriginalFlight=key;
+      if(typeof ov.flight==='string'&&ov.flight.trim())f.flight=ov.flight;
+      if(typeof ov.reg==='string')f.reg=ov.reg;
+      if(typeof ov.stand==='string')f.stand=ov.stand;
+      var t=isCrewBus?ov.crewBusTime:ov.opsTime;
+      if(typeof t==='string'&&t)f.time=t;
+    });
+  }
+  function applyQuickEditsToModels(){
+    try{if(typeof flights!=='undefined')applyQuickToArray(flights,false);}catch(e){}
+    try{if(typeof crewBusFlights!=='undefined')applyQuickToArray(crewBusFlights,true);}catch(e){}
+  }
+  function persistQuickEdits(reason){
+    saveQuickEdits();
+    if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('quickFlightEdit:'+reason);
+    else if(typeof window.woLggQueueSave==='function')window.woLggQueueSave();
+  }
+  function findOperationFlight(index){
+    try{return typeof flights!=='undefined'&&flights[Number(index)]?flights[Number(index)]:null;}catch(e){return null;}
+  }
+  function decorateOps(){
+    var list=document.getElementById('flights-list');if(!list)return;
+    list.querySelectorAll('[data-idx]').forEach(function(wrap){
+      var f=findOperationFlight(wrap.getAttribute('data-idx'));if(!f)return;
+      var key=originKey(f);if(!key)return;
+      var card=wrap.querySelector('.flight-card');if(!card)return;
+      var flight=card.querySelector('.flight-num');
+      if(flight){flight.textContent=String(f.flight||'—');flight.setAttribute('data-wo-quick-field','flight');flight.setAttribute('data-wo-flight-key',key);flight.setAttribute('title','Cliquer pour modifier le numéro de vol');flight.setAttribute('tabindex','0');flight.setAttribute('role','button');}
+      var time=card.querySelector('.flight-time');
+      if(!time && flight){
+        time=Array.from(card.querySelectorAll('.flight-info>span')).find(function(el){return /HEURE MANQUANTE/i.test(el.textContent||'');})||null;
+        if(time){time.className='flight-time';time.removeAttribute('style');}
+        else{time=document.createElement('span');time.className='flight-time';flight.insertAdjacentElement('afterend',time);}
+      }
+      if(time){time.textContent='ETA '+String(f.time||'—');time.setAttribute('data-wo-quick-field','opsTime');time.setAttribute('data-wo-flight-key',key);time.setAttribute('title',f.time?'Cliquer pour modifier l’heure':'Heure manquante · cliquer pour la renseigner');time.setAttribute('tabindex','0');if(f.time)f.missingTime=false;}
+      var standEl=Array.from(card.querySelectorAll('.flight-info>.flight-stand')).find(function(el){return /^Stand\s/i.test(el.textContent||'');});
+      if(!standEl && time){standEl=document.createElement('span');standEl.className='flight-stand wo-quick-stand';time.insertAdjacentElement('afterend',standEl);}
+      if(standEl){standEl.textContent='Stand '+(f.stand||'—');standEl.setAttribute('data-wo-quick-field','stand');standEl.setAttribute('data-wo-flight-key',key);standEl.setAttribute('title','Cliquer pour modifier le stand');standEl.setAttribute('tabindex','0');}
+      var reg=card.querySelector('.operations-registration-input');
+      if(reg){reg.value=String(f.reg||'');reg.setAttribute('data-reg-flight',key);reg.setAttribute('data-wo-flight-key',key);reg.title='Cliquer pour modifier l’immatriculation';reg.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commitRegistration(reg,key);}};reg.onblur=function(){commitRegistration(reg,key);};}
+    });
+  }
+  function getCrewFlight(key){
+    try{return typeof crewBusFlights!=='undefined'?(crewBusFlights||[]).find(function(f){return String(f.key)===String(key);}):null;}catch(e){return null;}
+  }
+  function decorateCrewCard(card,f,key){
+    if(!card||!f)return;
+    var time=card.querySelector('.cb90-time strong');
+    if(time){time.textContent=String(f.time||'—');time.setAttribute('data-wo-quick-field','crewBusTime');time.setAttribute('data-wo-flight-key',key);time.title='Cliquer pour modifier l’heure Crew Bus';time.tabIndex=0;}
+    var serviceTime=card.querySelector('.cb26-service-time');
+    if(serviceTime){serviceTime.textContent=String(f.time||'—');serviceTime.setAttribute('data-wo-quick-field','crewBusTime');serviceTime.setAttribute('data-wo-flight-key',key);serviceTime.title='Cliquer pour modifier l’heure Crew Bus';serviceTime.tabIndex=0;}
+    var number=card.querySelector('.cb90-flight-line>strong, .cb26-service-flight-id>strong');
+    if(number){number.textContent=String(f.flight||'—');number.setAttribute('data-wo-quick-field','flight');number.setAttribute('data-wo-flight-key',key);number.title='Cliquer pour modifier le numéro de vol';number.tabIndex=0;}
+    var meta=card.querySelector('.cb-friend-meta .cb90-stand');
+    if(meta){
+      var handler=String(f.handler||'');
+      meta.textContent=f.stand?'Stand '+f.stand:'Stand —';
+      meta.setAttribute('data-wo-quick-field','stand');meta.setAttribute('data-wo-flight-key',key);meta.title='Cliquer pour modifier le stand';meta.tabIndex=0;
+      var host=meta.parentElement;
+      if(host && handler && !host.querySelector('.wo-quick-handler')){var h=document.createElement('span');h.className='wo-quick-handler';h.textContent=handler;host.appendChild(h);}
+    }
+    var serviceSmall=card.querySelector('.cb26-service-flight-id small');
+    if(serviceSmall){
+      var parts=[];if(f.stand)parts.push('Stand '+f.stand);if(f.handler)parts.push(f.handler);if(f.aircraftType)parts.push(f.aircraftType);
+      serviceSmall.textContent=parts.join(' · ')||'FIDS';
+      serviceSmall.setAttribute('data-wo-quick-field','stand');serviceSmall.setAttribute('data-wo-flight-key',key);serviceSmall.title='Cliquer pour modifier le stand';serviceSmall.tabIndex=0;
+    }
+    var regInput=card.querySelector('.crewbus-registration-input');
+    if(regInput){regInput.value=String(f.reg||'');regInput.setAttribute('data-reg-flight',key);regInput.setAttribute('data-wo-flight-key',key);regInput.title='Cliquer pour modifier l’immatriculation';regInput.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commitRegistration(regInput,key);}};regInput.onblur=function(){commitRegistration(regInput,key);};}
+    var serviceReg=card.querySelector('.cb26-service-reg');
+    if(serviceReg){serviceReg.textContent=String(f.reg||'IMMATRICULATION À COMPLÉTER');serviceReg.setAttribute('data-wo-quick-field','reg');serviceReg.setAttribute('data-wo-flight-key',key);serviceReg.title='Cliquer pour modifier l’immatriculation';serviceReg.tabIndex=0;}
+  }
+  function decorateCrew(){
+    ['crewbus-col-arr','crewbus-col-dep','crewbus-col-other','crewbus-service-arr-list','crewbus-service-dep-list'].forEach(function(id){
+      var root=document.getElementById(id);if(!root)return;
+      root.querySelectorAll('[data-crewbus-key]').forEach(function(card){var f=getCrewFlight(card.getAttribute('data-crewbus-key'));if(f)decorateCrewCard(card,f,originKey(f));});
+    });
+  }
+  function decorateAll(){applyQuickEditsToModels();decorateOps();decorateCrew();}
+
+  function findModel(key){
+    var ops=null,cb=null;
+    try{if(typeof flights!=='undefined')ops=flights.find(function(f){return originKey(f)===key||String(f.flight||'').toUpperCase()===key;})||null;}catch(e){}
+    try{if(typeof crewBusFlights!=='undefined')cb=crewBusFlights.find(function(f){return originKey(f)===key||String(f.flight||'').toUpperCase()===key;})||null;}catch(e){}
+    return {ops:ops,cb:cb};
+  }
+  function setQuickField(key,field,value){
+    key=String(key||'').trim().toUpperCase();if(!key)return;
+    if(field==='reg'){
+      try{if(typeof window.woLggSetSharedRegistration==='function')window.woLggSetSharedRegistration(key,value);}catch(e){}
+    }
+    var ov=quickEdits[key]&&typeof quickEdits[key]==='object'?quickEdits[key]:{};
+    ov[field]=value;quickEdits[key]=ov;
+    var models=findModel(key);
+    [models.ops,models.cb].forEach(function(f){if(!f)return;f.__woQuickOriginalFlight=key;});
+    if(field==='flight'||field==='reg'||field==='stand'){
+      [models.ops,models.cb].forEach(function(f){if(!f)return;f[field]=value;});
+    }else if(field==='opsTime'&&models.ops){models.ops.time=value;models.ops.missingTime=false;}
+    else if(field==='crewBusTime'&&models.cb){models.cb.time=value;}
+    persistQuickEdits(field);
+    applyQuickEditsToModels();
+    if(typeof window.renderFlights==='function')window.renderFlights();
+    if(typeof window.renderCrewBusFlights==='function')window.renderCrewBusFlights();
+    setTimeout(decorateAll,0);
+  }
+  function commitRegistration(input,key){
+    if(!input)return;var value=String(input.value||'').trim().toUpperCase();
+    var prior=quickEdits[String(key||'').toUpperCase()]||{};
+    if(String(prior.reg||'')===value){input.value=value;return;}
+    setQuickField(key,'reg',value);input.value=value;
+  }
+  function beginEdit(el){
+    if(!el||editingElement)return;
+    var field=el.getAttribute('data-wo-quick-field'),key=el.getAttribute('data-wo-flight-key');
+    if(!field||!key)return;
+    var models=findModel(key),f=(field==='opsTime'?models.ops:field==='crewBusTime'?models.cb:models.ops||models.cb);
+    if(!f)return;
+    var current=field==='opsTime'?(f.time||''):field==='crewBusTime'?(f.time||''):String(f[field]||'');
+    var input=document.createElement('input');input.className='wo-quick-edit-input';input.type=(field==='opsTime'||field==='crewBusTime')?'time':'text';input.value=String(current||'');
+    if(input.type==='text'){input.autocomplete='off';input.autocapitalize=(field==='stand'||field==='flight')?'characters':'off';input.spellcheck=false;}
+    input.setAttribute('aria-label',({flight:'Numéro de vol',stand:'Stand',opsTime:'Heure du vol',crewBusTime:'Heure Crew Bus'}[field]||field));
+    el.classList.add('wo-quick-editing');el.textContent='';el.appendChild(input);editingElement={el:el,input:input,field:field,key:key,original:current};
+    function finish(save){
+      if(!editingElement||editingElement.input!==input)return;
+      var st=editingElement;editingElement=null;
+      var value=String(input.value||'').trim();
+      if(save){
+        if(field==='opsTime'||field==='crewBusTime'){
+          if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)){value=st.original;}
+        }else if(field==='flight')value=value.toUpperCase();
+        else if(field==='stand')value=value.toUpperCase();
+        if(value!==String(st.original||''))setQuickField(key,field,value);
+      }
+      el.classList.remove('wo-quick-editing');
+      el.textContent='';
+      if(field==='opsTime')el.textContent='ETA '+(save?value:st.original||'—');
+      else el.textContent=save?(value||'—'):(st.original||'—');
+      setTimeout(decorateAll,0);
+    }
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();finish(true);}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false);}});
+    input.addEventListener('blur',function(){finish(true);});
+    input.addEventListener('click',function(e){e.stopPropagation();});
+    input.focus();try{input.select();}catch(e){}
+  }
+  document.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-wo-quick-field]'):null;
+    if(!el||el.querySelector('input'))return;
+    e.preventDefault();e.stopPropagation();beginEdit(el);
+  },true);
+  document.addEventListener('keydown',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('[data-wo-quick-field]'):null;
+    if(!el||e.target!==el||!['Enter',' '].includes(e.key))return;
+    e.preventDefault();e.stopPropagation();beginEdit(el);
+  },true);
+
+  function commitManualReg(input,key){commitRegistration(input,key);}
+  function wrapRender(name,original,after){
+    if(typeof original!=='function'||original.__woLggQuickEditable)return original;
+    var wrapped=function(){applyQuickEditsToModels();var result=original.apply(this,arguments);setTimeout(function(){applyQuickEditsToModels();after();},0);return result;};
+    wrapped.__woLggQuickEditable=true;wrapped.__woLggQuickOriginal=original;window[name]=wrapped;return wrapped;
+  }
+  wrapRender('renderFlights',originalRenderFlights,decorateOps);
+  wrapRender('renderCrewBusFlights',originalRenderCrewBus,decorateCrew);
+  if(typeof originalLoadCrewBus==='function'&&!originalLoadCrewBus.__woLggQuickEditable){
+    var loadWrap=async function(){var result=await originalLoadCrewBus.apply(this,arguments);applyQuickEditsToModels();setTimeout(decorateAll,0);return result;};
+    loadWrap.__woLggQuickEditable=true;window.loadCrewBusFromFids=loadWrap;
+  }
+
+  // Store edits in the same cloud session snapshot as the shift, without colliding with Edit Mode overrides.
+  if(typeof window.woLggBuildSessionState==='function'&&!window.woLggBuildSessionState.__woLggQuickEditsWrapped){
+    var baseBuild=window.woLggBuildSessionState;
+    var buildWrap=function(){var state=baseBuild.apply(this,arguments);if(state)state.quickFlightEdits=quickEdits;return state;};
+    buildWrap.__woLggQuickEditsWrapped=true;window.woLggBuildSessionState=buildWrap;
+  }
+  if(typeof window.woLggApplyCloudState==='function'&&!window.woLggApplyCloudState.__woLggQuickEditsWrapped){
+    var baseApply=window.woLggApplyCloudState;
+    var applyWrap=function(row,options){var ok=baseApply.apply(this,arguments);try{var cloud=row&&row.state&&row.state.quickFlightEdits;if(ok&&cloud&&typeof cloud==='object'){quickEdits=cloud;saveQuickEdits();applyQuickEditsToModels();setTimeout(decorateAll,0);}}catch(e){console.warn('WO-LGG quick-edit cloud restore:',e)}return ok;};
+    applyWrap.__woLggQuickEditsWrapped=true;window.woLggApplyCloudState=applyWrap;
+  }
+  window.addEventListener('storage',function(e){if(e.key===STORAGE&&e.newValue){try{quickEdits=JSON.parse(e.newValue)||{};applyQuickEditsToModels();setTimeout(decorateAll,0);}catch(err){}}});
+
+  // Catering detection settings: defaults match the current shift windows (+1h45 / +1h15).
+  function addMinutes(hhmm,delta){var p=String(hhmm||'00:00').split(':');var n=((Number(p[0])*60+Number(p[1])+delta)%1440+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+  function defaultDetection(){var cfg=typeof shiftConfig!=='undefined'?shiftConfig:{};return {EARLY:{start:addMinutes(cfg.EARLY&&cfg.EARLY.start||'05:30',105),end:addMinutes(cfg.EARLY&&cfg.EARLY.end||'14:00',75)},LATE:{start:addMinutes(cfg.LATE&&cfg.LATE.start||'13:30',105),end:addMinutes(cfg.LATE&&cfg.LATE.end||'22:00',75)},NIGHT:{start:addMinutes(cfg.NIGHT&&cfg.NIGHT.start||'21:30',105),end:addMinutes(cfg.NIGHT&&cfg.NIGHT.end||'06:00',75)}};}
+  var defaults=defaultDetection();
+  try{window.woLggCateringDetectionConfig=JSON.parse(localStorage.getItem('wo_lgg_catering_detection_windows_v1')||'null')||defaults;}catch(e){window.woLggCateringDetectionConfig=defaults;}
+  function loadDetectionInputs(){var c=window.woLggCateringDetectionConfig||defaults;['EARLY','LATE','NIGHT'].forEach(function(name){var p=name.toLowerCase(),v=c[name]||defaults[name];var a=document.getElementById('catering-cfg-'+p+'-start'),b=document.getElementById('catering-cfg-'+p+'-end');if(a)a.value=v.start;if(b)b.value=v.end;});}
+  var baseOpenShift=window.openShiftSettings;
+  if(typeof baseOpenShift==='function'&&!baseOpenShift.__woLggCateringSettingsWrapped){var openWrap=function(){var r=baseOpenShift.apply(this,arguments);loadDetectionInputs();return r;};openWrap.__woLggCateringSettingsWrapped=true;window.openShiftSettings=openWrap;}
+  var baseSaveShift=window.saveShiftSettings;
+  if(typeof baseSaveShift==='function'&&!baseSaveShift.__woLggCateringSettingsWrapped){
+    var saveWrap=function(){
+      var next={},valid=true;
+      ['EARLY','LATE','NIGHT'].forEach(function(name){var p=name.toLowerCase(),a=document.getElementById('catering-cfg-'+p+'-start'),b=document.getElementById('catering-cfg-'+p+'-end');var s=a&&a.value||defaults[name].start,e=b&&b.value||defaults[name].end;if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(e)||s===e)valid=false;next[name]={start:s,end:e};});
+      if(!valid){alert('Vérifie les plages de détection Catering : les heures doivent être valides et différentes.');return;}
+      window.woLggCateringDetectionConfig=next;try{localStorage.setItem('wo_lgg_catering_detection_windows_v1',JSON.stringify(next));}catch(e){}
+      var r=baseSaveShift.apply(this,arguments);
+      if(document.body.getAttribute('data-wo-mode')==='simplified'&&typeof window.woLggGenerateSimpleCateringsFromFids==='function')window.woLggGenerateSimpleCateringsFromFids();
+      return r;
+    };
+    saveWrap.__woLggCateringSettingsWrapped=true;window.saveShiftSettings=saveWrap;
+  }
+
+  // Keep manually-added Catering rows when FIDS is refreshed.
+  if(typeof window.woLggGenerateSimpleCateringsFromFids==='function'&&!window.woLggGenerateSimpleCateringsFromFids.__woLggManualCateringWrapped){
+    var baseGenerate=window.woLggGenerateSimpleCateringsFromFids;
+    var genWrap=function(){
+      var manual=[];try{if(typeof caterings!=='undefined')caterings.forEach(function(c,i){if(c&&c.manualCatering===true){var clone=Object.assign({},c);clone.__wasSelected=selectedCaterings&&selectedCaterings.has(i);manual.push(clone);}});}catch(e){}
+      var count=baseGenerate.apply(this,arguments);
+      var addedManual=0;
+      if(manual.length){
+        manual.forEach(function(c){var chosen=!!c.__wasSelected;delete c.__wasSelected;var exists=(caterings||[]).some(function(x){return x&&x.manualCatering===true&&String(x.flight).toUpperCase()===String(c.flight).toUpperCase()&&String(x.reg||'').toUpperCase()===String(c.reg||'').toUpperCase();});if(!exists){var idx=caterings.length;caterings.push(c);if(chosen)selectedCaterings.add(idx);addedManual++;}});
+        if(typeof renderCaterings==='function')renderCaterings();if(typeof updateCateringCount==='function')updateCateringCount();
+      }
+      return count+addedManual;
+    };
+    genWrap.__woLggManualCateringWrapped=true;window.woLggGenerateSimpleCateringsFromFids=genWrap;
+  }
+  window.woLggResetManualCateringForm=function(){['flight','company','reg','delivery','departure','crew'].forEach(function(k){var el=document.getElementById('wo-manual-catering-'+k);if(el)el.value='';});};
+  window.woLggAddManualCatering=function(){
+    var get=function(k){var el=document.getElementById('wo-manual-catering-'+k);return String(el&&el.value||'').trim();};
+    var flight=get('flight').toUpperCase(),company=get('company').toUpperCase(),reg=get('reg').toUpperCase(),delivery=get('delivery'),departure=get('departure'),crew=get('crew');
+    if(!flight){alert('Indique le numéro de vol.');return;}
+    if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(delivery)){alert('Indique une heure de livraison valide.');return;}
+    if(departure&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(departure)){alert('L’heure de départ est invalide.');return;}
+    if(!company){var prefix=['ETH','QTR','LHA','ABB'].find(function(p){return flight.indexOf(p)===0;});company=prefix||'MANUEL';}
+    if(typeof caterings==='undefined'||!Array.isArray(caterings))return;
+    var dup=caterings.some(function(c){return c&&String(c.flight||'').toUpperCase()===flight&&String(c.reg||'').toUpperCase()===reg&&!c.qtrRejected;});
+    if(dup){alert('Ce catering est déjà présent dans la liste.');return;}
+    var dateEl=document.getElementById('shift-date');var dateVal=dateEl&&dateEl.value||'';var dateObj=dateVal?new Date(dateVal+'T12:00:00'):new Date();
+    var qtr=company==='QTR'||flight.indexOf('QTR')===0;
+    var item={date:typeof simpleFormatCateringDate==='function'?simpleFormatCateringDate(dateObj):dateObj.toLocaleDateString('fr-BE'),company:company,reg:reg,flight:flight,delivery:delivery,departure:departure,crew:crew,stand:'',manualCatering:true,qtrNeedsVerification:qtr,qtrVerified:false,qtrRejected:false,deliveryPending:false};
+    var index=caterings.length;caterings.push(item);if(!qtr)selectedCaterings.add(index);
+    if(typeof renderCaterings==='function')renderCaterings();if(typeof updateCateringCount==='function')updateCateringCount();
+    if(typeof window.woLggPersistShiftSelectionMemory==='function')window.woLggPersistShiftSelectionMemory('manual-catering-added');
+    persistQuickEdits('manualCatering');
+    var detail=document.getElementById('wo-simple-manual-catering');if(detail)detail.open=false;
+    window.woLggResetManualCateringForm();
+  };
+
+  // Refresh button uses one clean arrow; detailed manual import remains available in the collapsed fallback area.
+  var baseReload=window.woLggSimplifiedReloadFids;
+  if(typeof baseReload==='function'&&!baseReload.__woLggReloadButtonWrapped){
+    var reloadWrap=async function(){var btn=document.querySelector('.wo-simple-reload');if(btn){btn.disabled=true;btn.classList.add('is-loading');}try{return await baseReload.apply(this,arguments);}finally{if(btn){btn.disabled=false;btn.classList.remove('is-loading');}}};
+    reloadWrap.__woLggReloadButtonWrapped=true;window.woLggSimplifiedReloadFids=reloadWrap;
+  }
+
+  // Decorate once after load and after all dynamic FIDS/selection renders.
+  function boot(){applyQuickEditsToModels();decorateAll();loadDetectionInputs();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
+  var observerTargets=['flights-list','crewbus-col-arr','crewbus-col-dep','crewbus-col-other','crewbus-service-arr-list','crewbus-service-dep-list'];
+  if(typeof MutationObserver!=='undefined'){
+    observerTargets.forEach(function(id){var root=document.getElementById(id);if(root){var obs=new MutationObserver(function(){setTimeout(function(){applyQuickEditsToModels();if(id==='flights-list')decorateOps();else decorateCrew();},0);});obs.observe(root,{childList:true});}});
+  }
+  // Initial data hydration may occur after DOM ready; decorate again when the cloud restore finishes.
+  setTimeout(boot,400);setTimeout(boot,1300);
+})();
+</script>
 
 </body>
 </html>
