@@ -6196,17 +6196,28 @@ async function woLggLogout(){
   // depuis le panneau Services avions est marquée _fromCrewBusServices.
   function woLggIsServiceOnlyInSimplified(flight,handler,reg,aircraftType,explicitPromotion){
     if(!woLggIsSimplifiedModeActive() || explicitPromotion === true)return false;
-    if(typeof crewBusEligibleBySource === 'function'){
-      return !crewBusEligibleBySource(flight,handler,reg,aircraftType);
-    }
     const fl=String(flight||'').trim().toUpperCase();
     const h=String(handler||'').trim().toUpperCase();
-    // Le FIDS peut enrichir le nom du handler (ex. WFS/SVA ou Swissport Belgium).
-    // On utilise donc la même détection tolérante que la liste Operations.
+    // Référentiel Safe indexxx.html :
+    // - Les ASL 737 restent dans leur section dédiée (ils ne disparaissent pas des opérations).
+    // - Tous les handlers Swissport conservent leur circuit historique :
+    //   TAY/ASL, GTI (Full Transit + Laundry), et les autres vols Swissport
+    //   (checklist Swissport). Cela inclut notamment THY/TK et ICE.
+    // - Les vols Challenge, WFS/SVA, ABB/AviaPartner et les exceptions FedEx
+    //   gardent leur classification Crew Bus habituelle.
+    // Seuls les appareils spéciaux non couverts par ces circuits restent
+    // dans Services avions jusqu'à un ajout manuel explicite.
+    const isAsl737=typeof crewBusIsASL737Flight==='function'
+      && crewBusIsASL737Flight(fl,h,reg,aircraftType);
+    if(isAsl737 || h.includes('SWISSPORT'))return false;
+    if(typeof crewBusEligibleBySource === 'function'){
+      return !crewBusEligibleBySource(fl,h,reg,aircraftType);
+    }
     const direct=h.includes('CHALLENGE')||h.includes('WFS');
-    const swiss=h.includes('SWISSPORT')&&fl.startsWith('TAY');
+    const swiss=h.includes('SWISSPORT');
     const avia=h.includes('AVIAPARTNER')&&fl.startsWith('ABB');
-    const fedex=(fl.startsWith('TAY')&&h.includes('FEDEX')) || (String(reg||'').trim().toUpperCase()==='OEIMD'&&h.includes('FEDEX'));
+    const fedex=(fl.startsWith('TAY')&&(h.includes('FEDEX')||h.includes('AERO')))
+      || (String(reg||'').trim().toUpperCase()==='OEIMD'&&(h.includes('FEDEX')||h.includes('AERO')));
     return !(direct||swiss||avia||fedex);
   }
 
@@ -9264,7 +9275,8 @@ ${(function(){
           if(f.asl737 && f.userSelectionSet!==true) f.selected=false;
           // En Simplified, la sélection générique d'une ancienne version ne vaut
           // pas une autorisation d'ajout depuis Services avions.
-          if(simplifiedCrewBus && crewBusIsOther(f) && f.manual!==true){
+          if(simplifiedCrewBus && crewBusIsOther(f) && f.manual!==true
+            &&!crewBusIsLegacySwissportFlight(f)){
             f.selected=f.serviceCrewBusAdded===true;
           }
         }else if(f.eligible&&!f.asl737){
@@ -9316,6 +9328,18 @@ ${(function(){
     if(f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw)))return true;
     return f.manual!==true && f.eligible===false;
   }
+  // Vols Swissport non pré-cochés : dans l'ancien fichier Safe, ils restaient
+  // visibles et sélectionnables dans le Crew Bus, au lieu d'être cachés en
+  // « Services avions ». On conserve ce comportement en Simplified.
+  function crewBusIsLegacySwissportFlight(f){
+    if(!f)return false;
+    const handler=String(f.handler||(f.raw&&f.raw.handler)||'').trim().toUpperCase();
+    if(!handler.includes('SWISSPORT'))return false;
+    return !crewBusIsASL737Flight(
+      f.flight,handler,crewBusEffectiveReg(f),
+      woLggExtractAircraftType(f.raw)||f.aircraftType
+    );
+  }
   function crewBusEnforceSimplifiedSelectionRules(){
     if(!woLggIsSimplifiedModeActive()||!Array.isArray(crewBusFlights))return false;
     let changed=false;
@@ -9327,7 +9351,8 @@ ${(function(){
         f.asl737=f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
         f.eligible=crewBusEligibleBySource(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
       }
-      if(f.manual!==true&&crewBusIsOther(f)&&f.serviceCrewBusAdded!==true&&f.selected===true){
+      if(f.manual!==true&&crewBusIsOther(f)&&f.serviceCrewBusAdded!==true
+        &&!crewBusIsLegacySwissportFlight(f)&&f.selected===true){
         f.selected=false;changed=true;
       }
     });
@@ -9526,10 +9551,11 @@ ${(function(){
     const allFlights=(crewBusFlights||[]);
     const total=allFlights.length;
     const selected=allFlights.filter(f=>f.selected).length;
-    const arrAll=allFlights.filter(f=>f.type==='arr'&&!crewBusIsOther(f)).length;
-    const depAll=allFlights.filter(f=>f.type==='dep'&&!crewBusIsOther(f)).length;
-    const otherAll=allFlights.filter(crewBusIsOther).length;
     const simplifiedCrewBus=document.body&&document.body.getAttribute('data-wo-mode')==='simplified';
+    const isMainColumnFlight=f=>!crewBusIsOther(f)||(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f));
+    const arrAll=allFlights.filter(f=>f.type==='arr'&&isMainColumnFlight(f)).length;
+    const depAll=allFlights.filter(f=>f.type==='dep'&&isMainColumnFlight(f)).length;
+    const otherAll=allFlights.filter(f=>crewBusIsOther(f)&&!(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f))).length;
     // En Simplified, les vols « Services avions » restent dans leur panneau dédié.
     // Les vols standards sont affichés selon leur sélection habituelle ; les vols
     // spéciaux / ASL n'entrent dans le Crew Bus que si l'utilisateur les ajoute
@@ -9537,10 +9563,16 @@ ${(function(){
     const mainListAllowed=f=>{
       if(!simplifiedCrewBus)return !crewBusIsOther(f)||f.userSelectionSet===true;
       if(f.manual===true)return true;
-      return !crewBusIsOther(f) || f.serviceCrewBusAdded===true;
+      return !crewBusIsOther(f) || f.serviceCrewBusAdded===true || crewBusIsLegacySwissportFlight(f);
     };
-    const selectedArr=visible.filter(f=>f.type==='arr'&&f.selected===true&&mainListAllowed(f));
-    const selectedDep=visible.filter(f=>f.type==='dep'&&f.selected===true&&mainListAllowed(f));
+    // Les vols Swissport historiques non pré-cochés restent visibles ici
+    // avec leur bouton +, comme dans la liste « Autres » de Safe indexxx.html.
+    const selectedArr=visible.filter(f=>f.type==='arr'
+      &&(f.selected===true||(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f)))
+      &&mainListAllowed(f));
+    const selectedDep=visible.filter(f=>f.type==='dep'
+      &&(f.selected===true||(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f)))
+      &&mainListAllowed(f));
     const selectedOther=simplifiedCrewBus?[]:visible.filter(f=>crewBusIsOther(f));
     const arrEl=document.getElementById('crewbus-col-arr');
     const depEl=document.getElementById('crewbus-col-dep');
@@ -9569,9 +9601,12 @@ ${(function(){
     put('crewbus-selection-hint',selected+' sélectionné(s) · '+total+' vol(s) FIDS · '+otherAll+' autre(s)');
     put('crewbus-friend-selected-count',selected);
     put('crewbus-col-selected-other-count',selectedOther.length);
-    put('crewbus-manifest-arr-count',allFlights.filter(f=>f.selected&&f.type==='arr'&&!crewBusIsOther(f)).length);
-    put('crewbus-manifest-dep-count',allFlights.filter(f=>f.selected&&f.type==='dep'&&!crewBusIsOther(f)).length);
-    put('crewbus-manifest-other-count',allFlights.filter(f=>f.selected&&crewBusIsOther(f)).length);
+    put('crewbus-manifest-arr-count',allFlights.filter(f=>f.selected&&f.type==='arr'
+      &&(!crewBusIsOther(f)||(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f)))).length);
+    put('crewbus-manifest-dep-count',allFlights.filter(f=>f.selected&&f.type==='dep'
+      &&(!crewBusIsOther(f)||(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f)))).length);
+    put('crewbus-manifest-other-count',allFlights.filter(f=>f.selected&&crewBusIsOther(f)
+      &&!(simplifiedCrewBus&&crewBusIsLegacySwissportFlight(f))).length);
     put('crewbus-manifest-headset-count',hsCount);put('crewbus-manifest-handling-count',handlingCount);
     const hint=document.getElementById('crewbus-selection-hint');
     const context=document.getElementById('crewbus-filter-context');
@@ -9832,7 +9867,8 @@ ${(function(){
       f.selected=crewBusSelected.has(f.key);
       f.asl737=f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
       if(f.asl737&&f.userSelectionSet!==true)f.selected=false;
-      if(simplifiedSnapshot&&f.manual!==true&&crewBusIsOther(f)&&!f.serviceCrewBusAdded)f.selected=false;
+      if(simplifiedSnapshot&&f.manual!==true&&crewBusIsOther(f)
+        &&!f.serviceCrewBusAdded&&!crewBusIsLegacySwissportFlight(f))f.selected=false;
     });
     crewBusSelected=new Set(crewBusFlights.filter(f=>f.selected).map(f=>f.key));
     crewBusFilter='all'; // Filtres visuels retirés : toujours afficher l'ensemble des vols du shift.
