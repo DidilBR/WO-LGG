@@ -6201,9 +6201,11 @@ async function woLggLogout(){
     }
     const fl=String(flight||'').trim().toUpperCase();
     const h=String(handler||'').trim().toUpperCase();
-    const direct=h==='CHALLENGE'||h==='WFS';
-    const swiss=h==='SWISSPORT'&&fl.startsWith('TAY');
-    const avia=h==='AVIAPARTNER'&&fl.startsWith('ABB');
+    // Le FIDS peut enrichir le nom du handler (ex. WFS/SVA ou Swissport Belgium).
+    // On utilise donc la même détection tolérante que la liste Operations.
+    const direct=h.includes('CHALLENGE')||h.includes('WFS');
+    const swiss=h.includes('SWISSPORT')&&fl.startsWith('TAY');
+    const avia=h.includes('AVIAPARTNER')&&fl.startsWith('ABB');
     const fedex=(fl.startsWith('TAY')&&h.includes('FEDEX')) || (String(reg||'').trim().toUpperCase()==='OEIMD'&&h.includes('FEDEX'));
     return !(direct||swiss||avia||fedex);
   }
@@ -9133,9 +9135,11 @@ ${(function(){
     // Swissport/AviaPartner via préfixes configurables, plus exceptions FedEx.
     const swissPrefixes=['TAY'];
     const aviaPrefixes=['ABB'];
-    const direct=h==='CHALLENGE'||h==='WFS';
-    const swiss=h==='SWISSPORT'&&swissPrefixes.some(p=>fl.startsWith(p));
-    const avia=h==='AVIAPARTNER'&&aviaPrefixes.some(p=>fl.startsWith(p));
+    // Accepter les variantes de libellé renvoyées par le FIDS, comme
+    // « WFS/SVA » ou « Swissport Belgium », au lieu d'exiger une égalité stricte.
+    const direct=h.includes('CHALLENGE')||h.includes('WFS');
+    const swiss=h.includes('SWISSPORT')&&swissPrefixes.some(p=>fl.startsWith(p));
+    const avia=h.includes('AVIAPARTNER')&&aviaPrefixes.some(p=>fl.startsWith(p));
     const tayFedex=fl.startsWith('TAY')&&h.includes('FEDEX');
     const oeimdFedex=String(reg||'').toUpperCase()==='OEIMD'&&h.includes('FEDEX');
     return direct||swiss||avia||tayFedex||oeimdFedex;
@@ -9154,30 +9158,46 @@ ${(function(){
     return {time:estimated,label:f.type==='arr'?'ETA':'ETD'};
   }
   function crewBusMakeFlight(raw,type){
-    const flight=String(raw.flightNumber||raw.flightPax||'').toUpperCase().trim();
+    const flight=String(raw.flightNumber||raw.flightPax||raw.flight||raw.flightNo||'').toUpperCase().trim();
     const aircraftType=woLggExtractAircraftType(raw);
     if(!flight)return null;
     // ETH est volontairement hors détection FIDS, comme dans le circuit opérations.
     // Un ETH ne peut entrer que par une saisie manuelle de catering.
     if(flight.startsWith('ETH'))return null;
-    const handler=String(raw.handler||'').toUpperCase().trim();
-    const reg=woLggGetSharedRegistration(flight,String(raw.aircraftRegistration||'').toUpperCase().trim());
-    const stand=String(raw.stand||'').trim();
-    const iso=type==='arr'?(raw.aTx||raw.eTx||raw.sTx):(raw.eTx||raw.sTx);
+    const handler=String(raw.handler||raw.groundHandler||'').toUpperCase().trim();
+    const reg=woLggGetSharedRegistration(flight,String(raw.aircraftRegistration||raw.registration||raw.reg||'').toUpperCase().trim());
+    const stand=String(raw.stand||raw.parkPosition||'').trim();
+    // Le FIDS n'expose pas toujours les mêmes champs pour les deux flux.
+    // On teste les horodatages dans leur ordre naturel, puis les champs de secours.
+    const candidates=type==='arr'
+      ? [raw.aTx,raw.eTx,raw.sTx,raw.arrivalTime,raw.estimatedArrival,raw.scheduledArrival,raw.dateTime,raw.timestamp,raw.date]
+      : [raw.eTx,raw.sTx,raw.aTx,raw.departureTime,raw.estimatedDeparture,raw.scheduledDeparture,raw.dateTime,raw.timestamp,raw.date];
+    const iso=candidates.find(value=>value!=null&&value!==''&&toBrusselsDate(value))||'';
     const dt=toBrusselsDate(iso);
     if(!dt)return null;
+    const hasEventTime=!!(raw.aTx||raw.eTx||raw.sTx||raw.arrivalTime||raw.departureTime||raw.estimatedArrival||raw.estimatedDeparture||raw.scheduledArrival||raw.scheduledDeparture);
+    const eta=hasEventTime?brusselsHHMM(dt):'—';
+    const common={key:'',flight,reg,stand,handler,iso,raw,fromFids:true,selected:false,asl737:crewBusIsASL737Flight(flight,handler,reg,aircraftType),eligible:crewBusEligibleBySource(flight,handler,reg,aircraftType),headset:false,handling:false,wfsMode:null,wfsModeUserSet:false,userSelectionSet:false};
     if(type==='arr'){
-      const eta=brusselsHHMM(dt);
-      return {key:'',flight,reg,stand,handler,type:'arr',eta,time:eta,iso,raw,fromFids:true,selected:false,asl737:crewBusIsASL737Flight(flight,handler,reg,aircraftType),eligible:crewBusEligibleBySource(flight,handler,reg,aircraftType),headset:false,handling:false,wfsMode:null,wfsModeUserSet:false,userSelectionSet:false};
+      return Object.assign({},common,{type:'arr',eta,time:eta});
     }
     const pickupDt=new Date(dt.getTime()-75*60000);
-    const eta=brusselsHHMM(dt), pickup=brusselsHHMM(pickupDt);
-    return {key:'',flight,reg,stand,handler,type:'dep',eta,time:pickup,iso,raw,fromFids:true,selected:false,asl737:crewBusIsASL737Flight(flight,handler,reg,aircraftType),eligible:crewBusEligibleBySource(flight,handler,reg,aircraftType),headset:false,handling:false,wfsMode:null,wfsModeUserSet:false,userSelectionSet:false};
+    const pickup=hasEventTime?brusselsHHMM(pickupDt):'—';
+    return Object.assign({},common,{type:'dep',eta,time:pickup});
   }
   function crewBusNormalizeList(arrivals,departures){
     const dateStr=document.getElementById('shift-date')?.value||todayBrusselsDateStr();
-    const shift=crewBusSelectedShift?.name||'NIGHT';
-    const win=shiftDateWindow(dateStr,shift,crewBusShiftConfig);
+    const shift=crewBusSelectedShift?.name||selectedShift?.name||'NIGHT';
+    const crewBusWin=shiftDateWindow(dateStr,shift,crewBusShiftConfig);
+    const operationsWin=typeof shiftConfig!=='undefined'?shiftDateWindow(dateStr,shift,shiftConfig):null;
+    // Les deux modules ont des horaires configurables séparément. On retient
+    // l'union de leurs fenêtres, avec la marge Operations (-90 min / +60 min),
+    // afin qu'un avion visible dans Cleaning ne disparaisse pas du Crew Bus.
+    const windows=[crewBusWin,operationsWin].filter(Boolean);
+    const win=windows.length?{
+      start:new Date(Math.min.apply(null,windows.map(w=>w.start.getTime()))-90*60000),
+      end:new Date(Math.max.apply(null,windows.map(w=>w.end.getTime()))+60*60000)
+    }:null;
     const out=[]; const seen=new Set();
     (arrivals||[]).forEach(raw=>{
       const f=crewBusMakeFlight(raw,'arr'); if(!f)return;
@@ -9265,7 +9285,12 @@ ${(function(){
       if(simplifiedCrewBus)woLggRestoreServiceCleaningPromotions();
       renderCrewBusFlights();
       setCrewBusStatus('ready','FIDS opérationnel');
-      setCrewBusLoading((next.length||0)+' vol(s) disponibles — sélectionnez ceux à intégrer.');
+      const sourceCount=(lastArrivals?.length||0)+(lastDepartures?.length||0);
+      setCrewBusLoading(next.length
+        ? next.length+' vol(s) disponibles — sélectionnez ceux à intégrer.'
+        : sourceCount
+          ? 'FIDS reçu, mais aucun vol dans la fenêtre du shift sélectionné. Vérifie les horaires du shift si le problème persiste.'
+          : 'Aucun vol reçu depuis le FIDS pour le moment.');
       if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusFids');
     }catch(e){
       console.error('Crew Bus FIDS error:',e);
@@ -15463,18 +15488,29 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   window.woLggSetInterfaceMode('simplified',true);
   updateSwitch();
 
-  // Message de bienvenue : une seule apparition par navigateur/appareil.
-  (function showWelcomeOnce(){
-    var key='wo_lgg_simplified_welcome_seen_v1';
-    var seen=false;
+  // La bienvenue réapparaît à chaque nouvelle ouverture pendant les 48 h
+  // qui suivent la première ouverture de cette version sur l'appareil.
+  (function showWelcomeFor48Hours(){
+    var key='wo_lgg_simplified_welcome_started_at_v2';
+    var now=Date.now();
+    var startedAt=0;
     try{
-      seen=localStorage.getItem(key)==='1';
-      if(!seen)localStorage.setItem(key,'1');
+      var saved=localStorage.getItem(key);
+      startedAt=saved?Number(saved):0;
+      // Une nouvelle version démarre sa propre fenêtre de bienvenue de 48 h.
+      if(!Number.isFinite(startedAt)||startedAt<=0||startedAt>now){
+        startedAt=now;
+        localStorage.setItem(key,String(startedAt));
+      }
     }catch(error){
-      if(window.__woLggWelcomeShown)return;
-      window.__woLggWelcomeShown=true;
+      if(window.__woLggWelcomeShownThisPage)return;
+      window.__woLggWelcomeShownThisPage=true;
+      startedAt=now;
     }
-    if(!seen)window.setTimeout(function(){showModal('wo-lgg-welcome-modal');},520);
+    var welcomeWindow=48*60*60*1000;
+    if(now>=startedAt && now-startedAt<welcomeWindow){
+      window.setTimeout(function(){showModal('wo-lgg-welcome-modal');},520);
+    }
   })();
 })();
 </script>
