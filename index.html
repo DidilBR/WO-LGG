@@ -3545,8 +3545,39 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   }
 }
 </style>
+<style id="wo-lgg-simplified-welcome-v20">
+#wo-lgg-welcome-modal .wo-simple-modal-card{
+  position:relative;overflow:hidden;width:min(470px,100%);padding:30px 28px 26px;
+  border-color:rgba(120,201,193,.34);
+  background:radial-gradient(circle at 88% 0%,rgba(120,201,193,.16),transparent 42%),linear-gradient(155deg,#1a2930 0%,#0d151b 72%);
+  box-shadow:0 32px 100px rgba(0,0,0,.62),0 0 42px rgba(120,201,193,.10),inset 0 1px 0 rgba(255,255,255,.055);
+}
+#wo-lgg-welcome-modal .wo-simple-modal-icon{
+  display:grid;place-items:center;width:54px;height:54px;margin-bottom:17px;
+  border:1px solid rgba(120,201,193,.28);border-radius:16px;
+  background:linear-gradient(145deg,rgba(120,201,193,.20),rgba(120,201,193,.055));
+  box-shadow:0 8px 26px rgba(0,0,0,.18);font-size:27px;
+}
+#wo-lgg-welcome-modal .wo-simple-modal-kicker{color:#8ed8cc;font-size:8px;letter-spacing:1.75px}
+#wo-lgg-welcome-modal .wo-simple-modal-card h2{margin:8px 0 12px;font-size:27px;letter-spacing:-.7px}
+#wo-lgg-welcome-modal .wo-simple-modal-card p{font-size:13px;line-height:1.7;color:#b8c7c9;margin:8px 0}
+#wo-lgg-welcome-modal .wo-simple-modal-card p strong{color:#f2fbf9}
+#wo-lgg-welcome-modal .wo-simple-modal-card>button{
+  margin-top:21px;min-height:47px;border:1px solid rgba(154,225,215,.36);
+  background:linear-gradient(135deg,#9adbd0,#67b8ae);color:#0a1a1b;
+  box-shadow:0 8px 24px rgba(73,169,157,.20);font-size:12px;
+}
+@keyframes woWelcomeV20In{
+  0%{opacity:0;transform:translateY(22px) scale(.965);filter:blur(7px)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.006);filter:blur(0)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+#wo-lgg-welcome-modal.open .wo-simple-modal-card{animation:woWelcomeV20In .62s cubic-bezier(.16,1,.3,1) both}
+@media(max-width:600px){#wo-lgg-welcome-modal .wo-simple-modal-card{padding:24px 21px 21px}#wo-lgg-welcome-modal .wo-simple-modal-card h2{font-size:23px}}
+@media(prefers-reduced-motion:reduce){#wo-lgg-welcome-modal.open .wo-simple-modal-card{animation:none!important}}
+</style>
 </head>
-<body>
+<body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
   <div class="wo-login-toast-progress" aria-hidden="true"></div>
   <div class="wo-login-toast-head">
@@ -3597,9 +3628,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       </svg>
       </button>
     </div>
-    <div class="wo-mode-switch" id="wo-mode-switch" data-active-mode="complete" role="group" aria-label="Mode d’affichage">
-      <button type="button" class="wo-mode-option is-active" data-wo-mode-option="complete" aria-pressed="true" onclick="woLggSetInterfaceMode('complete')">Complet</button>
-      <button type="button" class="wo-mode-option" data-wo-mode-option="simplified" aria-pressed="false" onclick="woLggSetInterfaceMode('simplified')">Simplified</button>
+    <div class="wo-mode-switch" id="wo-mode-switch" data-active-mode="simplified" role="group" aria-label="Mode d’affichage">
+      <button type="button" class="wo-mode-option" data-wo-mode-option="complete" aria-pressed="false" onclick="woLggSetInterfaceMode('complete')">Complet</button>
+      <button type="button" class="wo-mode-option is-active" data-wo-mode-option="simplified" aria-pressed="true" onclick="woLggSetInterfaceMode('simplified')">Simplified</button>
     </div>
     <button class="app-menu-trigger" id="app-menu-trigger" type="button" aria-expanded="false" aria-controls="app-menu-panel" onclick="toggleAppHeaderMenu()" title="Menu principal">
       <span class="menu-trigger-label">Menu</span><span class="menu-trigger-icon">&#8942;</span>
@@ -4262,7 +4293,6 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <!-- Ancien bouton de création conservé uniquement pour compatibilité JS :
          la création passe désormais par Menu > Mode édition. -->
     <button id="create-blank-worksheet-btn" class="hidden" onclick="createBlankWorksheet()" aria-hidden="true" tabindex="-1" style="display:none!important"></button>
-    <button class="add-manual-toggle wo-manual-toggle" onclick="toggleSwissportManhour()" style="display:none;margin-top:8px;border-color:rgba(167,139,250,.45);color:#c4b5fd">⏱ Swissport MANHOUR</button>
     <button class="add-manual-toggle wo-manual-toggle" onclick="toggleManualForm()">+ Ajouter un vol manuellement</button>
     
     <div id="swp-manhour-backdrop" class="swp-manhour-backdrop" aria-hidden="true"></div>
@@ -4467,10 +4497,22 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 <div id="wo-simplified-visitor-modal" class="wo-simple-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-simple-visitor-title">
     <div class="wo-simple-modal-icon">🚧</div>
-    <h2 id="wo-simple-visitor-title">Hey !</h2>
-    <p>Le mode <strong>« Simplified »</strong> est en construction et te sera bientôt accessible.</p>
-    <p>En attendant, profite de l’utilisation du mode <strong>« Complet »</strong> !</p>
-    <button type="button" onclick="woLggCloseSimpleModal('wo-simplified-visitor-modal')">OK, compris !</button>
+    <div class="wo-simple-modal-kicker">ACCÈS TEMPORAIREMENT LIMITÉ</div>
+    <h2 id="wo-simple-visitor-title">Le mode Complet est en travaux</h2>
+    <p>Le mode <strong>« Complet »</strong> est temporairement réservé au fondateur pendant sa mise à jour.</p>
+    <p>En attendant, profite pleinement du mode <strong>« Simplified »</strong> !</p>
+    <button type="button" onclick="woLggCloseSimpleModal('wo-simplified-visitor-modal')">Compris !</button>
+  </div>
+</div>
+<div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
+  <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
+    <div class="wo-simple-modal-icon">✨</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOUVELLE INTERFACE</div>
+    <h2 id="wo-lgg-welcome-title">Bienvenue !</h2>
+    <p>Bienvenue sur notre nouvelle interface <strong>Simplified</strong> !</p>
+    <p>Nous avons repensé l’espace de travail pour te proposer une expérience plus claire et plus agréable.</p>
+    <p>Une question ou une difficulté ? N’hésite pas à t’adresser au <strong>fondateur du site</strong>.</p>
+    <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir la nouvelle interface →</button>
   </div>
 </div>
 <div id="wo-simplified-catering-modal" class="wo-simple-modal" aria-hidden="true">
@@ -6145,6 +6187,27 @@ async function woLggLogout(){
     return !!(dt && win && dt >= win.start && dt < win.end);
   }
 
+  function woLggIsSimplifiedModeActive(){
+    return !!(document.body && document.body.getAttribute('data-wo-mode') === 'simplified');
+  }
+
+  // Règle unique d'exclusion : un vol classé « Services avions » ne rejoint
+  // jamais Cleaning automatiquement en Simplified. Une promotion explicite
+  // depuis le panneau Services avions est marquée _fromCrewBusServices.
+  function woLggIsServiceOnlyInSimplified(flight,handler,reg,aircraftType,explicitPromotion){
+    if(!woLggIsSimplifiedModeActive() || explicitPromotion === true)return false;
+    if(typeof crewBusEligibleBySource === 'function'){
+      return !crewBusEligibleBySource(flight,handler,reg,aircraftType);
+    }
+    const fl=String(flight||'').trim().toUpperCase();
+    const h=String(handler||'').trim().toUpperCase();
+    const direct=h==='CHALLENGE'||h==='WFS';
+    const swiss=h==='SWISSPORT'&&fl.startsWith('TAY');
+    const avia=h==='AVIAPARTNER'&&fl.startsWith('ABB');
+    const fedex=(fl.startsWith('TAY')&&h.includes('FEDEX')) || (String(reg||'').trim().toUpperCase()==='OEIMD'&&h.includes('FEDEX'));
+    return !(direct||swiss||avia||fedex);
+  }
+
   function buildFlightsFromApiData(arrivals, departures) {
     const shiftDateStr = document.getElementById('shift-date').value || todayBrusselsDateStr();
     const shiftName = selectedShift ? selectedShift.name : null;
@@ -6193,6 +6256,7 @@ async function woLggLogout(){
       if (!HANDLERS_OK2.some(h => handler.includes(h)) && !isTAYFedex && !isOEIMDFedex && flightUp !== 'FDX4797' && !isFedexAsl737) return;
 
       if (!flight) return;
+      if (woLggIsServiceOnlyInSimplified(flight,handler,reg,aircraftType,false)) return;
       newFlights.push({ time, flight, reg, stand, handler, aircraftType, manual: false });
     });
 
@@ -6222,6 +6286,58 @@ async function woLggLogout(){
 
     return newFlights;
   }
+
+  function woLggEnsureServiceCleaningOperation(f){
+    if(!f||!Array.isArray(flights))return false;
+    const norm=v=>String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');
+    const flightKey=norm(f.flight),regKey=norm(f.reg||f.registraton);
+    if(!flightKey)return false;
+    let index=-1;
+    if(regKey)index=flights.findIndex(op=>norm(op.flight)===flightKey&&norm(op.reg)===regKey);
+    if(index<0)index=flights.findIndex(op=>norm(op.flight)===flightKey&&op._fromCrewBusServices===true);
+    if(index<0){
+      const created={
+        time:String(f.time||f.eta||'—'),flight:String(f.flight||'').trim().toUpperCase(),
+        reg:String(f.reg||'').trim().toUpperCase(),stand:String(f.stand||''),
+        handler:String(f.handler||'').trim().toUpperCase(),aircraftType:String(f.aircraftType||''),
+        manual:true,_fromCrewBusServices:true,_manualASL737:f.asl737===true
+      };
+      flights.push(created);index=flights.length-1;
+    }
+    const op=flights[index];
+    op._fromCrewBusServices=true;op.manual=true;
+    if(!op.reg&&f.reg)op.reg=String(f.reg).trim().toUpperCase();
+    if(!op.stand&&f.stand)op.stand=String(f.stand);
+    if(!op.handler&&f.handler)op.handler=String(f.handler).trim().toUpperCase();
+    if(!op.aircraftType&&f.aircraftType)op.aircraftType=String(f.aircraftType);
+    const isAsl=!!(f.asl737===true||op._manualASL737===true);
+    if(isAsl){
+      op._manualASL737=true;
+      if(selectedFlights&&typeof selectedFlights.delete==='function')selectedFlights.delete(index);
+      if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.add==='function')selectedASL737.add(index);
+      if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.add==='function')selectedASL737Initialized.add(index);
+    }else{
+      if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.delete==='function')selectedASL737.delete(index);
+      if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.delete==='function')selectedASL737Initialized.delete(index);
+      if(selectedFlights&&typeof selectedFlights.add==='function')selectedFlights.add(index);
+    }
+    return true;
+  }
+
+  function woLggRestoreServiceCleaningPromotions(){
+    if(!woLggIsSimplifiedModeActive()||!Array.isArray(crewBusFlights)||!Array.isArray(flights))return false;
+    let changed=false;
+    crewBusFlights.forEach(function(f){
+      if(!f||f.serviceCleaningAdded!==true)return;
+      const effectiveReg=typeof crewBusEffectiveReg==='function'?crewBusEffectiveReg(f):(f.reg||'');
+      const operationalTime=typeof crewBusOperationalTime==='function'?(crewBusOperationalTime(f).time||f.eta||f.time):(f.eta||f.time);
+      changed=woLggEnsureServiceCleaningOperation(Object.assign({},f,{reg:effectiveReg,time:operationalTime,aircraftType:woLggExtractAircraftType(f.raw)||f.aircraftType||''}))||changed;
+    });
+    if(changed&&typeof renderFlights==='function')renderFlights();
+    if(changed&&typeof updateSelectedCount==='function')updateSelectedCount();
+    return changed;
+  }
+  window.woLggRestoreServiceCleaningPromotions=woLggRestoreServiceCleaningPromotions;
 
   async function loadFromFidsAPI() {
     if(!selectedShift){
@@ -6261,6 +6377,9 @@ async function woLggLogout(){
         if ((f.reg || '').toUpperCase() === 'SERLE') return;
         selectedFlights.add(i);
       });
+      if(woLggIsSimplifiedModeActive() && typeof woLggRestoreServiceCleaningPromotions==='function'){
+        woLggRestoreServiceCleaningPromotions();
+      }
 
       if (status) {
         status.style.color = '#00e5a0';
@@ -7004,6 +7123,7 @@ async function woLggLogout(){
 
   function analyzeFids() {
     const raw = document.getElementById('fids-text').value.trim();
+    const previousServicePromotions=(Array.isArray(flights)?flights:[]).filter(f=>f&&f._fromCrewBusServices===true).map(f=>Object.assign({},f));
     if(!selectedShift){
       const active=document.querySelector('.shift-btn.active');
       if(active)selectShift(active); else autoDetectShift();
@@ -7081,12 +7201,20 @@ async function woLggLogout(){
       });
       // Ne garder que les vols dans la fenetre d'affichage du shift choisi
       flights = flights.filter(f => f.missingTime || isInDisplayWindow(f.time));
+      if(woLggIsSimplifiedModeActive()){
+        flights=flights.filter(f=>!woLggIsServiceOnlyInSimplified(f.flight,f.handler,f.reg,f.aircraftType,f.manual===true||f._fromCrewBusServices===true));
+      }
       // Dédoublonner
       const seen = new Set();
       flights = flights.filter(f => {
         if (seen.has(f.flight)) return false;
         seen.add(f.flight);
         return true;
+      });
+      previousServicePromotions.forEach(function(saved){
+        const norm=v=>String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');
+        const exists=flights.some(function(f){return norm(f.flight)===norm(saved.flight)&&(!norm(saved.reg)||norm(f.reg)===norm(saved.reg));});
+        if(!exists)flights.push(saved);
       });
 
       // Trier par heure avec gestion correcte du night shift (22h→23h→00h→01h→...)
@@ -7117,6 +7245,7 @@ async function woLggLogout(){
       selectedFlights.add(i);
     });
 
+    if(woLggIsSimplifiedModeActive()&&typeof woLggRestoreServiceCleaningPromotions==='function')woLggRestoreServiceCleaningPromotions();
     renderFlights();
     goToStep(3);
   }
@@ -7330,7 +7459,36 @@ function restoreActiveTextField(saved) {
     try { el.setSelectionRange(saved.selStart, saved.selEnd); } catch (e) {}
   }
 
+  function woLggEnforceSimplifiedOperationsSourceRules(){
+    if(!woLggIsSimplifiedModeActive()||!Array.isArray(flights))return false;
+    const nextFlights=[];
+    const nextSelected=new Set();
+    const nextAsl=new Set();
+    const nextAslInitialized=new Set();
+    let changed=false;
+    flights.forEach(function(f,oldIndex){
+      const serviceOnly=woLggIsServiceOnlyInSimplified(
+        f&&f.flight,f&&f.handler,f&&f.reg,f&&f.aircraftType,
+        !!(f&&(f.manual===true||f._fromCrewBusServices===true))
+      );
+      if(serviceOnly){changed=true;return;}
+      const newIndex=nextFlights.length;
+      nextFlights.push(f);
+      if(selectedFlights&&selectedFlights.has(oldIndex))nextSelected.add(newIndex);
+      if(selectedASL737&&selectedASL737.has(oldIndex))nextAsl.add(newIndex);
+      if(selectedASL737Initialized&&selectedASL737Initialized.has(oldIndex))nextAslInitialized.add(newIndex);
+    });
+    if(changed){
+      flights=nextFlights;
+      selectedFlights=nextSelected;
+      selectedASL737=nextAsl;
+      selectedASL737Initialized=nextAslInitialized;
+    }
+    return changed;
+  }
+
   function renderFlights() {
+    woLggEnforceSimplifiedOperationsSourceRules();
     const list = document.getElementById('flights-list');
     // Re-rendering the flight cards must NEVER move the user on the page.
     // Auto-sync can run while the user is several screens down on mobile.
@@ -9064,9 +9222,12 @@ ${(function(){
       const oldByKey=new Map((crewBusFlights||[]).map(f=>[f.key,f]));
       const oldManual=(crewBusFlights||[]).filter(f=>f.manual);
       const next=crewBusNormalizeList(lastArrivals,lastDepartures);
+      const simplifiedCrewBus=woLggIsSimplifiedModeActive();
       next.forEach(f=>{
         const old=oldByKey.get(f.key);
         f.asl737=crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
+        f.serviceCrewBusAdded=!!(old&&old.serviceCrewBusAdded===true);
+        f.serviceCleaningAdded=!!(old&&old.serviceCleaningAdded===true);
         if(old){
           f.userSelectionSet=old.userSelectionSet===true;
           f.selected=f.asl737&&!f.userSelectionSet?false:!!old.selected;
@@ -9081,8 +9242,16 @@ ${(function(){
           f.asl737=crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
           f.eligible=crewBusEligibleBySource(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
           if(f.asl737 && f.userSelectionSet!==true) f.selected=false;
+          // En Simplified, la sélection générique d'une ancienne version ne vaut
+          // pas une autorisation d'ajout depuis Services avions.
+          if(simplifiedCrewBus && crewBusIsOther(f) && f.manual!==true){
+            f.selected=f.serviceCrewBusAdded===true;
+          }
         }else if(f.eligible&&!f.asl737){
           f.selected=true;
+          f.userSelectionSet=false;
+        }else if(simplifiedCrewBus && crewBusIsOther(f)){
+          f.selected=false;
           f.userSelectionSet=false;
         }
       });
@@ -9093,6 +9262,7 @@ ${(function(){
       crewBusFlights=next;
       crewBusSelected=new Set(next.filter(f=>f.selected).map(f=>f.key));
       crewBusLoaded=true;
+      if(simplifiedCrewBus)woLggRestoreServiceCleaningPromotions();
       renderCrewBusFlights();
       setCrewBusStatus('ready','FIDS opérationnel');
       setCrewBusLoading((next.length||0)+' vol(s) disponibles — sélectionnez ceux à intégrer.');
@@ -9121,6 +9291,25 @@ ${(function(){
     if(f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw)))return true;
     return f.manual!==true && f.eligible===false;
   }
+  function crewBusEnforceSimplifiedSelectionRules(){
+    if(!woLggIsSimplifiedModeActive()||!Array.isArray(crewBusFlights))return false;
+    let changed=false;
+    crewBusFlights.forEach(function(f){
+      if(!f)return;
+      // Reclasser aussi les anciennes lignes/snapshots qui ne contenaient pas
+      // encore le champ eligible, afin de ne pas réactiver les anciens choix.
+      if(f.manual!==true){
+        f.asl737=f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
+        f.eligible=crewBusEligibleBySource(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
+      }
+      if(f.manual!==true&&crewBusIsOther(f)&&f.serviceCrewBusAdded!==true&&f.selected===true){
+        f.selected=false;changed=true;
+      }
+    });
+    if(typeof crewBusSelected!=='undefined')crewBusSelected=new Set(crewBusFlights.filter(function(f){return f&&f.selected}).map(function(f){return f.key}));
+    return changed;
+  }
+
   function crewBusVisibleFlights(){
     const q=(document.getElementById('crewbus-search')?.value||'').trim().toUpperCase();
     const simplifiedCrewBus=!!(document.body&&document.body.getAttribute('data-wo-mode')==='simplified');
@@ -9280,56 +9469,20 @@ ${(function(){
 
     if(addToCrewBus){
       markCrewBusLocalEdit();
+      f.serviceCrewBusAdded=true;
       f.selected=true;
       f.userSelectionSet=true;
       if(crewBusSelected&&typeof crewBusSelected.add==='function')crewBusSelected.add(f.key);
     }
+    if(addToCleaning)f.serviceCleaningAdded=true;
 
     if(addToCleaning && typeof flights!=='undefined' && Array.isArray(flights)){
-      const norm=function(v){return String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');};
-      const flightKey=norm(f.flight);
-      const regKey=norm(crewBusEffectiveReg(f));
-      let opIndex=-1;
-      // Prefer the exact movement identity (flight + registration); fall back to
-      // flight number when the Operations list already has that aircraft.
-      if(regKey){
-        opIndex=flights.findIndex(function(op){return norm(op.flight)===flightKey&&norm(op.reg)===regKey;});
-      }
-      if(opIndex<0)opIndex=flights.findIndex(function(op){return norm(op.flight)===flightKey;});
-
-      const isAsl=!!(f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw)));
-      if(opIndex<0){
-        const opTime=crewBusOperationalTime(f);
-        const created={
-          time:String(opTime.time||f.eta||f.time||'—'),
-          flight:String(f.flight||'').trim().toUpperCase(),
-          reg:String(crewBusEffectiveReg(f)||'').trim().toUpperCase(),
-          stand:String(f.stand||'').trim(),
-          handler:String(f.handler||'').trim().toUpperCase(),
-          aircraftType:woLggExtractAircraftType(f.raw)||f.aircraftType||'',
-          manual:true,
-          _fromCrewBusServices:true,
-          _manualASL737:isAsl
-        };
-        flights.push(created);
-        opIndex=flights.length-1;
-      }
-      const op=flights[opIndex];
-      if(op){
-        if(!op.reg&&crewBusEffectiveReg(f))op.reg=String(crewBusEffectiveReg(f)).toUpperCase();
-        if(!op.stand&&f.stand)op.stand=String(f.stand);
-        if(!op.handler&&f.handler)op.handler=String(f.handler).toUpperCase();
-        if(isAsl){
-          op._manualASL737=true;
-          if(selectedFlights&&typeof selectedFlights.delete==='function')selectedFlights.delete(opIndex);
-          if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.add==='function')selectedASL737.add(opIndex);
-          if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.add==='function')selectedASL737Initialized.add(opIndex);
-        }else{
-          if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.delete==='function')selectedASL737.delete(opIndex);
-          if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.delete==='function')selectedASL737Initialized.delete(opIndex);
-          if(selectedFlights&&typeof selectedFlights.add==='function')selectedFlights.add(opIndex);
-        }
-      }
+      // L'ajout explicite est la seule voie d'entrée de cet avion dans Cleaning.
+      woLggEnsureServiceCleaningOperation({
+        time:(crewBusOperationalTime(f).time||f.eta||f.time||'—'),
+        flight:f.flight,reg:crewBusEffectiveReg(f),stand:f.stand,handler:f.handler,
+        aircraftType:woLggExtractAircraftType(f.raw)||f.aircraftType||'',asl737:!!(f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw)))
+      });
       if(typeof renderFlights==='function')renderFlights();
       if(typeof updateSelectedCount==='function')updateSelectedCount();
     }
@@ -9340,6 +9493,7 @@ ${(function(){
   }
 
   function renderCrewBusFlights(){
+    crewBusEnforceSimplifiedSelectionRules();
     try{if(typeof window.woLggApplyDispatchSavedActions==='function')window.woLggApplyDispatchSavedActions();}catch(e){console.warn('Dispatch saved actions:',e)}
     const root=document.getElementById('crewbus-flight-list');
     if(!root)return;
@@ -9355,8 +9509,13 @@ ${(function(){
     // Les vols standards sont affichés selon leur sélection habituelle ; les vols
     // spéciaux / ASL n'entrent dans le Crew Bus que si l'utilisateur les ajoute
     // explicitement depuis Services avions.
-    const selectedArr=visible.filter(f=>f.type==='arr'&&f.selected===true&&(!crewBusIsOther(f)||f.userSelectionSet===true));
-    const selectedDep=visible.filter(f=>f.type==='dep'&&f.selected===true&&(!crewBusIsOther(f)||f.userSelectionSet===true));
+    const mainListAllowed=f=>{
+      if(!simplifiedCrewBus)return !crewBusIsOther(f)||f.userSelectionSet===true;
+      if(f.manual===true)return true;
+      return !crewBusIsOther(f) || f.serviceCrewBusAdded===true;
+    };
+    const selectedArr=visible.filter(f=>f.type==='arr'&&f.selected===true&&mainListAllowed(f));
+    const selectedDep=visible.filter(f=>f.type==='dep'&&f.selected===true&&mainListAllowed(f));
     const selectedOther=simplifiedCrewBus?[]:visible.filter(f=>crewBusIsOther(f));
     const arrEl=document.getElementById('crewbus-col-arr');
     const depEl=document.getElementById('crewbus-col-dep');
@@ -9625,6 +9784,7 @@ ${(function(){
   })();
 
   function buildCrewBusSnapshot(){
+    crewBusEnforceSimplifiedSelectionRules();
     return {flights:(crewBusFlights||[]).filter(f=>f&&!f.manual),selected:Array.from(crewBusSelected||[]).filter(key=>(crewBusFlights||[]).some(f=>f&&!f.manual&&f.key===key)),filter:crewBusFilter,sort:crewBusSort,loaded:!!crewBusLoaded,sheetOrder:crewBusSheetOrder,selectedShift:crewBusSelectedShift||null};
   }
   function applyCrewBusSnapshot(s){
@@ -9640,10 +9800,14 @@ ${(function(){
       f.handling=!!f.handling;
     });
     crewBusSelected=new Set(Array.isArray(s.selected)?s.selected:crewBusFlights.filter(f=>f.selected).map(f=>f.key));
+    const simplifiedSnapshot=woLggIsSimplifiedModeActive();
     crewBusFlights.forEach(f=>{
+      f.serviceCrewBusAdded=f.serviceCrewBusAdded===true;
+      f.serviceCleaningAdded=f.serviceCleaningAdded===true;
       f.selected=crewBusSelected.has(f.key);
       f.asl737=f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw));
       if(f.asl737&&f.userSelectionSet!==true)f.selected=false;
+      if(simplifiedSnapshot&&f.manual!==true&&crewBusIsOther(f)&&!f.serviceCrewBusAdded)f.selected=false;
     });
     crewBusSelected=new Set(crewBusFlights.filter(f=>f.selected).map(f=>f.key));
     crewBusFilter='all'; // Filtres visuels retirés : toujours afficher l'ensemble des vols du shift.
@@ -9656,7 +9820,7 @@ ${(function(){
       const cbCfg=crewBusShiftConfig[name];
       crewBusSelectedShift=cbCfg ? {name,time:cbCfg.start+'-'+cbCfg.end} : (s.crewBusSelectedShift||s.selectedShift);
     }
-    setTimeout(()=>{const q=document.getElementById('crewbus-sort');if(q)q.value=crewBusSort;document.querySelectorAll('.crewbus-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===crewBusFilter));renderCrewBusFlights();},0);
+    setTimeout(()=>{const q=document.getElementById('crewbus-sort');if(q)q.value=crewBusSort;document.querySelectorAll('.crewbus-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===crewBusFilter));if(woLggIsSimplifiedModeActive()&&typeof woLggRestoreServiceCleaningPromotions==='function')woLggRestoreServiceCleaningPromotions();renderCrewBusFlights();},0);
   }
 
   let crewBusSheetOrder = (localStorage.getItem('lgg_crewbus_sheet_order') === 'grouped') ? 'grouped' : 'chrono';
@@ -9678,6 +9842,7 @@ ${(function(){
   document.addEventListener('DOMContentLoaded',function(){updateCrewBusSheetOrderUI();});
 
   function generateCrewBusSheet(){
+    crewBusEnforceSimplifiedSelectionRules();
     const allCrewBusFlights=(crewBusFlights||[]).filter(Boolean);
     const selected=allCrewBusFlights.filter(f=>f.selected);
     const hasHeadset=allCrewBusFlights.some(f=>f.headset===true);
@@ -13421,6 +13586,8 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
             manual:f.manual===true,
             selected:f.selected===true,
             userSelectionSet:f.userSelectionSet===true,
+            serviceCrewBusAdded:f.serviceCrewBusAdded===true,
+            serviceCleaningAdded:f.serviceCleaningAdded===true,
             headset:f.headset===true,headsetUserSet:f.headsetUserSet===true,
             handling:f.handling===true||f.wfsMode==='handling',handlingUserSet:f.handlingUserSet===true,
             wfsMode:f.wfsMode==='renting'?'renting':null,
@@ -13571,6 +13738,9 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
       if(r.key)f.key=r.key;
       f.selected=!!r.selected;
       f.userSelectionSet=!!r.userSelectionSet;
+      f.serviceCrewBusAdded=r.serviceCrewBusAdded===true;
+      f.serviceCleaningAdded=r.serviceCleaningAdded===true;
+      if(woLggIsSimplifiedModeActive()&&f.manual!==true&&crewBusIsOther(f)&&!f.serviceCrewBusAdded)f.selected=false;
       f.headset=!!r.headset;f.headsetUserSet=r.headsetUserSet===true;
       f.handling=!!r.handling;f.handlingUserSet=r.handlingUserSet===true;
       f.wfsMode=r.wfsMode==='renting'?'renting':null;
@@ -13582,6 +13752,7 @@ body:not(.crewbus-combined) #step-3 #combined-action-bar{
     // Les vols manuels sont uniquement en mémoire vive : ne jamais les restaurer depuis une ancienne sauvegarde.
 
     if(typeof crewBusSelected!=='undefined')crewBusSelected=new Set(crewBusFlights.filter(function(f){return f.selected}).map(function(f){return f.key}));
+    if(woLggIsSimplifiedModeActive()&&typeof window.woLggRestoreServiceCleaningPromotions==='function')window.woLggRestoreServiceCleaningPromotions();
     return changed;
   }
 
@@ -15002,8 +15173,8 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   };
 
   function byId(id){return document.getElementById(id);}
-  function isAdmin(){
-    try{return typeof window.woLggIsAdmin==='function' && window.woLggIsAdmin();}
+  function isFounder(){
+    try{return typeof window.woLggIsFounder==='function' && window.woLggIsFounder();}
     catch(e){return false;}
   }
   function moveToSlot(node,slot){
@@ -15087,7 +15258,9 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
 
   window.woLggSetInterfaceMode=function(next,force){
     next=next==='simplified'?'simplified':'complete';
-    if(next==='simplified' && !force && !isAdmin()){
+    // Le mode Complet est strictement réservé au compte FOUNDER actif.
+    // Le paramètre force ne permet jamais de contourner cette vérification.
+    if(next==='complete' && !isFounder()){
       updateSwitch();
       showModal('wo-simplified-visitor-modal');
       return false;
@@ -15095,11 +15268,6 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     if(next===mode){updateSwitch();return true;}
 
     if(next==='simplified'){
-      if(!isAdmin()){
-        updateSwitch();
-        showModal('wo-simplified-visitor-modal');
-        return false;
-      }
       returnStep=(typeof currentStep!=='undefined'?Number(currentStep):1)||1;
       mode='simplified';
       document.body.setAttribute('data-wo-mode','simplified');
@@ -15126,7 +15294,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   };
 
   window.woLggSimplifiedShiftChosen=function(btn){
-    if(mode!=='simplified'||!isAdmin()||!btn)return;
+    if(mode!=='simplified'||!btn)return;
     // Choisir un shift suffit : le FIDS charge immédiatement avions + départs catering.
     window.woLggSimplifiedContinueShift(false);
   };
@@ -15247,12 +15415,13 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     };
   }
 
-  // Reset the privileged layout before logout / privilege loss.
+  // Avant déconnexion, un fondateur qui utilisait Complet revient à Simplified.
+  // Les visiteurs, membres et administrateurs restent toujours en Simplified.
   if(typeof window.woLggLogout==='function' && !window.__woLggSimplifiedLogoutWrapped){
     var baseLogout=window.woLggLogout;
     window.__woLggSimplifiedLogoutWrapped=true;
     window.woLggLogout=async function(){
-      if(mode==='simplified')window.woLggSetInterfaceMode('complete',true);
+      if(mode==='complete')window.woLggSetInterfaceMode('simplified',true);
       return baseLogout.apply(this,arguments);
     };
   }
@@ -15261,7 +15430,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     window.__woLggSimpleAdminUIWrapped=true;
     window.woLggUpdateAdminOnlyUI=function(){
       var result=baseAdminUI.apply(this,arguments);
-      if(mode==='simplified'&&!isAdmin())window.woLggSetInterfaceMode('complete',true);
+      if(mode==='complete'&&!isFounder())window.woLggSetInterfaceMode('simplified',true);
       return result;
     };
   }
@@ -15283,13 +15452,30 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     if(event.key==='Escape'){
       closeModal('wo-simplified-visitor-modal');
       closeModal('wo-simplified-catering-modal');
+      closeModal('wo-lgg-welcome-modal');
     }
   });
   document.querySelectorAll('.wo-simple-modal').forEach(function(modal){
     modal.addEventListener('click',function(event){if(event.target===modal)closeModal(modal.id);});
   });
 
+  // Tous les profils démarrent sur Simplified à chaque ouverture du site.
+  window.woLggSetInterfaceMode('simplified',true);
   updateSwitch();
+
+  // Message de bienvenue : une seule apparition par navigateur/appareil.
+  (function showWelcomeOnce(){
+    var key='wo_lgg_simplified_welcome_seen_v1';
+    var seen=false;
+    try{
+      seen=localStorage.getItem(key)==='1';
+      if(!seen)localStorage.setItem(key,'1');
+    }catch(error){
+      if(window.__woLggWelcomeShown)return;
+      window.__woLggWelcomeShown=true;
+    }
+    if(!seen)window.setTimeout(function(){showModal('wo-lgg-welcome-modal');},520);
+  })();
 })();
 </script>
 
@@ -15430,8 +15616,8 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     var current=document.body.getAttribute('data-wo-mode')==='simplified'?'simplified':'complete';
     if(requested===current)return originalSetMode.apply(this,arguments);
     /* Privilege checks and forced cleanup remain immediate; unauthorized users still get the existing notice. */
-    var admin=typeof window.woLggIsAdmin==='function'&&window.woLggIsAdmin();
-    if(force||reducedMotion||(requested==='simplified'&&!admin))return originalSetMode.apply(this,arguments);
+    var founder=typeof window.woLggIsFounder==='function'&&window.woLggIsFounder();
+    if(force||reducedMotion||(requested==='complete'&&!founder))return originalSetMode.apply(this,arguments);
     if(transitioning)return false;
     var shell=document.getElementById('workflow-shell')||document.querySelector('.app-wrap');
     if(!shell)return originalSetMode.apply(this,arguments);
