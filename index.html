@@ -4349,9 +4349,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <div class="panel wo-surface wo-notes-surface wo-complementary-notes" style="margin-top:16px;border-color:rgba(0,212,255,.15)">
       <label class="field-label" style="margin-bottom:8px">&#128221; Informations complémentaires</label>
       <div class="wo-notes-target-switch" role="group" aria-label="Destination des informations complémentaires">
-        <button type="button" data-notes-target="ops" onclick="woLggSetComplementaryNotesTarget('ops')" aria-pressed="false">OPS</button>
-        <button type="button" data-notes-target="dispatch" onclick="woLggSetComplementaryNotesTarget('dispatch')" aria-pressed="false">Dispatch</button>
-        <button type="button" data-notes-target="both" onclick="woLggSetComplementaryNotesTarget('both')" aria-pressed="true">Les deux</button>
+        <button type="button" data-notes-target="ops" aria-pressed="false">OPS</button>
+        <button type="button" data-notes-target="dispatch" aria-pressed="false">Dispatch</button>
+        <button type="button" data-notes-target="both" aria-pressed="true">Les deux</button>
       </div>
       <textarea id="extra-notes" placeholder="Ajoutez vos consignes ou informations complémentaires…" style="width:100%;min-height:80px;resize:vertical;background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r2);color:var(--t1);font-family:var(--sans);font-size:13px;line-height:1.6;padding:13px 16px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='var(--a1)'" onblur="this.style.borderColor='var(--b2)'" oninput="if(typeof woLggSyncComplementaryNotes==='function')woLggSyncComplementaryNotes(this); localStorage.setItem('lgg_extra_notes', this.value); if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('extraNotes')"></textarea>
     </div>
@@ -4460,9 +4460,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         <div class="cb26-notes wo-complementary-notes">
           <label for="crewbus-extra-notes">Informations complémentaires</label>
           <div class="wo-notes-target-switch" role="group" aria-label="Destination des informations complémentaires">
-            <button type="button" data-notes-target="ops" onclick="woLggSetComplementaryNotesTarget('ops')" aria-pressed="false">OPS</button>
-            <button type="button" data-notes-target="dispatch" onclick="woLggSetComplementaryNotesTarget('dispatch')" aria-pressed="false">Dispatch</button>
-            <button type="button" data-notes-target="both" onclick="woLggSetComplementaryNotesTarget('both')" aria-pressed="true">Les deux</button>
+            <button type="button" data-notes-target="ops" aria-pressed="false">OPS</button>
+            <button type="button" data-notes-target="dispatch" aria-pressed="false">Dispatch</button>
+            <button type="button" data-notes-target="both" aria-pressed="true">Les deux</button>
           </div>
           <textarea id="crewbus-extra-notes" placeholder="Consignes ou informations complémentaires…" autocomplete="off" oninput="if(typeof woLggSyncComplementaryNotes==='function')woLggSyncComplementaryNotes(this); localStorage.setItem('lgg_extra_notes', this.value); if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusExtraNotes')"></textarea>
         </div>
@@ -5093,6 +5093,7 @@ async function woLggLogout(){
       lastDepartures:typeof lastDepartures!=='undefined'?lastDepartures:[],
       crewBusState:typeof buildCrewBusSnapshot==='function'?buildCrewBusSnapshot():null,
       extraNotes:document.getElementById('extra-notes')?.value||'',
+      extraNotesTarget:(function(){try{const v=localStorage.getItem('wo_lgg_complementary_notes_target_v1');return ['ops','dispatch','both'].includes(v)?v:'both'}catch(e){return 'both'}})(),
       colorTheme:document.documentElement.getAttribute('data-theme')||localStorage.getItem('lgg-theme')||'cyber',
       layoutMode:localStorage.getItem('lgg_layout_mode')||document.documentElement.getAttribute('data-layout')||'classic',
       knownRegs:typeof knownRegs!=='undefined'?knownRegs:{},
@@ -5132,7 +5133,17 @@ async function woLggLogout(){
       if(restoreNavigation && typeof currentStep!=='undefined'&&Number.isFinite(Number(s.currentStep)))currentStep=Number(s.currentStep);
       const d=document.getElementById('shift-date'); if(d&&typeof s.shiftDate==='string')d.value=s.shiftDate;
       const a=document.getElementById('shift-agent'); if(a&&typeof s.shiftAgent==='string')a.value=s.shiftAgent;
-      const n=document.getElementById('extra-notes'); if(n&&typeof s.extraNotes==='string')n.value=s.extraNotes;
+      const n=document.getElementById('extra-notes');
+      const cbNotes=document.getElementById('crewbus-extra-notes');
+      if(typeof s.extraNotes==='string'){
+        if(n)n.value=s.extraNotes;
+        if(cbNotes)cbNotes.value=s.extraNotes;
+        try{localStorage.setItem('lgg_extra_notes',s.extraNotes)}catch(e){}
+      }
+      if(['ops','dispatch','both'].includes(s.extraNotesTarget)){
+        try{localStorage.setItem('wo_lgg_complementary_notes_target_v1',s.extraNotesTarget)}catch(e){}
+        setTimeout(function(){if(typeof window.woLggPaintComplementaryNotesTarget==='function')window.woLggPaintComplementaryNotesTarget();},0);
+      }
 
       if(typeof applyTheme==='function' && typeof s.colorTheme==='string' && s.colorTheme){
         applyTheme(s.colorTheme);
@@ -9179,14 +9190,29 @@ ${(function(){
     if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusHandling');
   }
   function selectAllCrewBusVisible(){
+    // « Tout sélectionner » porte sur l'ensemble du shift, et non uniquement
+    // sur les lignes encore visibles après un filtre ou une recherche.
     markCrewBusLocalEdit();
-    crewBusVisibleFlights().forEach(f=>{f.userSelectionSet=true;f.selected=true;crewBusSelected.add(f.key);});
+    (crewBusFlights||[]).forEach(f=>{
+      if(!f || !f.key)return;
+      f.userSelectionSet=true;
+      f.selected=true;
+      crewBusSelected.add(f.key);
+    });
     renderCrewBusFlights();
+    if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusSelectAll');
   }
   function clearCrewBusSelection(){
+    // Même règle pour « Tout retirer » et « Réinitialiser » : tout le shift.
     markCrewBusLocalEdit();
-    crewBusVisibleFlights().forEach(f=>{f.userSelectionSet=true;f.selected=false;crewBusSelected.delete(f.key);});
+    (crewBusFlights||[]).forEach(f=>{
+      if(!f || !f.key)return;
+      f.userSelectionSet=true;
+      f.selected=false;
+    });
+    crewBusSelected.clear();
     renderCrewBusFlights();
+    if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusClearAll');
   }
   function crewBusManualPickupFromEtd(value){
     const match=String(value||'').trim().match(/^(\d{1,2}):(\d{2})$/);
@@ -16710,42 +16736,106 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card.selected{
   border-color:rgba(120,201,193,.24)!important;background:rgba(120,201,193,.045)!important;
 }
 
-/* One compact segmented switch controls where the complementary notes print. */
-#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:9px 12px!important;align-items:center!important}
-#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes>label{grid-column:1!important;margin:0!important;font-size:10px!important;letter-spacing:.08em!important}
-#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch{
+/* Segmented destination control — correctly targets the buttons in BOTH steps. */
+#step-3 .wo-complementary-notes,
+#step-4 .wo-complementary-notes{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  gap:9px 12px!important;align-items:center!important;
+}
+#step-3 .wo-complementary-notes>label,
+#step-4 .wo-complementary-notes>label{
+  grid-column:1!important;margin:0!important;font-size:10px!important;letter-spacing:.08em!important;
+}
+#step-3 .wo-notes-target-switch,
+#step-4 .wo-notes-target-switch{
   grid-column:2!important;grid-row:1!important;display:inline-flex!important;align-items:center!important;gap:3px!important;
-  padding:3px!important;border:1px solid rgba(143,168,255,.16)!important;border-radius:9px!important;
-  background:rgba(0,0,0,.16)!important;
+  width:max-content!important;max-width:100%!important;padding:3px!important;
+  border:1px solid rgba(143,168,255,.18)!important;border-radius:10px!important;
+  background:rgba(5,12,22,.58)!important;box-shadow:inset 0 1px 3px rgba(0,0,0,.18)!important;
 }
-#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button{
-  min-width:54px!important;height:27px!important;padding:0 9px!important;border:0!important;border-radius:6px!important;
-  background:transparent!important;color:var(--t3)!important;font:800 8px/1 var(--mono,monospace)!important;
-  letter-spacing:.4px!important;cursor:pointer!important;box-shadow:none!important;transition:none!important;
+#step-3 .wo-notes-target-switch button,
+#step-4 .wo-notes-target-switch button{
+  appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  min-width:58px!important;height:29px!important;margin:0!important;padding:0 11px!important;
+  border:1px solid transparent!important;border-radius:7px!important;
+  background:transparent!important;color:var(--t2)!important;
+  font:800 9px/1 var(--mono,monospace)!important;letter-spacing:.25px!important;text-transform:none!important;
+  cursor:pointer!important;box-shadow:none!important;outline:none!important;
+  transition:background .16s ease,color .16s ease,border-color .16s ease,transform .16s ease!important;
 }
-#step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button[aria-pressed="true"]{
-  background:rgba(120,201,193,.13)!important;color:#a6e2d9!important;
-  box-shadow:inset 0 0 0 1px rgba(120,201,193,.22)!important;
+#step-3 .wo-notes-target-switch button:hover,
+#step-4 .wo-notes-target-switch button:hover{background:rgba(255,255,255,.045)!important;color:var(--t1)!important}
+#step-3 .wo-notes-target-switch button.is-active,
+#step-4 .wo-notes-target-switch button.is-active,
+#step-3 .wo-notes-target-switch button[aria-pressed="true"],
+#step-4 .wo-notes-target-switch button[aria-pressed="true"]{
+  border-color:rgba(120,201,193,.28)!important;
+  background:linear-gradient(180deg,rgba(120,201,193,.19),rgba(120,201,193,.105))!important;
+  color:#baf0e8!important;box-shadow:0 2px 9px rgba(20,120,112,.10),inset 0 0 0 1px rgba(120,201,193,.08)!important;
 }
-#step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes textarea{grid-column:1/-1!important;width:100%!important;min-height:64px!important;margin:0!important}
+#step-3 .wo-notes-target-switch button:focus-visible,
+#step-4 .wo-notes-target-switch button:focus-visible{outline:2px solid rgba(120,201,193,.6)!important;outline-offset:2px!important}
+#step-3 .wo-complementary-notes>textarea,
+#step-4 .wo-complementary-notes>textarea{grid-column:1/-1!important;width:100%!important;min-height:64px!important;margin:0!important}
 @media(max-width:560px){
-  #step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes{grid-template-columns:1fr!important;gap:8px!important}
-  #step-3 .wo-complementary-notes,#step-4 .wo-complementary-notes>label{grid-column:1!important}
-  #step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch{grid-column:1!important;grid-row:auto!important;width:max-content!important;max-width:100%!important}
-  #step-3 .wo-notes-target-switch,#step-4 .wo-notes-target-switch button{min-width:58px!important;height:30px!important}
+  #step-3 .wo-complementary-notes,
+  #step-4 .wo-complementary-notes{grid-template-columns:1fr!important;gap:8px!important}
+  #step-3 .wo-complementary-notes>label,
+  #step-4 .wo-complementary-notes>label{grid-column:1!important}
+  #step-3 .wo-notes-target-switch,
+  #step-4 .wo-notes-target-switch{grid-column:1!important;grid-row:auto!important}
+  #step-3 .wo-notes-target-switch button,
+  #step-4 .wo-notes-target-switch button{min-width:62px!important;height:31px!important}
 }
 </style>
-<script id="wo-lgg-simplified-v19-notes-target-shared">
+<script id="wo-lgg-simplified-v20-notes-target-stable">
 (function(){
   var KEY='wo_lgg_complementary_notes_target_v1';
   var VALID=['ops','dispatch','both'];
   function getTarget(){try{var v=localStorage.getItem(KEY);return VALID.indexOf(v)>=0?v:'both';}catch(e){return 'both';}}
-  function paint(){var v=getTarget();document.querySelectorAll('.wo-notes-target-switch [data-notes-target]').forEach(function(btn){var active=btn.getAttribute('data-notes-target')===v;btn.setAttribute('aria-pressed',active?'true':'false');btn.classList.toggle('is-active',active);});}
-  function sync(source){if(!source)return;var value=String(source.value||'');['extra-notes','crewbus-extra-notes'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==source&&el.value!==value)el.value=value;});try{localStorage.setItem('lgg_extra_notes',value);}catch(e){}}
+  function paint(){
+    var value=getTarget();
+    document.querySelectorAll('.wo-notes-target-switch [data-notes-target]').forEach(function(btn){
+      var active=btn.getAttribute('data-notes-target')===value;
+      btn.setAttribute('aria-pressed',active?'true':'false');
+      btn.classList.toggle('is-active',active);
+    });
+  }
+  function sync(source){
+    if(!source)return;
+    var value=String(source.value||'');
+    ['extra-notes','crewbus-extra-notes'].forEach(function(id){var el=document.getElementById(id);if(el&&el!==source&&el.value!==value)el.value=value;});
+    try{localStorage.setItem('lgg_extra_notes',value);}catch(e){}
+  }
+  function setTarget(value){
+    value=String(value||'').toLowerCase();
+    if(VALID.indexOf(value)<0)return false;
+    try{localStorage.setItem(KEY,value);}catch(e){}
+    paint();
+    if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('complementaryNotesTarget:'+value);
+    return true;
+  }
   window.woLggSyncComplementaryNotes=sync;
   window.woLggGetComplementaryNotesTarget=getTarget;
-  window.woLggSetComplementaryNotesTarget=function(value){value=String(value||'').toLowerCase();if(VALID.indexOf(value)<0)return;try{localStorage.setItem(KEY,value);}catch(e){}paint();if(typeof window.woLggMarkWorkChanged==='function')window.woLggMarkWorkChanged('complementaryNotesTarget:'+value);};
-  function init(){var saved='';try{saved=localStorage.getItem('lgg_extra_notes')||'';}catch(e){}var a=document.getElementById('extra-notes'),b=document.getElementById('crewbus-extra-notes');if(a&&!a.value)a.value=saved;if(b&&!b.value)b.value=(a&&a.value)||saved;if(a&&b){if(a.value&&!b.value)b.value=a.value;else if(b.value&&!a.value)a.value=b.value;}paint();}
+  window.woLggSetComplementaryNotesTarget=setTarget;
+  window.woLggPaintComplementaryNotesTarget=paint;
+  // One delegated handler serves both copies of the switch (Étape 3 and Étape 4).
+  document.addEventListener('click',function(event){
+    var button=event.target&&event.target.closest?event.target.closest('.wo-notes-target-switch [data-notes-target]'):null;
+    if(!button)return;
+    event.preventDefault();
+    event.stopPropagation();
+    setTarget(button.getAttribute('data-notes-target'));
+  },true);
+  window.addEventListener('storage',function(event){if(event.key===KEY)paint();});
+  function init(){
+    var saved='';try{saved=localStorage.getItem('lgg_extra_notes')||'';}catch(e){}
+    var a=document.getElementById('extra-notes'),b=document.getElementById('crewbus-extra-notes');
+    if(a&&!a.value)a.value=saved;
+    if(b&&!b.value)b.value=(a&&a.value)||saved;
+    if(a&&b){if(a.value&&!b.value)b.value=a.value;else if(b.value&&!a.value)a.value=b.value;}
+    paint();
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
