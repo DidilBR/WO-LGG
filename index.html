@@ -4396,8 +4396,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   </section>
 
   <section class="cb26-toolbar" aria-label="Recherche de vols">
-    <label class="cb26-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="crewbus-search" type="search" autocomplete="off" placeholder="Rechercher un vol, une immatriculation, un handler…" oninput="renderCrewBusFlights()"><button type="button" aria-label="Effacer" onclick="document.getElementById('crewbus-search').value='';renderCrewBusFlights()">×</button></label>
-</section>
+    <button type="button" class="cb26-search-toggle" aria-label="Afficher la recherche des vols" aria-expanded="false" title="Rechercher un vol" onclick="woLggToggleCrewBusSearch(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg></button>
+    <label class="cb26-search" id="crewbus-search-panel"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="crewbus-search" type="search" autocomplete="off" placeholder="Rechercher un vol, une immatriculation, un handler…" oninput="renderCrewBusFlights()"><button type="button" aria-label="Effacer" onclick="document.getElementById('crewbus-search').value='';renderCrewBusFlights()">×</button></label>
+  </section>
 
   <div class="cb26-layout">
     <main class="cb26-main" id="crewbus-flight-list" aria-live="polite">
@@ -9122,14 +9123,19 @@ ${(function(){
   }
   function crewBusVisibleFlights(){
     const q=(document.getElementById('crewbus-search')?.value||'').trim().toUpperCase();
+    const simplifiedCrewBus=!!(document.body&&document.body.getAttribute('data-wo-mode')==='simplified');
     let list=(crewBusFlights||[]).filter(f=>{
-      if(crewBusFilter==='arr')return f.type==='arr';
-      if(crewBusFilter==='dep')return f.type==='dep';
-      if(crewBusFilter==='other')return crewBusIsOther(f);
+      // En Simplified, les filtres visuels ont été retirés : aucun ancien filtre
+      // mémorisé ne doit donc masquer les arrivées ou les départs du shift.
+      if(!simplifiedCrewBus){
+        if(crewBusFilter==='arr')return f.type==='arr';
+        if(crewBusFilter==='dep')return f.type==='dep';
+        if(crewBusFilter==='other')return crewBusIsOther(f);
+      }
       return true;
     });
     if(q)list=list.filter(f=>[f.flight,crewBusEffectiveReg(f),f.handler,f.stand,f.eta,f.time].some(v=>String(v||'').toUpperCase().includes(q)));
-    const sort=crewBusSort||'time';
+    const sort=simplifiedCrewBus?'time':(crewBusSort||'time');
     list.sort((a,b)=>{
       if(sort==='flight')return String(a.flight).localeCompare(String(b.flight));
       if(sort==='reg')return String(crewBusEffectiveReg(a)).localeCompare(String(crewBusEffectiveReg(b)));
@@ -9254,7 +9260,83 @@ ${(function(){
       +'<div class="cb26-service-actions">'
       +'<button type="button" class="cb26-service-action cb26-service-headset '+(headset?'is-active':'')+'" data-crewbus-action="headset" aria-pressed="'+(headset?'true':'false')+'">🎧 Headset</button>'
       +'<button type="button" class="cb26-service-action cb26-service-handling '+(handling?'is-active':'')+'" data-crewbus-action="handling" aria-pressed="'+(handling?'true':'false')+'">✈ Handling</button>'
+      +'<div class="cb26-service-add-control">'
+      +'<button type="button" class="cb26-service-add-trigger" data-crewbus-action="add-menu" aria-expanded="false" title="Ajouter cet avion à une liste">＋ Ajouter</button>'
+      +'<div class="cb26-service-add-menu" hidden>'
+      +'<button type="button" data-crewbus-action="add-target" data-target="crewbus">Ajouter au Crew Bus</button>'
+      +'<button type="button" data-crewbus-action="add-target" data-target="cleaning">Ajouter au Cleaning</button>'
+      +'<button type="button" data-crewbus-action="add-target" data-target="both">Ajouter aux deux</button>'
+      +'</div></div>'
       +'</div></article>';
+  }
+
+  function crewBusAddServiceFlightTo(key,target){
+    const f=(crewBusFlights||[]).find(x=>x&&String(x.key)===String(key));
+    if(!f)return false;
+    const destination=String(target||'').toLowerCase();
+    const addToCrewBus=destination==='crewbus'||destination==='both';
+    const addToCleaning=destination==='cleaning'||destination==='both';
+    if(!addToCrewBus&&!addToCleaning)return false;
+
+    if(addToCrewBus){
+      markCrewBusLocalEdit();
+      f.selected=true;
+      f.userSelectionSet=true;
+      if(crewBusSelected&&typeof crewBusSelected.add==='function')crewBusSelected.add(f.key);
+    }
+
+    if(addToCleaning && typeof flights!=='undefined' && Array.isArray(flights)){
+      const norm=function(v){return String(v||'').trim().toUpperCase().replace(/[\s-]+/g,'');};
+      const flightKey=norm(f.flight);
+      const regKey=norm(crewBusEffectiveReg(f));
+      let opIndex=-1;
+      // Prefer the exact movement identity (flight + registration); fall back to
+      // flight number when the Operations list already has that aircraft.
+      if(regKey){
+        opIndex=flights.findIndex(function(op){return norm(op.flight)===flightKey&&norm(op.reg)===regKey;});
+      }
+      if(opIndex<0)opIndex=flights.findIndex(function(op){return norm(op.flight)===flightKey;});
+
+      const isAsl=!!(f.asl737===true||crewBusIsASL737Flight(f.flight,f.handler,crewBusEffectiveReg(f),woLggExtractAircraftType(f.raw)));
+      if(opIndex<0){
+        const opTime=crewBusOperationalTime(f);
+        const created={
+          time:String(opTime.time||f.eta||f.time||'—'),
+          flight:String(f.flight||'').trim().toUpperCase(),
+          reg:String(crewBusEffectiveReg(f)||'').trim().toUpperCase(),
+          stand:String(f.stand||'').trim(),
+          handler:String(f.handler||'').trim().toUpperCase(),
+          aircraftType:woLggExtractAircraftType(f.raw)||f.aircraftType||'',
+          manual:true,
+          _fromCrewBusServices:true,
+          _manualASL737:isAsl
+        };
+        flights.push(created);
+        opIndex=flights.length-1;
+      }
+      const op=flights[opIndex];
+      if(op){
+        if(!op.reg&&crewBusEffectiveReg(f))op.reg=String(crewBusEffectiveReg(f)).toUpperCase();
+        if(!op.stand&&f.stand)op.stand=String(f.stand);
+        if(!op.handler&&f.handler)op.handler=String(f.handler).toUpperCase();
+        if(isAsl){
+          op._manualASL737=true;
+          if(selectedFlights&&typeof selectedFlights.delete==='function')selectedFlights.delete(opIndex);
+          if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.add==='function')selectedASL737.add(opIndex);
+          if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.add==='function')selectedASL737Initialized.add(opIndex);
+        }else{
+          if(typeof selectedASL737!=='undefined'&&selectedASL737&&typeof selectedASL737.delete==='function')selectedASL737.delete(opIndex);
+          if(typeof selectedASL737Initialized!=='undefined'&&selectedASL737Initialized&&typeof selectedASL737Initialized.delete==='function')selectedASL737Initialized.delete(opIndex);
+          if(selectedFlights&&typeof selectedFlights.add==='function')selectedFlights.add(opIndex);
+        }
+      }
+      if(typeof renderFlights==='function')renderFlights();
+      if(typeof updateSelectedCount==='function')updateSelectedCount();
+    }
+
+    if(addToCrewBus && typeof renderCrewBusFlights==='function')renderCrewBusFlights();
+    if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusServicePromote:'+destination+':'+String(f.flight||''));
+    return true;
   }
 
   function renderCrewBusFlights(){
@@ -9268,9 +9350,10 @@ ${(function(){
     const arrAll=allFlights.filter(f=>f.type==='arr'&&!crewBusIsOther(f)).length;
     const depAll=allFlights.filter(f=>f.type==='dep'&&!crewBusIsOther(f)).length;
     const otherAll=allFlights.filter(crewBusIsOther).length;
-    const selectedArr=visible.filter(f=>f.type==='arr'&&!crewBusIsOther(f));
-    const selectedDep=visible.filter(f=>f.type==='dep'&&!crewBusIsOther(f));
-    const selectedOther=visible.filter(f=>crewBusIsOther(f));
+    const simplifiedCrewBus=document.body&&document.body.getAttribute('data-wo-mode')==='simplified';
+    const selectedArr=visible.filter(f=>f.type==='arr'&&(simplifiedCrewBus||!crewBusIsOther(f)));
+    const selectedDep=visible.filter(f=>f.type==='dep'&&(simplifiedCrewBus||!crewBusIsOther(f)));
+    const selectedOther=simplifiedCrewBus?[]:visible.filter(f=>crewBusIsOther(f));
     const arrEl=document.getElementById('crewbus-col-arr');
     const depEl=document.getElementById('crewbus-col-dep');
     const otherEl=document.getElementById('crewbus-col-other');
@@ -9472,6 +9555,34 @@ ${(function(){
       const key=card.getAttribute('data-crewbus-key');
       if(!key)return;
       const action=el.getAttribute('data-crewbus-action');
+      if(action==='add-menu'){
+        e.preventDefault();e.stopPropagation();
+        const control=el.closest('.cb26-service-add-control');
+        const menu=control&&control.querySelector('.cb26-service-add-menu');
+        if(!control||!menu)return;
+        const willOpen=menu.hidden;
+        document.querySelectorAll('.cb26-service-add-control.is-open').forEach(function(openControl){
+          openControl.classList.remove('is-open');
+          const openMenu=openControl.querySelector('.cb26-service-add-menu');if(openMenu)openMenu.hidden=true;
+          const openButton=openControl.querySelector('[data-crewbus-action="add-menu"]');if(openButton)openButton.setAttribute('aria-expanded','false');
+        });
+        menu.hidden=!willOpen;
+        control.classList.toggle('is-open',willOpen);
+        el.setAttribute('aria-expanded',willOpen?'true':'false');
+        return;
+      }
+      if(action==='add-target'){
+        e.preventDefault();e.stopPropagation();
+        const target=el.getAttribute('data-target')||'';
+        const control=el.closest('.cb26-service-add-control');
+        if(control){
+          control.classList.remove('is-open');
+          const menu=control.querySelector('.cb26-service-add-menu');if(menu)menu.hidden=true;
+          const trigger=control.querySelector('[data-crewbus-action="add-menu"]');if(trigger)trigger.setAttribute('aria-expanded','false');
+        }
+        crewBusAddServiceFlightTo(key,target);
+        return;
+      }
       if(action==='flight'){
         e.preventDefault(); e.stopPropagation();
         toggleCrewBusFlight(key);
@@ -17470,6 +17581,180 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-ac
   body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:1/3!important;grid-row:3!important}
   body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{grid-column:1/3!important;grid-row:4!important}
 }
+</style>
+
+<script id="wo-lgg-simplified-v15-crewbus-actions">
+(function(){
+  'use strict';
+  window.woLggToggleCrewBusSearch=function(button){
+    var toolbar=button&&button.closest?button.closest('.cb26-toolbar'):null;
+    if(!toolbar)return;
+    var open=!toolbar.classList.contains('is-search-open');
+    toolbar.classList.toggle('is-search-open',open);
+    button.setAttribute('aria-expanded',open?'true':'false');
+    button.setAttribute('aria-label',open?'Masquer la recherche des vols':'Afficher la recherche des vols');
+    if(open){
+      var input=toolbar.querySelector('#crewbus-search');
+      if(input)window.setTimeout(function(){input.focus();},20);
+    }
+  };
+  document.addEventListener('click',function(event){
+    if(event.target&&event.target.closest&&event.target.closest('.cb26-service-add-control'))return;
+    document.querySelectorAll('#step-4 .cb26-service-add-control.is-open').forEach(function(control){
+      control.classList.remove('is-open');
+      var menu=control.querySelector('.cb26-service-add-menu');if(menu)menu.hidden=true;
+      var trigger=control.querySelector('[data-crewbus-action="add-menu"]');if(trigger)trigger.setAttribute('aria-expanded','false');
+    });
+  },true);
+  document.addEventListener('keydown',function(event){
+    if(event.key==='Escape'){
+      document.querySelectorAll('#step-4 .cb26-service-add-control.is-open').forEach(function(control){
+        control.classList.remove('is-open');
+        var menu=control.querySelector('.cb26-service-add-menu');if(menu)menu.hidden=true;
+        var trigger=control.querySelector('[data-crewbus-action="add-menu"]');if(trigger)trigger.setAttribute('aria-expanded','false');
+      });
+      var toolbar=document.querySelector('body[data-wo-mode="simplified"] #step-4 .cb26-toolbar.is-search-open');
+      if(toolbar){
+        toolbar.classList.remove('is-search-open');
+        var trigger=toolbar.querySelector('.cb26-search-toggle');if(trigger)trigger.setAttribute('aria-expanded','false');
+      }
+    }
+  });
+  function syncCrewBusGap(){
+    var step4=document.getElementById('step-4');
+    if(!document.body||document.body.getAttribute('data-wo-mode')!=='simplified'){
+      if(step4)step4.style.removeProperty('margin-top');
+      return;
+    }
+    var notes=document.querySelector('#step-3 .wo-complementary-notes');
+    if(!notes||!step4)return;
+    var notesRect=notes.getBoundingClientRect();
+    var crewRect=step4.getBoundingClientRect();
+    var gap=crewRect.top-notesRect.bottom;
+    if(gap>8){
+      var current=parseFloat(window.getComputedStyle(step4).marginTop)||0;
+      step4.style.setProperty('margin-top',(current-gap+6)+'px','important');
+    }
+  }
+  function scheduleGap(){window.requestAnimationFrame(function(){window.requestAnimationFrame(syncCrewBusGap);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scheduleGap,{once:true});
+  else scheduleGap();
+  var modeObserver=new MutationObserver(function(records){
+    records.forEach(function(record){if(record.attributeName==='data-wo-mode')scheduleGap();});
+  });
+  modeObserver.observe(document.body,{attributes:true,attributeFilter:['data-wo-mode']});
+  window.addEventListener('resize',scheduleGap,{passive:true});
+})();
+</script>
+
+<style id="wo-lgg-simplified-v15-crewbus-refinement">
+/* V15 — Simplified uniquement : champs inversés, recherche discrète,
+   plus de volet Autres, et ajout depuis Services avion vers Crew Bus/Cleaning. */
+#step-4 .cb26-service-add-control{display:none!important}
+body[data-wo-mode="simplified"] #step-4 #crewbus-available-details{display:none!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-secondary-panels{display:block!important;margin-top:8px!important}
+
+/* Barre de recherche : une petite loupe ouvre le champ à la demande. */
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;
+  width:100%!important;min-height:32px!important;margin:0 0 6px!important;padding:0!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;gap:7px!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-search-toggle{
+  appearance:none!important;-webkit-appearance:none!important;display:inline-grid!important;place-items:center!important;
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+  padding:0!important;border:1px solid rgba(132,190,190,.18)!important;border-radius:9px!important;
+  background:rgba(120,201,193,.045)!important;color:#9eb8b7!important;cursor:pointer!important;
+  box-shadow:none!important;transition:background .16s,border-color .16s,color .16s!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-search-toggle:hover,
+body[data-wo-mode="simplified"] #step-4 .cb26-search-toggle[aria-expanded="true"]{
+  border-color:rgba(132,190,190,.34)!important;background:rgba(120,201,193,.10)!important;color:#d0e7e2!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-search-toggle svg{width:15px!important;height:15px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-search{
+  display:none!important;flex:0 1 310px!important;width:min(310px,calc(100% - 40px))!important;
+  max-width:310px!important;min-width:0!important;height:32px!important;min-height:32px!important;
+  margin:0!important;padding:0 8px!important;border:1px solid rgba(132,190,190,.20)!important;
+  border-radius:9px!important;background:rgba(20,30,36,.88)!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-toolbar.is-search-open .cb26-search{display:flex!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-search svg{width:14px!important;height:14px!important;flex:0 0 14px!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-search input{height:30px!important;min-height:30px!important;font-size:9px!important;padding:0 3px!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-search button{font-size:17px!important}
+body:not([data-wo-mode="simplified"]) #step-4 .cb26-search-toggle{display:none!important}
+body:not([data-wo-mode="simplified"]) #step-4 .cb26-search{display:flex!important}
+
+/* Simplified : les vols spéciaux ajoutés depuis Services avion rejoignent ARR/DEP. */
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight-list{max-height:none!important;overflow:visible!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight{position:relative!important;overflow:visible!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-control{display:inline-flex!important;position:relative!important;align-items:center!important;margin-left:auto!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-trigger{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  min-height:27px!important;height:27px!important;padding:0 8px!important;
+  border:1px solid rgba(132,190,190,.22)!important;border-radius:7px!important;
+  background:rgba(120,201,193,.055)!important;color:#b9d8d2!important;
+  font:800 8px/1 var(--sans,system-ui)!important;white-space:nowrap!important;cursor:pointer!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-trigger:hover,
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-control.is-open .cb26-service-add-trigger{
+  border-color:rgba(132,190,190,.42)!important;background:rgba(120,201,193,.12)!important;color:#e0f2ed!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-menu[hidden]{display:none!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-menu{
+  position:absolute!important;right:0!important;top:calc(100% + 5px)!important;z-index:80!important;
+  display:grid!important;grid-template-columns:1fr!important;gap:3px!important;min-width:142px!important;
+  padding:5px!important;border:1px solid rgba(132,190,190,.24)!important;border-radius:9px!important;
+  background:linear-gradient(145deg,#1d2b31,#131f25)!important;box-shadow:0 12px 28px rgba(0,0,0,.36)!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-menu button{
+  display:flex!important;align-items:center!important;width:100%!important;min-height:29px!important;
+  padding:0 8px!important;border:0!important;border-radius:6px!important;background:transparent!important;
+  color:#d5e4e1!important;text-align:left!important;font:750 8px/1 var(--sans,system-ui)!important;cursor:pointer!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-add-menu button:hover{background:rgba(120,201,193,.12)!important;color:#fff!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-flight:has(.cb26-service-add-control.is-open){z-index:20!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-service-actions{align-items:center!important;gap:5px!important;flex-wrap:wrap!important}
+@media(max-width:560px){
+  body[data-wo-mode="simplified"] #step-4 .cb26-service-add-menu{right:0!important;min-width:135px!important}
+}
+
+/* Cartes Crew Bus : immatriculation à l'emplacement précédent du numéro de vol,
+   et numéro de vol à l'emplacement précédent de l'immatriculation. */
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{
+  grid-template-columns:72px minmax(110px,1.15fr) minmax(110px,.9fr) minmax(88px,.72fr) 30px!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:2!important;grid-row:1!important;min-width:0!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:3!important;grid-row:1!important;min-width:0!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:4!important;grid-row:1!important;min-width:0!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{grid-column:5!important;grid-row:1/3!important}
+@media(max-width:900px){
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{grid-template-columns:66px minmax(0,1fr) minmax(0,1fr) 30px!important;grid-template-rows:auto auto auto!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{grid-column:4!important;grid-row:1/4!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:2!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:3!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:1/4!important;grid-row:2!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{grid-column:1/4!important;grid-row:3!important}
+}
+@media(max-width:560px){
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{grid-template-columns:60px minmax(0,1fr) 28px!important;grid-template-rows:auto auto auto auto!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{grid-column:3!important;grid-row:1/5!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:2!important;grid-row:1!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:1/3!important;grid-row:2!important;min-width:0!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:1/3!important;grid-row:3!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{grid-column:1/3!important;grid-row:4!important;flex-wrap:wrap!important}
+}
+
+/* Le bloc Informations complémentaires et les vols Crew Bus forment une seule zone.
+   Le petit ajustement dynamique ci-dessous ferme le jour exact sous le panneau de notes. */
+body[data-wo-mode="simplified"] #workflow-shell .app-wrap{row-gap:0!important;gap:0!important}
+body[data-wo-mode="simplified"] #step-3 .wo-complementary-notes,
+body[data-wo-mode="simplified"] #step-3 .wo-notes-surface{margin-bottom:0!important}
+body[data-wo-mode="simplified"] #step-4{padding-top:0!important}
+body[data-wo-mode="simplified"] #step-4 .cb26-toolbar{margin-top:0!important}
 </style>
 
 </body>
