@@ -9542,7 +9542,7 @@ ${(function(){
       if(f.asl737&&f.userSelectionSet!==true)f.selected=false;
     });
     crewBusSelected=new Set(crewBusFlights.filter(f=>f.selected).map(f=>f.key));
-    crewBusFilter=['all','arr','dep','other'].includes(s.filter)?s.filter:'all';
+    crewBusFilter='all'; // Filtres visuels retirés : toujours afficher l'ensemble des vols du shift.
     crewBusSort=['time','flight','reg','handler'].includes(s.sort)?s.sort:'time';
     if(s.sheetOrder==='grouped'||s.sheetOrder==='chrono')crewBusSheetOrder=s.sheetOrder;
     crewBusLoaded=!!s.loaded;
@@ -16478,8 +16478,9 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-row-actions button{min-height
   function openCrewBusEditor(cbKey,focusField){
     var f=getCrewFlight(cbKey);if(!f)return;
     var overlay=ensureCrewBusEditor();overlay.hidden=false;overlay.setAttribute('data-crewbus-key',String(f.key));
-    overlay.querySelector('#wo-cb-edit-title').textContent=String(f.flight||'Vol Crew Bus');
-    overlay.querySelector('#wo-cb-edit-subtitle').textContent=(f.type==='dep'?'DÉPART · PICK-UP':'ARRIVÉE · TRANSFERT')+' · '+String(f.handler||'Handler non renseigné');
+    var registrationTitle=String(crewBusEffectiveReg(f)||f.reg||'').trim().toUpperCase()||'IMMATRICULATION À COMPLÉTER';
+    overlay.querySelector('#wo-cb-edit-title').textContent=registrationTitle;
+    overlay.querySelector('#wo-cb-edit-subtitle').textContent=(f.type==='dep'?'DÉPART · PICK-UP':'ARRIVÉE · TRANSFERT')+' · VOL '+String(f.flight||'—')+' · '+String(f.handler||'Handler non renseigné');
     var values={crewBusTime:f.time||'',flight:f.flight||'',reg:crewBusEffectiveReg(f)||'',stand:f.stand||''};
     Object.keys(values).forEach(function(field){var input=overlay.querySelector('[data-cb-edit-field="'+field+'"]');if(input)input.value=values[field];});
     overlay.classList.add('is-open');
@@ -17213,5 +17214,89 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-quiet-action:hover{
   body[data-wo-mode="simplified"] #step-4.cb26 .cb26-quiet-action{font-size:7px!important;padding:0 7px!important}
 }
 </style>
+
+<style id="wo-lgg-crewbus-v12-reg-title-clean-filters-contrast">
+/* V12 — Crew Bus: titre d'édition = immatriculation, filtres masqués,
+   cartes ARR/DEP plus lisibles et plus distinctes du fond. */
+#step-4.cb26 .cb26-filter-group,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-filter-group{
+  display:none!important;
+}
+#step-4.cb26 .cb26-toolbar,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-areas:"search actions"!important;
+  align-items:center!important;
+  gap:8px 12px!important;
+  padding:0!important;
+  margin:0 auto 10px!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+#step-4.cb26 .cb26-search,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-search{
+  grid-area:search!important;
+  min-width:0!important;
+  background:rgba(120,201,193,.045)!important;
+  border-color:rgba(132,190,190,.20)!important;
+}
+#step-4.cb26 .cb26-toolbar-actions,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar-actions{
+  grid-area:actions!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  flex-wrap:wrap!important;
+  gap:5px!important;
+}
+
+/* Cartes opérationnelles : fond ardoise/bleu-vert plus clair, proche de la
+   section Avions à traiter, avec une sélection clairement identifiable. */
+#step-4.cb26 .cb-friend-flight-card,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card,
+#step-4.cb26 .cb26-service-flight,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight{
+  background:linear-gradient(145deg,#293d43 0%,#23353b 100%)!important;
+  border:1px solid rgba(139,194,190,.30)!important;
+  border-radius:11px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035)!important;
+  transition:background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+}
+#step-4.cb26 .cb-friend-flight-card:hover,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card:hover,
+#step-4.cb26 .cb26-service-flight:hover,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight:hover{
+  background:linear-gradient(145deg,#30484d 0%,#293f43 100%)!important;
+  border-color:rgba(146,211,198,.48)!important;
+}
+#step-4.cb26 .cb-friend-flight-card.selected,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card.selected{
+  background:linear-gradient(145deg,#31564c 0%,#29443f 100%)!important;
+  border-color:rgba(120,220,174,.60)!important;
+  box-shadow:inset 3px 0 0 #72c9a1,0 4px 14px rgba(0,0,0,.18)!important;
+}
+#step-4.cb26 .cb26-service-flight:focus-within,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight:focus-within{
+  background:linear-gradient(145deg,#31564c 0%,#29443f 100%)!important;
+  border-color:rgba(120,220,174,.58)!important;
+}
+
+@media(max-width:760px){
+  #step-4.cb26 .cb26-toolbar,
+  body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar{
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-areas:"search" "actions"!important;
+    gap:6px!important;
+  }
+  #step-4.cb26 .cb26-toolbar-actions,
+  body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar-actions{
+    width:100%!important;
+    justify-content:flex-start!important;
+  }
+}
+</style>
+
 </body>
 </html>
