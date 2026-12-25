@@ -4395,20 +4395,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <article class="cb26-kpi cb26-kpi-headset"><span class="cb26-kpi-icon"><svg viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/></svg></span><div><strong id="crewbus-headset-kpi-count">0</strong><span>Headset</span></div></article>
   </section>
 
-  <section class="cb26-toolbar" aria-label="Recherche, filtres et tri">
+  <section class="cb26-toolbar" aria-label="Recherche de vols">
     <label class="cb26-search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="crewbus-search" type="search" autocomplete="off" placeholder="Rechercher un vol, une immatriculation, un handler…" oninput="renderCrewBusFlights()"><button type="button" aria-label="Effacer" onclick="document.getElementById('crewbus-search').value='';renderCrewBusFlights()">×</button></label>
-    <div class="cb26-filter-group" role="tablist" aria-label="Filtrer les vols">
-      <button type="button" class="crewbus-filter active" data-filter="all" onclick="setCrewBusFilter('all')">Tous <em id="crewbus-filter-all-count">0</em></button>
-      <button type="button" class="crewbus-filter" data-filter="arr" onclick="setCrewBusFilter('arr')">Arrivées <em id="crewbus-filter-arr-count">0</em></button>
-      <button type="button" class="crewbus-filter" data-filter="dep" onclick="setCrewBusFilter('dep')">Départs <em id="crewbus-filter-dep-count">0</em></button>
-      <button type="button" class="crewbus-filter" data-filter="other" onclick="setCrewBusFilter('other')">Autres <em id="crewbus-filter-other-count">0</em></button>
-    </div>
-    <div class="cb26-toolbar-actions">
-      <label class="cb26-sort"><svg viewBox="0 0 24 24"><path d="M7 3v18m0 0-4-4m4 4 4-4M17 21V3m0 0-4 4m4-4 4 4"/></svg><select id="crewbus-sort" onchange="crewBusSort=this.value;renderCrewBusFlights()"><option value="time">Chronologique</option><option value="flight">N° de vol</option><option value="reg">Immatriculation</option><option value="handler">Handler</option></select></label>
-      <button type="button" class="cb26-quiet-action" onclick="selectAllCrewBusVisible()">Tout sélectionner</button>
-      <button type="button" class="cb26-quiet-action" onclick="clearCrewBusSelection()">Tout retirer</button>
-    </div>
-  </section>
+</section>
 
   <div class="cb26-layout">
     <main class="cb26-main" id="crewbus-flight-list" aria-live="polite">
@@ -17295,6 +17284,191 @@ body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight:focus-within{
     width:100%!important;
     justify-content:flex-start!important;
   }
+}
+</style>
+
+
+<style id="wo-lgg-simplified-v13-notes-crewbus-flow">
+/* V13 — Simplified : rapprocher naturellement les informations complémentaires
+   de la zone Crew Bus et supprimer le grand vide entre les deux blocs. */
+body[data-wo-mode="simplified"] #workflow-shell .app-wrap{
+  gap:0!important;
+}
+/* L'ordre suit le parcours visible de l'écran : opérations / notes, puis Crew Bus. */
+body[data-wo-mode="simplified"] #step-3{
+  order:4!important;
+  margin:0!important;
+  padding:0!important;
+}
+body[data-wo-mode="simplified"] #step-4{
+  order:5!important;
+  margin:-92px 0 0!important;
+  padding:0!important;
+}
+/* La zone de notes ferme le bloc Opérations sans ajouter de marge basse. */
+body[data-wo-mode="simplified"] #step-3 .wo-notes-surface,
+body[data-wo-mode="simplified"] #step-3 .wo-complementary-notes{
+  margin-bottom:0!important;
+  border-radius:13px!important;
+  background:linear-gradient(145deg,rgba(33,50,61,.96),rgba(20,31,40,.98))!important;
+  border-color:rgba(120,201,193,.17)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.10),inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+/* Le début du Crew Bus reprend directement sous les notes, sans espace réservé
+   au titre/KPI masqués ni décalage résiduel de l'ancienne mise en page. */
+body[data-wo-mode="simplified"] #step-4 .cb26-heading,
+body[data-wo-mode="simplified"] #step-4 .cb26-kpis{
+  display:none!important;
+  height:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-toolbar{
+  margin:0 0 7px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb26-layout,
+body[data-wo-mode="simplified"] #step-4 .cb26-main,
+body[data-wo-mode="simplified"] #step-4 .cb26-flight-panels{
+  margin-top:0!important;
+  padding-top:0!important;
+}
+@media(max-width:760px){
+  body[data-wo-mode="simplified"] #workflow-shell .app-wrap{gap:0!important}
+  body[data-wo-mode="simplified"] #step-4{margin-top:-70px!important}
+  body[data-wo-mode="simplified"] #step-3 .wo-notes-surface,
+  body[data-wo-mode="simplified"] #step-3 .wo-complementary-notes{margin-bottom:0!important}
+  body[data-wo-mode="simplified"] #step-4 .cb26-toolbar{margin-bottom:6px!important}
+}
+</style>
+
+
+<style id="wo-lgg-crewbus-refinement-v14">
+/* V14 — Crew Bus plus discret : cartes adoucies, sélection à droite,
+   suppression des commandes de tri et de sélection globale. */
+
+/* L'agent garde la recherche, mais le tri et les actions globales disparaissent. */
+#step-4.cb26 .cb26-toolbar-actions,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar-actions{
+  display:none!important;
+}
+#step-4.cb26 .cb26-toolbar,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-toolbar{
+  display:grid!important;
+  grid-template-columns:minmax(220px,360px)!important;
+  grid-template-areas:"search"!important;
+  justify-content:start!important;
+  align-items:center!important;
+  gap:0!important;
+  width:100%!important;
+  margin:0 0 8px!important;
+}
+#step-4.cb26 .cb26-search,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-search{
+  grid-area:search!important;
+  width:100%!important;
+  max-width:360px!important;
+}
+
+/* Cartes : teinte graphite/ardoise, moins saturée et moins lumineuse. */
+#step-4.cb26 .cb-friend-flight-card,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card,
+#step-4.cb26 .cb26-service-flight,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight{
+  background:linear-gradient(145deg,#263238 0%,#222d33 100%)!important;
+  border:1px solid rgba(160,177,177,.17)!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.025)!important;
+}
+#step-4.cb26 .cb-friend-flight-card:hover,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card:hover,
+#step-4.cb26 .cb26-service-flight:hover,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb26-service-flight:hover{
+  background:linear-gradient(145deg,#2a373d 0%,#253138 100%)!important;
+  border-color:rgba(160,190,185,.26)!important;
+}
+#step-4.cb26 .cb-friend-flight-card.selected,
+body[data-wo-mode="simplified"] #step-4.cb26 .cb-friend-flight-card.selected{
+  background:linear-gradient(145deg,#2a3a36 0%,#25342f 100%)!important;
+  border-color:rgba(128,177,151,.38)!important;
+  box-shadow:inset 2px 0 0 rgba(119,176,145,.72),0 3px 10px rgba(0,0,0,.15)!important;
+}
+
+/* Bouton + / × : colonne dédiée à droite, sur toute la hauteur de la carte. */
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{
+  grid-template-columns:72px minmax(110px,1.15fr) minmax(110px,.9fr) minmax(88px,.72fr) 30px!important;
+  grid-template-rows:auto auto!important;
+  gap:8px 9px!important;
+  padding:10px 12px!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{
+  grid-column:5!important;
+  grid-row:1/3!important;
+  justify-self:end!important;
+  align-self:center!important;
+  width:27px!important;
+  height:27px!important;
+  min-width:27px!important;
+  min-height:27px!important;
+  position:static!important;
+  inset:auto!important;
+  transform:none!important;
+  justify-self:end!important;
+  margin:0!important;
+  border:1px solid rgba(160,180,177,.24)!important;
+  border-radius:8px!important;
+  background:rgba(255,255,255,.025)!important;
+  color:#b9c5c1!important;
+  box-shadow:none!important;
+  font-size:14px!important;
+  line-height:1!important;
+  opacity:.86!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select.selected{
+  border-color:rgba(128,177,151,.38)!important;
+  background:rgba(104,157,126,.13)!important;
+  color:#b8d5c1!important;
+  opacity:1!important;
+}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:2!important;grid-row:1!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:3!important;grid-row:1!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:4!important;grid-row:1!important;min-width:0!important}
+body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{
+  grid-column:1/5!important;grid-row:2!important;
+  justify-content:flex-start!important;
+}
+
+@media(max-width:900px){
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{
+    grid-template-columns:66px minmax(0,1fr) minmax(0,1fr) 30px!important;
+    grid-template-rows:auto auto auto!important;
+  }
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{grid-column:4!important;grid-row:1/4!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:2!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:3!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:1/4!important;grid-row:2!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{grid-column:1/4!important;grid-row:3!important}
+}
+@media(max-width:560px){
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card{
+    grid-template-columns:60px minmax(0,1fr) 28px!important;
+    grid-template-rows:auto auto auto auto!important;
+    gap:7px!important;
+  }
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-select{
+    grid-column:3!important;grid-row:1/5!important;align-self:center!important;
+    width:25px!important;height:25px!important;min-width:25px!important;min-height:25px!important;
+  }
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-time{grid-column:1!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-flight{grid-column:2!important;grid-row:1!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-reg-cell{grid-column:1/3!important;grid-row:2!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-meta{grid-column:1/3!important;grid-row:3!important}
+  body[data-wo-mode="simplified"] #step-4 .cb-friend-flight-card>.cb-friend-row-actions{grid-column:1/3!important;grid-row:4!important}
 }
 </style>
 
