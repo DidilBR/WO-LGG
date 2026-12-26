@@ -3602,6 +3602,46 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   .wo-catering-uplift{margin-left:auto}
 }
 </style>
+<style id="wo-lgg-v27-visible-crewbus-order">
+#step-4 .cb26-visible-order-bar{
+  display:flex!important;align-items:center;justify-content:space-between;gap:12px;
+  width:100%;box-sizing:border-box;margin:0 0 12px;padding:10px 12px;
+  border:1px solid rgba(120,201,193,.22);border-radius:11px;
+  background:linear-gradient(110deg,rgba(120,201,193,.075),rgba(255,255,255,.018));
+}
+#step-4 .cb26-visible-order-copy{display:grid;gap:4px;min-width:0}
+#step-4 .cb26-visible-order-copy>span{
+  color:var(--t2);font:800 8px/1.2 var(--mono,monospace);letter-spacing:.9px;
+}
+#step-4 .cb26-visible-order-copy>strong{
+  color:var(--t1);font:800 11px/1.25 var(--sans,system-ui,sans-serif);
+}
+#step-4 .cb26-visible-order-bar .cb26-order-switch{
+  display:inline-flex!important;align-items:center;gap:3px;flex:0 0 auto;
+  width:max-content!important;max-width:100%;padding:3px;
+  border:1px solid rgba(120,201,193,.2);border-radius:10px;background:rgba(5,12,22,.58);
+}
+#step-4 .cb26-visible-order-bar .cb26-order-switch button{
+  appearance:none;-webkit-appearance:none;display:inline-flex!important;
+  align-items:center;justify-content:center;min-width:82px;height:30px;margin:0;padding:0 10px;
+  border:1px solid transparent;border-radius:7px;background:transparent;
+  color:var(--t2);font:800 9px/1 var(--mono,monospace);cursor:pointer;
+  transition:background .16s ease,color .16s ease,border-color .16s ease;
+}
+#step-4 .cb26-visible-order-bar .cb26-order-switch button[aria-pressed="true"]{
+  border-color:rgba(120,201,193,.3);
+  background:linear-gradient(180deg,rgba(120,201,193,.2),rgba(120,201,193,.11));
+  color:#baf0e8;box-shadow:0 2px 9px rgba(20,120,112,.1);
+}
+#step-4 .cb26-visible-order-bar .cb26-order-switch button:focus-visible{
+  outline:2px solid rgba(120,201,193,.65);outline-offset:2px;
+}
+@media(max-width:560px){
+  #step-4 .cb26-visible-order-bar{align-items:flex-start;flex-direction:column;gap:9px}
+  #step-4 .cb26-visible-order-bar .cb26-order-switch{width:100%!important}
+  #step-4 .cb26-visible-order-bar .cb26-order-switch button{flex:1;min-width:0}
+}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -4456,6 +4496,16 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <label class="cb26-search" id="crewbus-search-panel"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="crewbus-search" type="search" autocomplete="off" placeholder="Rechercher un vol, une immatriculation, un handler…" oninput="renderCrewBusFlights()"><button type="button" aria-label="Effacer" onclick="document.getElementById('crewbus-search').value='';renderCrewBusFlights()">×</button></label>
   </section>
 
+  <section class="cb26-visible-order-bar" aria-label="Ordre de génération de la feuille Crew Bus">
+    <div class="cb26-visible-order-copy">
+      <span>ORDRE DE LA FEUILLE CREW BUS</span>
+      <strong id="crewbus-order-toggle-label" class="cb26-order-current">Chronologique</strong>
+    </div>
+    <div id="crewbus-order-switch" class="wo-notes-target-switch cb26-order-switch" role="group" aria-label="Ordre de génération de la feuille Crew Bus">
+      <button type="button" data-order="grouped" aria-pressed="false" onclick="setCrewBusSheetOrder('grouped')">ARR / DEP</button>
+      <button type="button" data-order="chrono" aria-pressed="true" onclick="setCrewBusSheetOrder('chrono')">Chronologique</button>
+    </div>
+  </section>
   <div class="cb26-layout">
     <main class="cb26-main" id="crewbus-flight-list" aria-live="polite">
       <div class="cb26-flight-panels">
@@ -4501,13 +4551,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <section class="cb26-document-card">
         <header class="cb26-document-header"><span class="cb26-doc-icon"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8M8 17h8"/></svg></span><div><span class="cb26-doc-kicker">CENTRE DE DOCUMENTS</span><h2>Document Crew Bus</h2><p>Préparation et génération de la feuille</p></div></header>
         <div class="cb26-doc-summary"><div class="cb26-doc-summary-head"><strong>Vols inclus</strong><b><span id="crewbus-manifest-count">0</span> vols</b></div><div class="cb26-breakdown"><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-arr-count">0</b> arrivées</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-dep-count">0</b> départs / pick-up</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-other-count">0</b> autres / ASL 737</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-headset-count">0</b> headset</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-handling-count">0</b> handling</span></div></div></div>
-        <div class="cb26-doc-order cb26-doc-order-v26">
-          <div><span class="cb26-doc-section-label">ORDRE DE LA FEUILLE CREW BUS</span><strong id="crewbus-order-toggle-label" class="cb26-order-current">Chronologique</strong></div>
-          <div id="crewbus-order-switch" class="wo-notes-target-switch cb26-order-switch" role="group" aria-label="Ordre de génération de la feuille Crew Bus">
-            <button type="button" data-order="grouped" aria-pressed="false" onclick="setCrewBusSheetOrder('grouped')">ARR / DEP</button>
-            <button type="button" data-order="chrono" aria-pressed="true" onclick="setCrewBusSheetOrder('chrono')">Chronologique</button>
-          </div>
-        </div>
+
         <div class="cb26-manifest-wrap"><div class="cb26-manifest-heading"><strong>Sélection Crew Bus</strong><span id="crewbus-selection-summary">0 vol sélectionné</span></div><div id="crewbus-selected-list" class="cb26-manifest-list"><div class="crewbus-selected-empty"><strong>Aucun vol sélectionné</strong><small>Ajoutez des vols pour préparer le document.</small></div></div></div>
         <div class="cb26-notes wo-complementary-notes">
           <label for="crewbus-extra-notes">Informations complémentaires</label>
