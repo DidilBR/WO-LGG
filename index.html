@@ -3576,6 +3576,32 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 @media(max-width:600px){#wo-lgg-welcome-modal .wo-simple-modal-card{padding:24px 21px 21px}#wo-lgg-welcome-modal .wo-simple-modal-card h2{font-size:23px}}
 @media(prefers-reduced-motion:reduce){#wo-lgg-welcome-modal.open .wo-simple-modal-card{animation:none!important}}
 </style>
+<style id="wo-lgg-v26-update-notes">
+#wo-lgg-welcome-modal .wo-update-notes{display:grid;gap:8px;margin:15px 0 12px;text-align:left}
+#wo-lgg-welcome-modal .wo-update-notes>div{display:flex;align-items:flex-start;gap:10px;padding:10px 11px;border:1px solid rgba(120,201,193,.15);border-radius:11px;background:rgba(255,255,255,.025)}
+#wo-lgg-welcome-modal .wo-update-notes>div>span{flex:0 0 23px;font-size:17px;line-height:1.35}
+#wo-lgg-welcome-modal .wo-update-notes p{margin:0!important;display:grid;gap:3px;font-size:11px!important;line-height:1.45!important}
+#wo-lgg-welcome-modal .wo-update-notes p strong{font-size:11px;color:#e8f7f4}
+#wo-lgg-welcome-modal .wo-update-notes p small{font-size:10px;line-height:1.5;color:#a8b9bb}
+@media(max-width:600px){#wo-lgg-welcome-modal .wo-simple-modal-card{max-height:88dvh;overflow-y:auto}#wo-lgg-welcome-modal .wo-update-notes{gap:6px}#wo-lgg-welcome-modal .wo-update-notes>div{padding:9px}}
+</style>
+<style id="wo-lgg-v26-operational-controls">
+#step-4 .cb26-doc-order-v26{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#step-4 .cb26-doc-order-v26>div:first-child{display:grid;gap:4px}
+#step-4 .cb26-doc-order-v26 .cb26-order-current{font-size:11px;color:var(--t1);font-weight:800}
+#step-4 .cb26-order-switch{flex-shrink:0}
+.wo-catering-crew-editor{display:inline-flex;align-items:center;gap:5px;margin:0 2px;padding:3px 6px;border:1px solid rgba(120,201,193,.2);border-radius:8px;background:rgba(120,201,193,.045);font:800 9px/1 var(--mono,monospace);color:var(--t2);white-space:nowrap}
+.wo-catering-crew-editor>span{letter-spacing:.4px;text-transform:uppercase}
+.wo-catering-crew-editor input{width:42px;min-width:42px;height:24px;padding:2px 3px;border:1px solid rgba(120,201,193,.22);border-radius:5px;background:rgba(4,12,18,.72);color:var(--t1);font:800 11px/1 var(--mono,monospace);text-align:center;outline:none}
+.wo-catering-crew-editor input:focus{border-color:rgba(120,201,193,.65);box-shadow:0 0 0 2px rgba(120,201,193,.1)}
+.wo-catering-uplift{flex:0 0 auto;align-self:center;margin-left:auto;padding:4px 7px;border:1px solid rgba(120,201,193,.24);border-radius:7px;background:rgba(120,201,193,.07);color:#a7e4da;font:800 9px/1 var(--mono,monospace);white-space:nowrap}
+@media(max-width:560px){
+  #step-4 .cb26-doc-order-v26{align-items:flex-start}
+  #step-4 .cb26-order-switch{width:100%;display:flex!important}
+  #step-4 .cb26-order-switch button{flex:1;min-width:0!important}
+  .wo-catering-uplift{margin-left:auto}
+}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -4263,7 +4289,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
           <label><span>Immatriculation</span><input id="wo-manual-catering-reg" type="text" placeholder="Ex. OO-ABC" autocomplete="off" autocapitalize="characters"></label>
           <label><span>Livraison *</span><input id="wo-manual-catering-delivery" type="time" step="60"></label>
           <label><span>Départ STD / ETD</span><input id="wo-manual-catering-departure" type="time" step="60"></label>
-          <label><span>Équipage</span><input id="wo-manual-catering-crew" type="text" placeholder="Ex. 12" autocomplete="off"></label>
+          <label><span>Nombre de crew</span><input id="wo-manual-catering-crew" type="number" min="0" max="999" step="1" inputmode="numeric" placeholder="Ex. 12" autocomplete="off"></label>
         </div>
         <div class="wo-simple-manual-catering-actions"><button type="button" class="wo-simple-manual-catering-cancel" onclick="woLggResetManualCateringForm()">Effacer</button><button type="button" class="wo-simple-manual-catering-add" onclick="woLggAddManualCatering()">＋ Ajouter à la liste</button></div>
       </details>
@@ -4442,7 +4468,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
         <details class="cb26-accordion cb26-service-panel" id="crewbus-headset-details" aria-label="Services Headset et Handling">
           <summary class="cb26-service-heading">
             <span class="cb26-accordion-icon cb26-headset-icon">♧</span>
-            <span class="cb26-accordion-title"><strong>Services avion</strong><small>Tous les vols FIDS · sélection indépendante du Crew Bus</small></span>
+            <span class="cb26-accordion-title"><strong>Services aux avions</strong><small>Tous les vols FIDS · sélection indépendante du Crew Bus</small></span>
             <span class="cb26-service-total"><b id="crewbus-headset-count">0</b> Headset · <b id="crewbus-handling-count">0</b> Handling</span>
             <i class="cb26-service-chevron" aria-hidden="true">⌄</i>
           </summary>
@@ -4475,7 +4501,13 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <section class="cb26-document-card">
         <header class="cb26-document-header"><span class="cb26-doc-icon"><svg viewBox="0 0 24 24"><path d="M6 2h8l5 5v15H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 0v6h5M8 13h8M8 17h8"/></svg></span><div><span class="cb26-doc-kicker">CENTRE DE DOCUMENTS</span><h2>Document Crew Bus</h2><p>Préparation et génération de la feuille</p></div></header>
         <div class="cb26-doc-summary"><div class="cb26-doc-summary-head"><strong>Vols inclus</strong><b><span id="crewbus-manifest-count">0</span> vols</b></div><div class="cb26-breakdown"><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-arr-count">0</b> arrivées</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-dep-count">0</b> départs / pick-up</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-other-count">0</b> autres / ASL 737</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-headset-count">0</b> headset</span></div><div><i class="cb26-check">✓</i><span><b id="crewbus-manifest-handling-count">0</b> handling</span></div></div></div>
-        <div class="cb26-doc-order"><div><span class="cb26-doc-section-label">ORDRE D'IMPRESSION</span><strong id="crewbus-order-toggle-label">Chronologique</strong></div><button type="button" id="crewbus-order-toggle" class="cb26-change-order" data-order="chrono" aria-pressed="false" onclick="toggleCrewBusSheetOrder()">Modifier</button></div>
+        <div class="cb26-doc-order cb26-doc-order-v26">
+          <div><span class="cb26-doc-section-label">ORDRE DE LA FEUILLE CREW BUS</span><strong id="crewbus-order-toggle-label" class="cb26-order-current">Chronologique</strong></div>
+          <div id="crewbus-order-switch" class="wo-notes-target-switch cb26-order-switch" role="group" aria-label="Ordre de génération de la feuille Crew Bus">
+            <button type="button" data-order="grouped" aria-pressed="false" onclick="setCrewBusSheetOrder('grouped')">ARR / DEP</button>
+            <button type="button" data-order="chrono" aria-pressed="true" onclick="setCrewBusSheetOrder('chrono')">Chronologique</button>
+          </div>
+        </div>
         <div class="cb26-manifest-wrap"><div class="cb26-manifest-heading"><strong>Sélection Crew Bus</strong><span id="crewbus-selection-summary">0 vol sélectionné</span></div><div id="crewbus-selected-list" class="cb26-manifest-list"><div class="crewbus-selected-empty"><strong>Aucun vol sélectionné</strong><small>Ajoutez des vols pour préparer le document.</small></div></div></div>
         <div class="cb26-notes wo-complementary-notes">
           <label for="crewbus-extra-notes">Informations complémentaires</label>
@@ -4506,13 +4538,18 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 </div>
 <div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
-    <div class="wo-simple-modal-icon">✨</div>
-    <div class="wo-simple-modal-kicker">WO-LGG · NOUVELLE INTERFACE</div>
-    <h2 id="wo-lgg-welcome-title">Bienvenue !</h2>
-    <p>Bienvenue sur notre nouvelle interface <strong>Simplified</strong> !</p>
-    <p>Nous avons repensé l’espace de travail pour te proposer une expérience plus claire et plus agréable.</p>
-    <p>Une question ou une difficulté ? N’hésite pas à t’adresser au <strong>fondateur du site</strong>.</p>
-    <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir la nouvelle interface →</button>
+    <div class="wo-simple-modal-icon">🚀</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V26</div>
+    <h2 id="wo-lgg-welcome-title">Nouvelle mise à jour !</h2>
+    <p><strong>Voici nos nouveautés</strong> pour rendre la préparation des opérations encore plus simple.</p>
+    <div class="wo-update-notes">
+      <div><span>🚌</span><p><strong>Crew Bus : nouvel ordre d’impression</strong><small>Choisis ARR puis DEP, ou un classement entièrement chronologique grâce au nouveau switch.</small></p></div>
+      <div><span>🍽️</span><p><strong>Nombre de crew par catering</strong><small>Ajoute ou corrige directement le nombre de crew sur chaque ligne de catering.</small></p></div>
+      <div><span>✈️</span><p><strong>Services aux avions : ajout au Catering</strong><small>Pour chaque départ, ajoute un catering TRAVELINN identifié par la mention (Uplift).</small></p></div>
+      <div><span>🛠️</span><p><strong>Une interface toujours plus pratique</strong><small>Les réglages et sélections existants sont conservés pendant ces améliorations.</small></p></div>
+    </div>
+    <p>Une question ou une difficulté ? Adresse-toi au <strong>fondateur du site</strong>.</p>
+    <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir les nouveautés →</button>
   </div>
 </div>
 <div id="wo-simplified-catering-modal" class="wo-simple-modal" aria-hidden="true">
@@ -6015,13 +6052,36 @@ async function woLggLogout(){
           '<span style="font-size:11px;color:#888;font-family:var(--mono)">' + cateringEscapeHtml(ct.company || '') + '</span>' +
           (ct.delivery ? '<span class="flight-time">📦 ' + cateringEscapeHtml(ct.delivery) + '</span>' : '') +
           (ct.departure ? '<span class="flight-time">✈ ' + cateringEscapeHtml(ct.departure) + '</span>' : '') +
-          (ct.crew ? '<span class="flight-stand">' + cateringEscapeHtml(ct.crew) + ' crew</span>' : '') +
+          '<label class="wo-catering-crew-editor" onclick="event.stopPropagation()"><span>Crew</span><input type="number" min="0" max="999" step="1" inputmode="numeric" aria-label="Nombre de crew pour ' + cateringEscapeHtml(ct.flight||'ce catering') + '" value="' + cateringEscapeHtml(ct.crew==null?'':ct.crew) + '" placeholder="—" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="woLggSetCateringCrew(' + index + ',this.value)"></label>' +
           verify +
         '</div>' +
+        (ct.uplift===true ? '<span class="wo-catering-uplift">(Uplift)</span>' : '') +
         (pending ? '' : '<button onclick="event.stopPropagation();printSingleCatering(' + index + ')" title="Imprimer cette worksheet" style="margin-left:auto;flex-shrink:0;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.35);border-radius:7px;color:#00e5a0;font-size:11px;font-weight:700;padding:6px 9px;cursor:pointer">🖨</button>') +
       '</div>';
     }).join('');
   }
+
+  function woLggSetCateringCrew(index,value){
+    const ct=Array.isArray(caterings)?caterings[index]:null;
+    if(!ct)return false;
+    const raw=String(value==null?'':value).trim();
+    if(raw!=='' && (!/^\d+$/.test(raw)||Number(raw)>999)){
+      alert('Indique un nombre de crew valide (0 à 999).');
+      if(typeof renderCaterings==='function')renderCaterings();
+      return false;
+    }
+    ct.crew=raw;
+    if(typeof window.woLggStoreCateringCrewCount==='function')window.woLggStoreCateringCrewCount(ct);
+    if(ct.uplift===true && typeof window.woLggStoreUpliftCatering==='function'){
+      window.woLggStoreUpliftCatering(ct);
+    }
+    if(typeof window.woLggPersistShiftSelectionMemory==='function'){
+      window.woLggPersistShiftSelectionMemory('catering-crew-updated');
+    }
+    if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('cateringCrew:'+String(ct.flight||index));
+    return true;
+  }
+  window.woLggSetCateringCrew=woLggSetCateringCrew;
 
   function toggleCatering(i) {
     const ct=caterings[i];
@@ -9461,6 +9521,9 @@ ${(function(){
   }
   function crewBusServiceCardHtml(f){
     const key=crewBusEscape(f.key);
+    const addToCateringAction=f.type==='dep'
+      ? '<button type="button" data-crewbus-action="add-target" data-target="catering">Ajouter au Catering</button>'
+      : '';
     const reg=crewBusEffectiveReg(f)||'IMMATRICULATION À COMPLÉTER';
     const timeRef=crewBusOperationalTime(f);
     const serviceTime=timeRef.time||f.eta||f.time||'—';
@@ -9483,6 +9546,7 @@ ${(function(){
       +'<button type="button" data-crewbus-action="add-target" data-target="crewbus">Ajouter au Crew Bus</button>'
       +'<button type="button" data-crewbus-action="add-target" data-target="cleaning">Ajouter au Cleaning</button>'
       +'<button type="button" data-crewbus-action="add-target" data-target="both">Ajouter aux deux</button>'
+      +addToCateringAction
       +'</div></div>'
       +'</div></article>';
   }
@@ -9493,6 +9557,48 @@ ${(function(){
     const destination=String(target||'').toLowerCase();
     const addToCrewBus=destination==='crewbus'||destination==='both';
     const addToCleaning=destination==='cleaning'||destination==='both';
+    const addToCatering=destination==='catering';
+    if(addToCatering){
+      if(f.type!=='dep')return false;
+      if(!Array.isArray(caterings)||typeof selectedCaterings==='undefined')return false;
+      const departureDate=toBrusselsDate(f.iso);
+      const departureTime=departureDate?brusselsHHMM(departureDate):(crewBusOperationalTime(f).time||f.eta||'');
+      const deliveryDate=departureDate?new Date(departureDate.getTime()-75*60000):null;
+      const shiftDateEl=document.getElementById('shift-date');
+      const fallbackDate=shiftDateEl&&shiftDateEl.value?new Date(shiftDateEl.value+'T12:00:00'):new Date();
+      const dateRef=deliveryDate||departureDate||fallbackDate;
+      const dateLabel=typeof simpleFormatCateringDate==='function'?simpleFormatCateringDate(dateRef):dateRef.toLocaleDateString('fr-BE');
+      const deliveryTime=deliveryDate?brusselsHHMM(deliveryDate):'';
+      const reg=String(crewBusEffectiveReg(f)||'').toUpperCase();
+      const flight=String(f.flight||'').toUpperCase();
+      let index=caterings.findIndex(function(ct){
+        return ct&&!ct.qtrRejected&&String(ct.flight||'').toUpperCase()===flight
+          &&String(ct.reg||'').toUpperCase()===reg;
+      });
+      const upliftItem={
+        date:dateLabel,company:'TRAVELINN',reg:reg,flight:flight,
+        delivery:deliveryTime,departure:departureTime,crew:'',
+        stand:f.stand||'',deliveryEpoch:deliveryDate?deliveryDate.getTime():null,
+        departureEpoch:departureDate?departureDate.getTime():null,
+        autoFromServiceFlight:true,uplift:true,qtrNeedsVerification:false,
+        qtrVerified:true,qtrRejected:false,deliveryPending:!deliveryDate
+      };
+      if(index>=0){
+        caterings[index]=Object.assign({},caterings[index],upliftItem,{
+          crew:caterings[index].crew==null?'':caterings[index].crew
+        });
+      }else{
+        index=caterings.length;caterings.push(upliftItem);
+      }
+      selectedCaterings.add(index);
+      if(typeof window.woLggStoreUpliftCatering==='function')window.woLggStoreUpliftCatering(caterings[index]);
+      if(typeof renderCaterings==='function')renderCaterings();
+      if(typeof updateCateringCount==='function')updateCateringCount();
+      if(typeof window.woLggPersistShiftSelectionMemory==='function')window.woLggPersistShiftSelectionMemory('service-uplift-catering');
+      if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('serviceUpliftCatering:'+flight);
+      if(typeof renderCrewBusFlights==='function')renderCrewBusFlights();
+      return true;
+    }
     if(!addToCrewBus&&!addToCleaning)return false;
 
     if(addToCrewBus){
@@ -9850,26 +9956,34 @@ ${(function(){
       const cbCfg=crewBusShiftConfig[name];
       crewBusSelectedShift=cbCfg ? {name,time:cbCfg.start+'-'+cbCfg.end} : (s.crewBusSelectedShift||s.selectedShift);
     }
-    setTimeout(()=>{const q=document.getElementById('crewbus-sort');if(q)q.value=crewBusSort;document.querySelectorAll('.crewbus-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===crewBusFilter));if(woLggIsSimplifiedModeActive()&&typeof woLggRestoreServiceCleaningPromotions==='function')woLggRestoreServiceCleaningPromotions();renderCrewBusFlights();},0);
+    setTimeout(()=>{const q=document.getElementById('crewbus-sort');if(q)q.value=crewBusSort;document.querySelectorAll('.crewbus-filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===crewBusFilter));if(typeof updateCrewBusSheetOrderUI==='function')updateCrewBusSheetOrderUI();if(woLggIsSimplifiedModeActive()&&typeof woLggRestoreServiceCleaningPromotions==='function')woLggRestoreServiceCleaningPromotions();renderCrewBusFlights();},0);
   }
 
   let crewBusSheetOrder = (localStorage.getItem('lgg_crewbus_sheet_order') === 'grouped') ? 'grouped' : 'chrono';
   function updateCrewBusSheetOrderUI(){
-    const btn=document.getElementById('crewbus-order-toggle');
-    const label=document.getElementById('crewbus-order-toggle-label');
-    if(!btn||!label)return;
     const grouped=crewBusSheetOrder==='grouped';
-    btn.dataset.order=grouped?'grouped':'chrono';
-    btn.setAttribute('aria-pressed',grouped?'true':'false');
-    label.textContent=grouped?'ARR PUIS DEP':'Chronologique';
+    const label=document.getElementById('crewbus-order-toggle-label');
+    if(label)label.textContent=grouped?'ARR puis DEP':'Chronologique';
+    document.querySelectorAll('#crewbus-order-switch [data-order]').forEach(function(btn){
+      const active=btn.getAttribute('data-order')===(grouped?'grouped':'chrono');
+      btn.setAttribute('aria-pressed',active?'true':'false');
+      btn.classList.toggle('is-active',active);
+    });
   }
-  function toggleCrewBusSheetOrder(){
-    crewBusSheetOrder=crewBusSheetOrder==='chrono'?'grouped':'chrono';
+  function setCrewBusSheetOrder(order){
+    if(order!=='grouped'&&order!=='chrono')return;
+    if(crewBusSheetOrder===order){updateCrewBusSheetOrderUI();return;}
+    crewBusSheetOrder=order;
     try{localStorage.setItem('lgg_crewbus_sheet_order',crewBusSheetOrder)}catch(e){}
     updateCrewBusSheetOrderUI();
+    if(typeof renderCrewBusManifest==='function')renderCrewBusManifest();
     if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusSheetOrder');
   }
+  function toggleCrewBusSheetOrder(){
+    setCrewBusSheetOrder(crewBusSheetOrder==='chrono'?'grouped':'chrono');
+  }
   document.addEventListener('DOMContentLoaded',function(){updateCrewBusSheetOrderUI();});
+  window.setCrewBusSheetOrder=setCrewBusSheetOrder;
 
   function generateCrewBusSheet(){
     crewBusEnforceSimplifiedSelectionRules();
@@ -15104,11 +15218,76 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     });
     return match;
   }
+  function simpleUpliftCateringStorageKey(){
+    var dateEl=document.getElementById('shift-date');
+    var date=String(dateEl&&dateEl.value||todayBrusselsDateStr());
+    var shift=String((typeof selectedShift!=='undefined'&&selectedShift&&selectedShift.name)||'').toUpperCase();
+    return 'wo_lgg_uplift_caterings_v1_'+date+'_'+(shift||'NO_SHIFT');
+  }
+  window.woLggLoadUpliftCaterings=function(){
+    try{
+      var value=JSON.parse(localStorage.getItem(simpleUpliftCateringStorageKey())||'[]');
+      return Array.isArray(value)?value.filter(function(x){return x&&x.uplift===true;}):[];
+    }catch(e){return [];}
+  };
+  function simpleCateringCrewStorageKey(){
+    var dateEl=document.getElementById('shift-date');
+    var date=String(dateEl&&dateEl.value||todayBrusselsDateStr());
+    var shift=String((typeof selectedShift!=='undefined'&&selectedShift&&selectedShift.name)||'').toUpperCase();
+    return 'wo_lgg_catering_crew_counts_v1_'+date+'_'+(shift||'NO_SHIFT');
+  }
+  window.woLggLoadCateringCrewCounts=function(){
+    try{
+      var value=JSON.parse(localStorage.getItem(simpleCateringCrewStorageKey())||'{}');
+      return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    }catch(e){return {};}
+  };
+  window.woLggStoreCateringCrewCount=function(item){
+    if(!item||!item.flight)return false;
+    try{
+      var values=window.woLggLoadCateringCrewCounts();
+      var key=String(item.flight||'').toUpperCase()+'|'+String(item.reg||'').toUpperCase();
+      var crew=String(item.crew==null?'':item.crew).trim();
+      if(crew==='')delete values[key];else values[key]=crew;
+      localStorage.setItem(simpleCateringCrewStorageKey(),JSON.stringify(values));
+      return true;
+    }catch(e){console.warn('Catering crew storage:',e);return false;}
+  };
+
+  window.woLggStoreUpliftCatering=function(item){
+    if(!item||!item.flight)return false;
+    try{
+      var rows=window.woLggLoadUpliftCaterings();
+      var key=String(item.flight||'').toUpperCase()+'|'+String(item.reg||'').toUpperCase();
+      var idx=rows.findIndex(function(x){return String(x.flight||'').toUpperCase()+'|'+String(x.reg||'').toUpperCase()===key;});
+      var copy=Object.assign({},item,{company:'TRAVELINN',uplift:true});
+      if(idx>=0)rows[idx]=Object.assign({},rows[idx],copy);else rows.push(copy);
+      localStorage.setItem(simpleUpliftCateringStorageKey(),JSON.stringify(rows));
+      return true;
+    }catch(e){console.warn('Uplift catering storage:',e);return false;}
+  };
+
   function simpleBuildAutoCaterings(){
     var departures=simpleFidsArray(typeof lastDepartures!=='undefined'?lastDepartures:null,'departures');
     var arrivals=simpleFidsArray(typeof lastArrivals!=='undefined'?lastArrivals:null,'arrivals');
     var cateringWindow=simpleShiftCateringWindow();
     var rows=[],seen=new Set();
+    var existingUplifts=[];
+    var preservedCrewCounts={};
+    try{
+      var savedCrewCounts=typeof window.woLggLoadCateringCrewCounts==='function'?window.woLggLoadCateringCrewCounts():{};
+      Object.keys(savedCrewCounts).forEach(function(k){preservedCrewCounts[k]=savedCrewCounts[k];});
+      (typeof caterings!=='undefined'&&Array.isArray(caterings)?caterings:[]).forEach(function(ct){
+        if(!ct||ct.crew==null||String(ct.crew).trim()==='')return;
+        var k=String(ct.flight||'').toUpperCase()+'|'+String(ct.reg||'').toUpperCase();
+        if(k!=='|')preservedCrewCounts[k]=String(ct.crew);
+      });
+      var memoryUplifts=typeof window.woLggLoadUpliftCaterings==='function'?window.woLggLoadUpliftCaterings():[];
+      existingUplifts=memoryUplifts.concat((typeof caterings!=='undefined'&&Array.isArray(caterings)?caterings:[]).filter(function(x){return x&&x.uplift===true;}));
+      var upliftMap=new Map();
+      existingUplifts.forEach(function(x){var k=String(x.flight||'').toUpperCase()+'|'+String(x.reg||'').toUpperCase();if(k!=='|')upliftMap.set(k,x);});
+      existingUplifts=Array.from(upliftMap.values());
+    }catch(e){existingUplifts=[];}
     if(!cateringWindow){
       if(typeof caterings!=='undefined')caterings=[];
       if(typeof selectedCaterings!=='undefined')selectedCaterings=new Set();
@@ -15150,6 +15329,31 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
     });
     rows.sort(function(a,b){
       return (Number(a.deliveryEpoch)||Number.MAX_SAFE_INTEGER)-(Number(b.deliveryEpoch)||Number.MAX_SAFE_INTEGER) || (Number(a.departureEpoch)||0)-(Number(b.departureEpoch)||0) || String(a.flight).localeCompare(String(b.flight));
+    });
+    // Réinjecter les lignes TRAVELINN (Uplift) choisies depuis Services aux avions.
+    // Elles ne disparaissent pas lors d'une actualisation FIDS.
+    existingUplifts.forEach(function(up){
+      var flight=String(up.flight||'').toUpperCase(),reg=String(up.reg||'').toUpperCase();
+      if(!flight)return;
+      var currentDeparture=departures.some(function(raw){
+        var rf=simpleRawText(raw,['flightNumber','flightPax','flight','callsign']).toUpperCase();
+        var rr=simpleRawText(raw,['aircraftRegistration','registration','reg']).toUpperCase();
+        var dt=simpleDepartureDate(raw);
+        return rf===flight&&(!reg||rr===reg)&&dt&&dt>=cateringWindow.start&&dt<cateringWindow.end;
+      });
+      if(!currentDeparture)return;
+      var match=rows.find(function(row){return String(row.flight||'').toUpperCase()===flight&&String(row.reg||'').toUpperCase()===reg;});
+      if(match){
+        match.company='TRAVELINN';match.uplift=true;
+        if(up.crew!=null&&String(up.crew)!=='')match.crew=String(up.crew);
+      }else{
+        rows.push(Object.assign({},up,{company:'TRAVELINN',uplift:true}));
+      }
+    });
+    // Réappliquer les nombres de crew mémorisés pour cette date et ce shift.
+    rows.forEach(function(row){
+      var k=String(row.flight||'').toUpperCase()+'|'+String(row.reg||'').toUpperCase();
+      if(Object.prototype.hasOwnProperty.call(preservedCrewCounts,k))row.crew=preservedCrewCounts[k];
     });
     qtrUndoItems.forEach(function(item){clearTimeout(item.timer);});qtrUndoItems=[];simpleRenderQtrUndo();
     caterings=rows;
@@ -15493,27 +15697,29 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   window.woLggSetInterfaceMode('simplified',true);
   updateSwitch();
 
-  // La bienvenue réapparaît à chaque nouvelle ouverture pendant les 48 h
-  // qui suivent la première ouverture de cette version sur l'appareil.
+  // Notes de version : un identifiant unique par mise à jour publiée.
+  // Le pop-up réapparaît à chaque ouverture pendant 48 h après la première
+  // visite de cette version sur l'appareil. Pour la prochaine mise à jour,
+  // changer RELEASE_ID et adapter le contenu du pop-up ci-dessus.
   (function showWelcomeFor48Hours(){
-    var key='wo_lgg_simplified_welcome_started_at_v2';
+    var RELEASE_ID='2026-12-26-v26';
+    var key='wo_lgg_release_started_at_'+RELEASE_ID;
     var now=Date.now();
     var startedAt=0;
     try{
       var saved=localStorage.getItem(key);
       startedAt=saved?Number(saved):0;
-      // Une nouvelle version démarre sa propre fenêtre de bienvenue de 48 h.
       if(!Number.isFinite(startedAt)||startedAt<=0||startedAt>now){
         startedAt=now;
         localStorage.setItem(key,String(startedAt));
       }
     }catch(error){
-      if(window.__woLggWelcomeShownThisPage)return;
-      window.__woLggWelcomeShownThisPage=true;
+      if(window.__woLggReleaseShownThisPage)return;
+      window.__woLggReleaseShownThisPage=true;
       startedAt=now;
     }
-    var welcomeWindow=48*60*60*1000;
-    if(now>=startedAt && now-startedAt<welcomeWindow){
+    var releaseWindow=48*60*60*1000;
+    if(now>=startedAt && now-startedAt<releaseWindow){
       window.setTimeout(function(){showModal('wo-lgg-welcome-modal');},520);
     }
   })();
@@ -16966,6 +17172,7 @@ body[data-wo-mode="simplified"] #step-4 .cb-friend-row-actions button{min-height
     var qtr=company==='QTR'||flight.indexOf('QTR')===0;
     var item={date:typeof simpleFormatCateringDate==='function'?simpleFormatCateringDate(dateObj):dateObj.toLocaleDateString('fr-BE'),company:company,reg:reg,flight:flight,delivery:delivery,departure:departure,crew:crew,stand:'',manualCatering:true,qtrNeedsVerification:qtr,qtrVerified:false,qtrRejected:false,deliveryPending:false};
     var index=caterings.length;caterings.push(item);if(!qtr)selectedCaterings.add(index);
+    if(typeof window.woLggStoreCateringCrewCount==='function'&&String(item.crew||'')!=='')window.woLggStoreCateringCrewCount(item);
     if(typeof renderCaterings==='function')renderCaterings();if(typeof updateCateringCount==='function')updateCateringCount();
     if(typeof window.woLggPersistShiftSelectionMemory==='function')window.woLggPersistShiftSelectionMemory('manual-catering-added');
     persistQuickEdits('manualCatering');
