@@ -3642,6 +3642,48 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   #step-4 .cb26-visible-order-bar .cb26-order-switch button{flex:1;min-width:0}
 }
 </style>
+<style id="wo-lgg-v28-independent-crewbus-switch">
+/* Only the compact two-choice switch remains; no surrounding title/card. */
+#step-4 .cb26-order-switch-wrap{
+  display:flex!important;justify-content:flex-end;align-items:center;
+  width:100%;margin:0 0 9px;padding:0;box-sizing:border-box;
+}
+#step-4 .cb26-independent-order-switch{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;gap:0;width:min(258px,100%);min-width:0;padding:3px;overflow:hidden;
+  border:1px solid rgba(143,168,255,.18);border-radius:10px;
+  background:rgba(5,12,22,.58);box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
+}
+#step-4 .cb26-independent-order-switch::before{
+  content:"";position:absolute;z-index:0;top:3px;bottom:3px;left:3px;
+  width:calc((100% - 6px)/2);border:1px solid rgba(120,201,193,.34);border-radius:7px;
+  background:linear-gradient(180deg,rgba(120,201,193,.23),rgba(66,160,148,.15));
+  box-shadow:0 2px 9px rgba(20,120,112,.12),inset 0 0 0 1px rgba(120,201,193,.06);
+  transform:translateX(0);
+  transition:transform .28s cubic-bezier(.22,.75,.25,1);pointer-events:none;
+}
+#step-4 .cb26-independent-order-switch[data-active-order="chrono"]::before{transform:translateX(100%)}
+#step-4 .cb26-independent-order-switch button{
+  position:relative;z-index:1;appearance:none;-webkit-appearance:none;display:inline-flex;
+  align-items:center;justify-content:center;width:100%;min-width:0;height:30px;margin:0;padding:0 8px;
+  border:1px solid transparent;border-radius:7px;background:transparent;box-shadow:none;
+  color:var(--t2);font:800 9px/1 var(--mono,monospace);letter-spacing:.25px;
+  white-space:nowrap;cursor:pointer;touch-action:manipulation;
+  transition:color .16s ease,background .16s ease,border-color .16s ease;
+}
+#step-4 .cb26-independent-order-switch button:hover{background:rgba(255,255,255,.045);color:var(--t1)}
+#step-4 .cb26-independent-order-switch button[aria-pressed="true"]{color:#baf0e8}
+#step-4 .cb26-independent-order-switch button:focus-visible{outline:2px solid rgba(120,201,193,.6);outline-offset:2px}
+@media(max-width:560px){
+  #step-4 .cb26-order-switch-wrap{justify-content:flex-end;margin-bottom:8px}
+  #step-4 .cb26-independent-order-switch{width:min(258px,100%)}
+  #step-4 .cb26-independent-order-switch button{height:31px}
+}
+@media(prefers-reduced-motion:reduce){
+  #step-4 .cb26-independent-order-switch::before,
+  #step-4 .cb26-independent-order-switch button{transition:none}
+}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -4496,16 +4538,12 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     <label class="cb26-search" id="crewbus-search-panel"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 5 5"/></svg><input id="crewbus-search" type="search" autocomplete="off" placeholder="Rechercher un vol, une immatriculation, un handler…" oninput="renderCrewBusFlights()"><button type="button" aria-label="Effacer" onclick="document.getElementById('crewbus-search').value='';renderCrewBusFlights()">×</button></label>
   </section>
 
-  <section class="cb26-visible-order-bar" aria-label="Ordre de génération de la feuille Crew Bus">
-    <div class="cb26-visible-order-copy">
-      <span>ORDRE DE LA FEUILLE CREW BUS</span>
-      <strong id="crewbus-order-toggle-label" class="cb26-order-current">Chronologique</strong>
+  <div class="cb26-order-switch-wrap" aria-label="Ordre de la feuille Crew Bus">
+    <div id="crewbus-order-switch" class="cb26-independent-order-switch" role="group" aria-label="Choisir l'ordre de la feuille Crew Bus" data-active-order="chrono">
+      <button type="button" data-crewbus-order="grouped" aria-pressed="false" onclick="window.woLggSetCrewBusSheetOrder('grouped')">ARR / DEP</button>
+      <button type="button" data-crewbus-order="chrono" aria-pressed="true" onclick="window.woLggSetCrewBusSheetOrder('chrono')">Chronologique</button>
     </div>
-    <div id="crewbus-order-switch" class="wo-notes-target-switch cb26-order-switch" role="group" aria-label="Ordre de génération de la feuille Crew Bus">
-      <button type="button" data-order="grouped" aria-pressed="false" onclick="setCrewBusSheetOrder('grouped')">ARR / DEP</button>
-      <button type="button" data-order="chrono" aria-pressed="true" onclick="setCrewBusSheetOrder('chrono')">Chronologique</button>
-    </div>
-  </section>
+  </div>
   <div class="cb26-layout">
     <main class="cb26-main" id="crewbus-flight-list" aria-live="polite">
       <div class="cb26-flight-panels">
@@ -4582,15 +4620,13 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 </div>
 <div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
-    <div class="wo-simple-modal-icon">🚀</div>
-    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V26</div>
+    <div class="wo-simple-modal-icon">🚌</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V28</div>
     <h2 id="wo-lgg-welcome-title">Nouvelle mise à jour !</h2>
-    <p><strong>Voici nos nouveautés</strong> pour rendre la préparation des opérations encore plus simple.</p>
+    <p><strong>Voici les nouveautés de cette version.</strong></p>
     <div class="wo-update-notes">
-      <div><span>🚌</span><p><strong>Crew Bus : nouvel ordre d’impression</strong><small>Choisis ARR puis DEP, ou un classement entièrement chronologique grâce au nouveau switch.</small></p></div>
-      <div><span>🍽️</span><p><strong>Nombre de crew par catering</strong><small>Ajoute ou corrige directement le nombre de crew sur chaque ligne de catering.</small></p></div>
-      <div><span>✈️</span><p><strong>Services aux avions : ajout au Catering</strong><small>Pour chaque départ, ajoute un catering TRAVELINN identifié par la mention (Uplift).</small></p></div>
-      <div><span>🛠️</span><p><strong>Une interface toujours plus pratique</strong><small>Les réglages et sélections existants sont conservés pendant ces améliorations.</small></p></div>
+      <div><span>↔️</span><p><strong>Switch Crew Bus indépendant</strong><small>ARR / DEP et Chronologique disposent maintenant de leur propre commande, sans interférer avec OPS / Dispatch / Les deux.</small></p></div>
+      <div><span>✨</span><p><strong>Affichage simplifié</strong><small>Le cadre « Ordre de la feuille Crew Bus » a été supprimé : seul le petit switch reste visible au-dessus des listes.</small></p></div>
     </div>
     <p>Une question ou une difficulté ? Adresse-toi au <strong>fondateur du site</strong>.</p>
     <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir les nouveautés →</button>
@@ -10006,28 +10042,31 @@ ${(function(){
   let crewBusSheetOrder = (localStorage.getItem('lgg_crewbus_sheet_order') === 'grouped') ? 'grouped' : 'chrono';
   function updateCrewBusSheetOrderUI(){
     const grouped=crewBusSheetOrder==='grouped';
-    const label=document.getElementById('crewbus-order-toggle-label');
-    if(label)label.textContent=grouped?'ARR puis DEP':'Chronologique';
-    document.querySelectorAll('#crewbus-order-switch [data-order]').forEach(function(btn){
-      const active=btn.getAttribute('data-order')===(grouped?'grouped':'chrono');
+    const switchEl=document.getElementById('crewbus-order-switch');
+    if(!switchEl)return;
+    switchEl.setAttribute('data-active-order',grouped?'grouped':'chrono');
+    switchEl.querySelectorAll('[data-crewbus-order]').forEach(function(btn){
+      const active=btn.getAttribute('data-crewbus-order')===(grouped?'grouped':'chrono');
       btn.setAttribute('aria-pressed',active?'true':'false');
       btn.classList.toggle('is-active',active);
     });
   }
   function setCrewBusSheetOrder(order){
-    if(order!=='grouped'&&order!=='chrono')return;
-    if(crewBusSheetOrder===order){updateCrewBusSheetOrderUI();return;}
+    order=String(order||'').toLowerCase();
+    if(order!=='grouped'&&order!=='chrono')return false;
     crewBusSheetOrder=order;
     try{localStorage.setItem('lgg_crewbus_sheet_order',crewBusSheetOrder)}catch(e){}
     updateCrewBusSheetOrderUI();
     if(typeof renderCrewBusManifest==='function')renderCrewBusManifest();
     if(typeof woLggMarkWorkChanged==='function')woLggMarkWorkChanged('crewBusSheetOrder');
+    return true;
   }
   function toggleCrewBusSheetOrder(){
     setCrewBusSheetOrder(crewBusSheetOrder==='chrono'?'grouped':'chrono');
   }
   document.addEventListener('DOMContentLoaded',function(){updateCrewBusSheetOrderUI();});
   window.setCrewBusSheetOrder=setCrewBusSheetOrder;
+  window.woLggSetCrewBusSheetOrder=setCrewBusSheetOrder;
 
   function generateCrewBusSheet(){
     crewBusEnforceSimplifiedSelectionRules();
@@ -15746,7 +15785,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   // visite de cette version sur l'appareil. Pour la prochaine mise à jour,
   // changer RELEASE_ID et adapter le contenu du pop-up ci-dessus.
   (function showWelcomeFor48Hours(){
-    var RELEASE_ID='2026-12-26-v26';
+    var RELEASE_ID='2026-12-26-v28';
     var key='wo_lgg_release_started_at_'+RELEASE_ID;
     var now=Date.now();
     var startedAt=0;
