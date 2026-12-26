@@ -3684,6 +3684,46 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   #step-4 .cb26-independent-order-switch button{transition:none}
 }
 </style>
+<style id="wo-lgg-v29-crewbus-hitbox">
+#step-4 .cb26-independent-order-switch{
+  display:flex!important;
+  align-items:stretch!important;
+  justify-content:stretch!important;
+  gap:0!important;
+  padding:3px!important;
+  min-height:42px!important;
+  touch-action:manipulation;
+}
+#step-4 .cb26-independent-order-switch button{
+  position:relative!important;
+  z-index:3!important;
+  display:flex!important;
+  flex:1 1 50%!important;
+  align-self:stretch!important;
+  width:50%!important;
+  min-width:0!important;
+  min-height:36px!important;
+  height:auto!important;
+  margin:0!important;
+  padding:0 10px!important;
+  box-sizing:border-box!important;
+  pointer-events:auto!important;
+  touch-action:manipulation!important;
+  -webkit-tap-highlight-color:rgba(120,201,193,.18);
+  cursor:pointer!important;
+}
+#step-4 .cb26-independent-order-switch::before{
+  z-index:1!important;
+  pointer-events:none!important;
+}
+#step-4 .cb26-independent-order-switch button *{
+  pointer-events:none;
+}
+@media(max-width:560px){
+  #step-4 .cb26-independent-order-switch{width:min(290px,100%)!important;min-height:44px!important}
+  #step-4 .cb26-independent-order-switch button{min-height:38px!important;font-size:10px!important}
+}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -4621,12 +4661,11 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 <div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
     <div class="wo-simple-modal-icon">🚌</div>
-    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V28</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V29</div>
     <h2 id="wo-lgg-welcome-title">Nouvelle mise à jour !</h2>
-    <p><strong>Voici les nouveautés de cette version.</strong></p>
+    <p><strong>Voici la nouveauté de cette version.</strong></p>
     <div class="wo-update-notes">
-      <div><span>↔️</span><p><strong>Switch Crew Bus indépendant</strong><small>ARR / DEP et Chronologique disposent maintenant de leur propre commande, sans interférer avec OPS / Dispatch / Les deux.</small></p></div>
-      <div><span>✨</span><p><strong>Affichage simplifié</strong><small>Le cadre « Ordre de la feuille Crew Bus » a été supprimé : seul le petit switch reste visible au-dessus des listes.</small></p></div>
+      <div><span>👆</span><p><strong>Zone cliquable du switch Crew Bus agrandie</strong><small>Les deux choix, ARR / DEP et Chronologique, sont maintenant entièrement cliquables sur toute leur surface, notamment sur iPhone.</small></p></div>
     </div>
     <p>Une question ou une difficulté ? Adresse-toi au <strong>fondateur du site</strong>.</p>
     <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir les nouveautés →</button>
@@ -15785,7 +15824,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   // visite de cette version sur l'appareil. Pour la prochaine mise à jour,
   // changer RELEASE_ID et adapter le contenu du pop-up ci-dessus.
   (function showWelcomeFor48Hours(){
-    var RELEASE_ID='2026-12-26-v28';
+    var RELEASE_ID='2026-12-26-v29';
     var key='wo_lgg_release_started_at_'+RELEASE_ID;
     var now=Date.now();
     var startedAt=0;
