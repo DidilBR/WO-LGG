@@ -3747,6 +3747,128 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 #step-4 #crewbus-order-switch::before{z-index:0!important;pointer-events:none!important}
 #step-4 #crewbus-order-switch button[data-crewbus-order] *{pointer-events:none!important}
 </style>
+<style id="wo-lgg-v31-polish-history">
+#step-4 #crewbus-order-switch.cb26-independent-order-switch{
+  position:relative!important;z-index:5!important;isolation:isolate!important;
+  display:flex!important;align-items:stretch!important;gap:0!important;
+  width:min(290px,100%)!important;min-height:44px!important;padding:3px!important;
+  border:1px solid rgba(143,168,255,.18)!important;border-radius:10px!important;
+  background:rgba(5,12,22,.72)!important;overflow:hidden!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+}
+#step-4 #crewbus-order-switch .cb26-order-choice{
+  position:relative!important;z-index:2!important;display:flex!important;flex:1 1 50%!important;
+  min-width:0!important;min-height:38px!important;margin:0!important;padding:0!important;
+  align-items:stretch!important;justify-content:stretch!important;cursor:pointer!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+  -webkit-tap-highlight-color:rgba(120,201,193,.2)!important;user-select:none!important;
+}
+#step-4 #crewbus-order-switch .cb26-order-choice input{
+  position:absolute!important;left:8px!important;top:50%!important;
+  width:1px!important;height:1px!important;margin:0!important;padding:0!important;
+  opacity:.001!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;
+  clip-path:inset(50%)!important;pointer-events:none!important;
+}
+#step-4 #crewbus-order-switch .cb26-order-choice span{
+  position:relative!important;z-index:2!important;display:flex!important;flex:1 1 auto!important;
+  min-width:0!important;min-height:38px!important;align-items:center!important;justify-content:center!important;
+  padding:0 10px!important;border:1px solid transparent!important;border-radius:7px!important;
+  background:transparent!important;color:var(--t2)!important;
+  font:800 9px/1 var(--mono,monospace)!important;letter-spacing:.25px!important;
+  white-space:nowrap!important;pointer-events:none!important;
+}
+#step-4 #crewbus-order-switch .cb26-order-choice input:checked+span{color:#baf0e8!important}
+#step-4 #crewbus-order-switch[data-active-order="grouped"]::before,
+#step-4 #crewbus-order-switch[data-active-order="chrono"]::before{
+  content:""!important;position:absolute!important;z-index:1!important;top:3px!important;bottom:3px!important;left:3px!important;
+  width:calc((100% - 6px)/2)!important;border:1px solid rgba(120,201,193,.34)!important;border-radius:7px!important;
+  background:linear-gradient(180deg,rgba(120,201,193,.23),rgba(66,160,148,.15))!important;
+  box-shadow:0 2px 9px rgba(20,120,112,.12),inset 0 0 0 1px rgba(120,201,193,.06)!important;
+  pointer-events:none!important;transition:transform .28s cubic-bezier(.22,.75,.25,1)!important;
+}
+#step-4 #crewbus-order-switch[data-active-order="grouped"]::before{transform:translateX(0)!important}
+#step-4 #crewbus-order-switch[data-active-order="chrono"]::before{transform:translateX(100%)!important}
+#step-4 #crewbus-order-switch .cb26-order-choice:focus-within span{outline:2px solid rgba(120,201,193,.55)!important;outline-offset:-2px!important}
+@media(max-width:560px){
+  #step-4 .cb26-order-switch-wrap{position:relative!important;z-index:30!important}
+  #step-4 #crewbus-order-switch{width:min(290px,100%)!important;min-height:46px!important}
+  #step-4 #crewbus-order-switch .cb26-order-choice,
+  #step-4 #crewbus-order-switch .cb26-order-choice span{min-height:40px!important}
+}
+
+#wo-lgg-update-history-modal .wo-update-history-card{
+  width:min(620px,100%);max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;
+}
+#wo-lgg-update-history-modal .wo-version-history{display:grid;gap:9px;margin:14px 0 8px;text-align:left}
+#wo-lgg-update-history-modal .wo-version-entry{
+  padding:11px 12px;border:1px solid rgba(120,201,193,.16);border-radius:11px;
+  background:rgba(255,255,255,.025);
+}
+#wo-lgg-update-history-modal .wo-version-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#wo-lgg-update-history-modal .wo-version-head strong{
+  display:inline-flex;align-items:center;justify-content:center;min-width:42px;padding:5px 8px;
+  border:1px solid rgba(120,201,193,.24);border-radius:7px;background:rgba(120,201,193,.08);
+  color:#aee9df;font:900 10px/1 var(--mono,monospace)
+}
+#wo-lgg-update-history-modal .wo-version-head span{color:var(--t3);font:700 8px/1 var(--mono,monospace)}
+#wo-lgg-update-history-modal .wo-version-head i{
+  margin-left:auto;padding:4px 7px;border-radius:999px;background:rgba(0,220,150,.08);
+  color:#73ddb3;font:800 7px/1 var(--mono,monospace);font-style:normal;text-transform:uppercase
+}
+#wo-lgg-update-history-modal .wo-version-entry ul{margin:8px 0 0;padding-left:17px}
+#wo-lgg-update-history-modal .wo-version-entry li{margin:4px 0;color:#bdc9cb;font-size:10px;line-height:1.55}
+@media(max-width:600px){#wo-lgg-update-history-modal .wo-update-history-card{padding:20px 16px;max-height:88dvh}}
+
+#wo-lgg-devices-overlay[aria-hidden="true"]{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#wo-lgg-devices-overlay.open[aria-hidden="false"]{display:flex!important;visibility:visible!important}
+
+#catering-list .flight-card{
+  display:grid!important;grid-template-columns:22px minmax(0,1fr) auto!important;
+  align-items:center!important;gap:9px!important;
+}
+#catering-list .flight-card>.check{grid-column:1!important;grid-row:1!important}
+#catering-list .flight-card>.flight-info{
+  grid-column:2!important;grid-row:1!important;min-width:0!important;width:auto!important;
+  display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;
+}
+#catering-list .flight-card>.wo-catering-row-actions{
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;align-self:center!important;
+  display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-end!important;
+  gap:7px!important;min-width:0!important;margin:0!important;padding:0!important;
+  background:transparent!important;pointer-events:auto!important;
+}
+#catering-list .wo-catering-crew-editor{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;
+  margin:0!important;padding:4px 6px!important;min-height:31px!important;
+  border:1px solid rgba(120,201,193,.22)!important;border-radius:9px!important;
+  background:linear-gradient(180deg,rgba(120,201,193,.09),rgba(120,201,193,.035))!important;
+  color:#a9c2c3!important;font:800 8px/1 var(--mono,monospace)!important;white-space:nowrap!important;cursor:text!important;
+}
+#catering-list .wo-catering-crew-editor>span{font-size:7px!important;letter-spacing:.8px!important;color:#88a5a8!important}
+#catering-list .wo-catering-crew-editor input{
+  width:39px!important;min-width:39px!important;height:23px!important;padding:0 2px!important;
+  border:1px solid rgba(120,201,193,.20)!important;border-radius:6px!important;
+  background:rgba(5,12,18,.62)!important;color:#e3f2ef!important;
+  font:850 10px/1 var(--mono,monospace)!important;text-align:center!important;outline:none!important;
+}
+#catering-list .wo-catering-crew-editor input:focus{
+  border-color:rgba(120,201,193,.6)!important;box-shadow:0 0 0 2px rgba(120,201,193,.10)!important;
+}
+#catering-list .wo-catering-print{
+  display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:31px!important;
+  margin:0!important;padding:0!important;border:1px solid rgba(0,229,160,.28)!important;border-radius:8px!important;
+  background:rgba(0,229,160,.08)!important;color:#72e5b7!important;font-size:12px!important;cursor:pointer!important;
+}
+#catering-list .wo-catering-uplift{margin:0!important;align-self:center!important}
+@media(max-width:560px){
+  #catering-list .flight-card{grid-template-columns:22px minmax(0,1fr)!important;gap:7px!important}
+  #catering-list .flight-card>.flight-info{grid-column:2!important;grid-row:1!important}
+  #catering-list .flight-card>.wo-catering-row-actions{
+    grid-column:2!important;grid-row:2!important;justify-self:end!important;flex-direction:row!important;margin-top:3px!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){#step-4 #crewbus-order-switch::before{transition:none!important}}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -3865,6 +3987,9 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
       <button type="button" class="app-menu-item" id="app-menu-edit-item" onclick="closeAppHeaderMenu();openEditModeLauncher()">
         <span class="app-menu-item-icon">&#9998;</span><span><b>Mode édition</b><small>Modifier un vol ou créer une worksheet</small></span>
       </button>
+      <button type="button" class="app-menu-item" onclick="closeAppHeaderMenu();woLggOpenUpdateHistory()">
+        <span class="app-menu-item-icon">🕘</span><span><b>Historique des mises à jour</b><small>Consulter les nouveautés de chaque version</small></span>
+      </button>
       <button type="button" class="app-menu-item" onclick="closeAppHeaderMenu();openConnectedDevices()">
         <span class="app-menu-item-icon">&#128421;</span><span><b>Appareils connectés</b><small>Gérer les sessions sur téléphone et ordinateur</small></span>
       </button>
@@ -3937,7 +4062,7 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
     </section>
   </div>
 
-<div id="wo-lgg-devices-overlay" aria-hidden="true">
+<div id="wo-lgg-devices-overlay" aria-hidden="true" style="display:none;visibility:hidden">
   <section class="wo-devices-card" role="dialog" aria-modal="true" aria-labelledby="wo-devices-title">
     <div class="wo-devices-head">
       <div><div class="wo-devices-kicker">WO-LGG · SESSION</div><div class="wo-devices-title" id="wo-devices-title">Appareils connectés</div><div class="wo-devices-sub">Déconnecte à distance un téléphone ou un ordinateur connecté à ton compte.</div></div>
@@ -4602,9 +4727,15 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   </section>
 
   <div class="cb26-order-switch-wrap" aria-label="Ordre de la feuille Crew Bus">
-    <div id="crewbus-order-switch" class="cb26-independent-order-switch" role="group" aria-label="Choisir l'ordre de la feuille Crew Bus" data-active-order="chrono">
-      <button type="button" data-crewbus-order="grouped" aria-pressed="false" onclick="window.woLggSetCrewBusSheetOrder('grouped')">ARR / DEP</button>
-      <button type="button" data-crewbus-order="chrono" aria-pressed="true" onclick="window.woLggSetCrewBusSheetOrder('chrono')">Chronologique</button>
+    <div id="crewbus-order-switch" class="cb26-independent-order-switch" role="radiogroup" aria-label="Choisir l'ordre de la feuille Crew Bus" data-active-order="chrono">
+      <label class="cb26-order-choice">
+        <input type="radio" name="crewbus-sheet-order" value="grouped" aria-label="ARR puis DEP" onchange="window.woLggSetCrewBusSheetOrder(this.value)">
+        <span>ARR / DEP</span>
+      </label>
+      <label class="cb26-order-choice">
+        <input type="radio" name="crewbus-sheet-order" value="chrono" aria-label="Chronologique" onchange="window.woLggSetCrewBusSheetOrder(this.value)">
+        <span>Chronologique</span>
+      </label>
     </div>
   </div>
   <div class="cb26-layout">
@@ -4683,15 +4814,69 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 </div>
 <div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
-    <div class="wo-simple-modal-icon">🚌</div>
-    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V30</div>
+    <div class="wo-simple-modal-icon">✨</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V32</div>
     <h2 id="wo-lgg-welcome-title">Nouvelle mise à jour !</h2>
-    <p><strong>Voici la nouveauté de cette version.</strong></p>
+    <p><strong>Voici les nouveautés de cette version.</strong></p>
     <div class="wo-update-notes">
-      <div><span>📱</span><p><strong>Switch Crew Bus : compatibilité tactile renforcée</strong><small>Correction de la détection des appuis sur iPhone. Les deux choix ARR / DEP et Chronologique disposent d'une zone tactile complète.</small></p></div>
+      <div><span>📱</span><p><strong>Switch Crew Bus repensé pour iPhone</strong><small>Les choix ARR / DEP et Chronologique utilisent maintenant de vrais contrôles radio natifs : toute la surface de chaque option est sélectionnable.</small></p></div>
+      <div><span>🕘</span><p><strong>Historique des mises à jour</strong><small>Retrouve les nouveautés des versions V26 à V31 directement depuis le menu principal.</small></p></div>
+      <div><span>🍽️</span><p><strong>Champ Crew amélioré</strong><small>Le nombre de crew est désormais aligné à droite et intégré au style des lignes Catering.</small></p></div>
+      <div><span>🛠️</span><p><strong>Ouverture plus propre</strong><small>Correction de l'apparition fugace du panneau Appareils connectés au chargement.</small></p></div>
+      <div><span>🍽️</span><p><strong>Worksheet Catering corrigée</strong><small>Pour les Catering ajoutés manuellement ou issus de la liste Catering, seule la case CATERING est surlignée en jaune. Désinfection et Laundry restent décochées.</small></p></div>
     </div>
     <p>Une question ou une difficulté ? Adresse-toi au <strong>fondateur du site</strong>.</p>
     <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir les nouveautés →</button>
+  </div>
+</div>
+<div id="wo-lgg-update-history-modal" class="wo-simple-modal wo-update-history-modal" aria-hidden="true">
+  <div class="wo-simple-modal-card wo-update-history-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-update-history-title">
+    <div class="wo-simple-modal-icon">🕘</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · JOURNAL DES VERSIONS</div>
+    <h2 id="wo-lgg-update-history-title">Historique des mises à jour</h2>
+    <p>Les nouveautés publiées depuis l'arrivée des notes de version à chaque mise à jour.</p>
+    <div class="wo-version-history">
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V32</strong><span>26 décembre 2026</span><i>Actuelle</i></div>
+        <ul><li>Correction des worksheets Catering : seule la case CATERING est surlignée en jaune, même pour les vols ABD et les autres compagnies ayant des règles de désinfection ou de Laundry.</li></ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V31</strong><span>26 décembre 2026</span></div>
+        <ul>
+          <li>Switch Crew Bus reconstruit avec des contrôles radio natifs, utilisables sur iPhone et ordinateur.</li>
+          <li>Ajout de l'historique des versions dans le menu principal.</li>
+          <li>Champ « Crew » du Catering redessiné et aligné à droite.</li>
+          <li>Masquage réel du panneau Appareils connectés avant son ouverture pour supprimer son apparition fugace.</li>
+        </ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V30</strong><span>26 décembre 2026</span></div>
+        <ul><li>Première correction tactile du switch Crew Bus pour Safari et iPhone, avec agrandissement des zones de contact.</li></ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V29</strong><span>26 décembre 2026</span></div>
+        <ul><li>Agrandissement des zones cliquables des choix ARR / DEP et Chronologique.</li><li>Mise à jour des notes de version.</li></ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V28</strong><span>26 décembre 2026</span></div>
+        <ul><li>Switch Crew Bus rendu indépendant du sélecteur OPS / Dispatch / Les deux.</li><li>Suppression du cadre « Ordre de la feuille Crew Bus » : seul le petit switch est conservé.</li></ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V27</strong><span>26 décembre 2026</span></div>
+        <ul><li>Déplacement du switch ARR / DEP / Chronologique dans la zone visible du Crew Bus, au-dessus des listes, au lieu du panneau de document masqué en Simplified.</li></ul>
+      </article>
+      <article class="wo-version-entry">
+        <div class="wo-version-head"><strong>V26</strong><span>26 décembre 2026</span><i>Début de l'historique</i></div>
+        <ul>
+          <li>Mise en place du principe des notes de version à chaque publication, avec une annonce dédiée pendant 48 heures.</li>
+          <li>Ajout du choix d'ordre de génération Crew Bus : ARR puis DEP ou Chronologique.</li>
+          <li>Possibilité de saisir et mémoriser le nombre de crew pour chaque catering.</li>
+          <li>Depuis Services aux avions, ajout d'un départ au Catering sous TRAVELINN avec la mention « Uplift ».</li>
+          <li>Correction du libellé « Services aux avions ».</li>
+        </ul>
+      </article>
+    </div>
+    <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-update-history-modal')">Fermer</button>
   </div>
 </div>
 <div id="wo-simplified-catering-modal" class="wo-simple-modal" aria-hidden="true">
@@ -5209,12 +5394,13 @@ async function woLggLogout(){
   window.openConnectedDevices=async function(){
     const overlay=document.getElementById('wo-lgg-devices-overlay');
     if(!overlay)return;
+    overlay.style.display='flex';overlay.style.visibility='visible';
     overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');
     await woLggRenderConnectedDevices();
   };
   window.closeConnectedDevices=function(){
     const overlay=document.getElementById('wo-lgg-devices-overlay');
-    if(overlay){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true')}
+    if(overlay){overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');overlay.style.display='none';overlay.style.visibility='hidden'}
   };
   async function woLggRenderConnectedDevices(){
     const list=document.getElementById('wo-devices-list');
@@ -6194,11 +6380,13 @@ async function woLggLogout(){
           '<span style="font-size:11px;color:#888;font-family:var(--mono)">' + cateringEscapeHtml(ct.company || '') + '</span>' +
           (ct.delivery ? '<span class="flight-time">📦 ' + cateringEscapeHtml(ct.delivery) + '</span>' : '') +
           (ct.departure ? '<span class="flight-time">✈ ' + cateringEscapeHtml(ct.departure) + '</span>' : '') +
-          '<label class="wo-catering-crew-editor" onclick="event.stopPropagation()"><span>Crew</span><input type="number" min="0" max="999" step="1" inputmode="numeric" aria-label="Nombre de crew pour ' + cateringEscapeHtml(ct.flight||'ce catering') + '" value="' + cateringEscapeHtml(ct.crew==null?'':ct.crew) + '" placeholder="—" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="woLggSetCateringCrew(' + index + ',this.value)"></label>' +
           verify +
         '</div>' +
-        (ct.uplift===true ? '<span class="wo-catering-uplift">(Uplift)</span>' : '') +
-        (pending ? '' : '<button onclick="event.stopPropagation();printSingleCatering(' + index + ')" title="Imprimer cette worksheet" style="margin-left:auto;flex-shrink:0;background:rgba(0,229,160,.1);border:1px solid rgba(0,229,160,.35);border-radius:7px;color:#00e5a0;font-size:11px;font-weight:700;padding:6px 9px;cursor:pointer">🖨</button>') +
+        '<div class="wo-catering-row-actions" onclick="event.stopPropagation()">' +
+          (ct.uplift===true ? '<span class="wo-catering-uplift">(Uplift)</span>' : '') +
+          '<label class="wo-catering-crew-editor"><span>CREW</span><input type="number" min="0" max="999" step="1" inputmode="numeric" aria-label="Nombre de crew pour ' + cateringEscapeHtml(ct.flight||'ce catering') + '" value="' + cateringEscapeHtml(ct.crew==null?'':ct.crew) + '" placeholder="—" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()" onchange="woLggSetCateringCrew(' + index + ',this.value)"></label>' +
+          (pending ? '' : '<button class="wo-catering-print" onclick="event.stopPropagation();printSingleCatering(' + index + ')" title="Imprimer cette worksheet" aria-label="Imprimer la worksheet">🖨</button>') +
+        '</div>' +
       '</div>';
     }).join('');
   }
@@ -8553,22 +8741,23 @@ ${(function(){
       }
       // Edit Mode : une company saisie manuellement a toujours priorite absolue.
       if (__ov && __ov.company !== undefined && __ov.company !== '') company = __ov.company;
-      var isETHorCatering = (f.isETH === true) || isQTRCatering || (f._lhaCatering === true) || (f._catering === true);
-      var showFullTransit  = !isQTRCatering && !(f.isETH === true) && !(f._handling) && !(f._catering) &&
+      var isCateringOnly = f._catering === true;
+      var isETHorCatering = (f.isETH === true) || isQTRCatering || (f._lhaCatering === true) || isCateringOnly;
+      var showFullTransit  = !isCateringOnly && !isQTRCatering && !(f.isETH === true) && !(f._handling) &&
                              !(f._swissCl) && !(f._swissLav) && !(f._swissWat) && !(f._swissHds) &&
                              (f._swissFT !== false);
-      if (isSwissportManhour) showFullTransit = false;
-      if (f._gtiSwiss === true) {
+      if (isSwissportManhour || isCateringOnly) showFullTransit = false;
+      if (!isCateringOnly && f._gtiSwiss === true) {
         showFullTransit = true;
-      } else if (f._swissFT === true || f._swissCl || f._swissLav || f._swissWat || f._swissHds) {
+      } else if (!isCateringOnly && (f._swissFT === true || f._swissCl || f._swissLav || f._swissWat || f._swissHds)) {
         showFullTransit = f._swissFT === true;
       }
-      var showHandling   = f._handling  === true;
-      var showCleaning   = f._swissCl   === true;
-      var showLavatory   = f._swissLav  === true;
-      var showWater      = f._swissWat  === true;
-      var showHeadset    = f._swissHds  === true;
-      var showGTILaundry = f._gtiSwiss  === true;
+      var showHandling   = !isCateringOnly && f._handling  === true;
+      var showCleaning   = !isCateringOnly && f._swissCl   === true;
+      var showLavatory   = !isCateringOnly && f._swissLav  === true;
+      var showWater      = !isCateringOnly && f._swissWat  === true;
+      var showHeadset    = !isCateringOnly && f._swissHds  === true;
+      var showGTILaundry = !isCateringOnly && f._gtiSwiss  === true;
       html += '<td style="border:1.5pt solid #000;' + P + 'font-weight:700;font-size:9pt" colspan="2">' + company + '</td>';
       html += td(H, 'AIRCRAFT TYPE :');
       html += '<td style="border:1.5pt solid #000;' + P + '" colspan="2">' + (isSwissportManhour ? 'XXX' : '&nbsp;') + '</td>';
@@ -8615,8 +8804,8 @@ ${(function(){
       html += '</tr>';
 
       html += '<tr>';
-      html += td(C + hl('disinfection', isABD), 'DISINFECTION');
-      html += td(C + hl('laundry', isABD || showGTILaundry), 'LAUNDRY');
+      html += td(C + hl('disinfection', !isCateringOnly && isABD), 'DISINFECTION');
+      html += td(C + hl('laundry', !isCateringOnly && (isABD || showGTILaundry)), 'LAUNDRY');
       html += td(C + hl('catering', isETHorCatering), 'CATERING');
       html += td(C + hl('productDelivery', false), 'PRODUCT DELIVERY');
       html += '<td style="border:1.5pt solid #000;' + C + hl('pmr', false) + '" colspan="2">PMR</td>';
@@ -10107,10 +10296,8 @@ ${(function(){
     const switchEl=document.getElementById('crewbus-order-switch');
     if(!switchEl)return;
     switchEl.setAttribute('data-active-order',grouped?'grouped':'chrono');
-    switchEl.querySelectorAll('[data-crewbus-order]').forEach(function(btn){
-      const active=btn.getAttribute('data-crewbus-order')===(grouped?'grouped':'chrono');
-      btn.setAttribute('aria-pressed',active?'true':'false');
-      btn.classList.toggle('is-active',active);
+    switchEl.querySelectorAll('input[name="crewbus-sheet-order"]').forEach(function(radio){
+      radio.checked=radio.value===(grouped?'grouped':'chrono');
     });
   }
   function setCrewBusSheetOrder(order){
@@ -10130,26 +10317,7 @@ ${(function(){
   window.setCrewBusSheetOrder=setCrewBusSheetOrder;
   window.woLggSetCrewBusSheetOrder=setCrewBusSheetOrder;
 
-  // iOS/Safari: capturer les appuis avant les autres contrôles.
-  (function bindCrewBusOrderTouch(){
-    function activateCrewBusOrder(event){
-      const target=event.target;
-      if(!target||!target.closest)return;
-      const button=target.closest('#crewbus-order-switch [data-crewbus-order]');
-      if(!button)return;
-      if(event.type==='pointerdown' && event.pointerType==='mouse')return;
-      if(event.type==='pointerup' || event.type==='touchend' || event.type==='click'){
-        if(event.cancelable)event.preventDefault();
-        event.stopPropagation();
-        if(typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
-        const order=button.getAttribute('data-crewbus-order');
-        if(order==='grouped'||order==='chrono')setCrewBusSheetOrder(order);
-      }
-    }
-    document.addEventListener('pointerup',activateCrewBusOrder,true);
-    document.addEventListener('touchend',activateCrewBusOrder,{capture:true,passive:false});
-    document.addEventListener('click',activateCrewBusOrder,true);
-  })();
+
 
 
   function generateCrewBusSheet(){
@@ -15655,6 +15823,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   }
 
   window.woLggCloseSimpleModal=closeModal;
+  window.woLggOpenUpdateHistory=function(){showModal('wo-lgg-update-history-modal');};
   window.woLggIsSimplifiedMode=function(){return mode==='simplified';};
 
   window.woLggSetInterfaceMode=function(next,force){
@@ -15854,6 +16023,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
       closeModal('wo-simplified-visitor-modal');
       closeModal('wo-simplified-catering-modal');
       closeModal('wo-lgg-welcome-modal');
+      closeModal('wo-lgg-update-history-modal');
     }
   });
   document.querySelectorAll('.wo-simple-modal').forEach(function(modal){
@@ -15869,7 +16039,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   // visite de cette version sur l'appareil. Pour la prochaine mise à jour,
   // changer RELEASE_ID et adapter le contenu du pop-up ci-dessus.
   (function showWelcomeFor48Hours(){
-    var RELEASE_ID='2026-12-26-v30';
+    var RELEASE_ID='2026-12-26-v32';
     var key='wo_lgg_release_started_at_'+RELEASE_ID;
     var now=Date.now();
     var startedAt=0;
