@@ -3724,6 +3724,29 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
   #step-4 .cb26-independent-order-switch button{min-height:38px!important;font-size:10px!important}
 }
 </style>
+<style id="wo-lgg-v30-crewbus-touch-layer">
+#step-4 .cb26-order-switch-wrap{
+  position:relative!important;z-index:2147483000!important;isolation:isolate!important;
+  display:flex!important;width:100%!important;min-height:48px!important;
+  align-items:center!important;justify-content:flex-end!important;
+  overflow:visible!important;pointer-events:auto!important;
+}
+#step-4 #crewbus-order-switch{
+  position:relative!important;z-index:2147483001!important;isolation:isolate!important;
+  pointer-events:auto!important;overflow:hidden!important;
+}
+#step-4 #crewbus-order-switch button[data-crewbus-order]{
+  position:relative!important;z-index:2147483002!important;
+  display:flex!important;flex:1 1 50%!important;width:50%!important;min-width:0!important;
+  min-height:40px!important;height:40px!important;margin:0!important;padding:0 12px!important;
+  box-sizing:border-box!important;align-items:center!important;justify-content:center!important;
+  pointer-events:auto!important;touch-action:manipulation!important;
+  -webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;
+  cursor:pointer!important;
+}
+#step-4 #crewbus-order-switch::before{z-index:0!important;pointer-events:none!important}
+#step-4 #crewbus-order-switch button[data-crewbus-order] *{pointer-events:none!important}
+</style>
 </head>
 <body data-wo-mode="simplified">
 <div id="wo-lgg-auth-overlay" class="wo-login-toast" role="region" aria-label="Connexion à votre compte" style="display:none">
@@ -4661,11 +4684,11 @@ body.wo-lgg-print-modal-open{overflow:hidden!important}
 <div id="wo-lgg-welcome-modal" class="wo-simple-modal wo-welcome-modal" aria-hidden="true">
   <div class="wo-simple-modal-card" role="dialog" aria-modal="true" aria-labelledby="wo-lgg-welcome-title">
     <div class="wo-simple-modal-icon">🚌</div>
-    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V29</div>
+    <div class="wo-simple-modal-kicker">WO-LGG · NOTES DE VERSION V30</div>
     <h2 id="wo-lgg-welcome-title">Nouvelle mise à jour !</h2>
     <p><strong>Voici la nouveauté de cette version.</strong></p>
     <div class="wo-update-notes">
-      <div><span>👆</span><p><strong>Zone cliquable du switch Crew Bus agrandie</strong><small>Les deux choix, ARR / DEP et Chronologique, sont maintenant entièrement cliquables sur toute leur surface, notamment sur iPhone.</small></p></div>
+      <div><span>📱</span><p><strong>Switch Crew Bus : compatibilité tactile renforcée</strong><small>Correction de la détection des appuis sur iPhone. Les deux choix ARR / DEP et Chronologique disposent d'une zone tactile complète.</small></p></div>
     </div>
     <p>Une question ou une difficulté ? Adresse-toi au <strong>fondateur du site</strong>.</p>
     <button type="button" onclick="woLggCloseSimpleModal('wo-lgg-welcome-modal')">Découvrir les nouveautés →</button>
@@ -10106,6 +10129,28 @@ ${(function(){
   document.addEventListener('DOMContentLoaded',function(){updateCrewBusSheetOrderUI();});
   window.setCrewBusSheetOrder=setCrewBusSheetOrder;
   window.woLggSetCrewBusSheetOrder=setCrewBusSheetOrder;
+
+  // iOS/Safari: capturer les appuis avant les autres contrôles.
+  (function bindCrewBusOrderTouch(){
+    function activateCrewBusOrder(event){
+      const target=event.target;
+      if(!target||!target.closest)return;
+      const button=target.closest('#crewbus-order-switch [data-crewbus-order]');
+      if(!button)return;
+      if(event.type==='pointerdown' && event.pointerType==='mouse')return;
+      if(event.type==='pointerup' || event.type==='touchend' || event.type==='click'){
+        if(event.cancelable)event.preventDefault();
+        event.stopPropagation();
+        if(typeof event.stopImmediatePropagation==='function')event.stopImmediatePropagation();
+        const order=button.getAttribute('data-crewbus-order');
+        if(order==='grouped'||order==='chrono')setCrewBusSheetOrder(order);
+      }
+    }
+    document.addEventListener('pointerup',activateCrewBusOrder,true);
+    document.addEventListener('touchend',activateCrewBusOrder,{capture:true,passive:false});
+    document.addEventListener('click',activateCrewBusOrder,true);
+  })();
+
 
   function generateCrewBusSheet(){
     crewBusEnforceSimplifiedSelectionRules();
@@ -15824,7 +15869,7 @@ body[data-wo-mode="simplified"] #step-3 #asl737-section .flight-time{
   // visite de cette version sur l'appareil. Pour la prochaine mise à jour,
   // changer RELEASE_ID et adapter le contenu du pop-up ci-dessus.
   (function showWelcomeFor48Hours(){
-    var RELEASE_ID='2026-12-26-v29';
+    var RELEASE_ID='2026-12-26-v30';
     var key='wo_lgg_release_started_at_'+RELEASE_ID;
     var now=Date.now();
     var startedAt=0;
